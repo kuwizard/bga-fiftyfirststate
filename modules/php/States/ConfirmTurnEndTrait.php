@@ -13,7 +13,7 @@ trait ConfirmTurnEndTrait
         $player = Players::getActive();
         $showPassNextTurn = Stack::getCtx()['showPassNextTurn'] ?? true;
         return [
-            'mayPlaceDefence' => $player->getResource(RESOURCE_DEFENCE) > 0 && $player->getBoard()->count() > 0,
+            'mayPlaceDefence' => $player ? $player->getResource(RESOURCE_DEFENCE) > 0 && $player->getBoard()->count() > 0 : null,
             'forceTimer' => Stack::getCtx()['forceTimer'] ?? false,
             'willPlayNextTurn' => $showPassNextTurn ? Globals::willPlayNextTurn() : null,
         ];
