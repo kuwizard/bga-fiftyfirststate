@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS `factions`
 CREATE TABLE IF NOT EXISTS `resources`
 (
     `id`          smallint unsigned NOT NULL AUTO_INCREMENT,
-    `location_id` tinyint           NOT NULL,
+    `location_id` smallint          NOT NULL,
     `type`        smallint          NOT NULL,
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
