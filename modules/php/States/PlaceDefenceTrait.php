@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
@@ -30,7 +31,7 @@ trait PlaceDefenceTrait
     {
         $player = Players::getActive();
         if (!isset($this->argPlaceDefence()['locations'][$id])) {
-            throw new \BgaVisibleSystemException('Cannot place a defence token on location ' . $id);
+            throw new VisibleSystemException('Cannot place a defence token on location ' . $id);
         }
         Locations::addDefence($id);
         $player->decreaseResource(RESOURCE_DEFENCE);

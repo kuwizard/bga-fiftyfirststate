@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\Models;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 
@@ -82,7 +83,7 @@ class Act implements \JsonSerializable
                 Stack::insertOnTop(ST_ACTIVATE_PRODUCTION, ['productionManagerId' => $activatorId]);
                 break;
             default:
-                throw new \BgaVisibleSystemException('Unknown type: ' . $this->type . '. ActivatorId: ' . $activatorId);
+                throw new VisibleSystemException('Unknown type: ' . $this->type . '. ActivatorId: ' . $activatorId);
         }
     }
 

@@ -167,7 +167,7 @@ class Stack
             var_dump($atom);
         }
         if (!$atom) {
-            throw new \feException('Stack engine is empty !');
+            throw new \SystemException('Stack engine is empty !');
         }
 
         self::setCtx($atom);
@@ -189,7 +189,7 @@ class Stack
             $stack = self::get();
             $atom = $stack[$atomIndex];
             if ($atom['state'] !== $state) {
-                throw new \BgaVisibleSystemException(
+                throw new VisibleSystemException(
                     'First suspended atom is not of state ' . $state . ', $atomIndex: ' . $atomIndex
                 );
             }
@@ -242,7 +242,7 @@ class Stack
             }
         }
         if ($ctxIndex == -1 && $throwOnError) {
-            throw new \BgaVisibleSystemException(
+            throw new VisibleSystemException(
                 'Class Stack: ctxIndex == -1. Please report this to the BGA bug tracker'
             );
         }

@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Helpers\Collection;
@@ -97,7 +98,7 @@ trait DevelopTrait
     {
         $resource = ResourcesHelper::getResourceType(Stack::getCtx()['resource']);
         if (!in_array($resource, [RESOURCE_BRICK, RESOURCE_DEVELOPMENT, RESOURCE_AMMO])) {
-            throw new \BgaVisibleSystemException('Unexpected resource while developing: ' . $resource);
+            throw new VisibleSystemException('Unexpected resource while developing: ' . $resource);
         }
         Stack::insertOnTopAndFinish(ST_CREATE_RESOURCE_SOURCE_MAP, [
             'spend' => [$resource],

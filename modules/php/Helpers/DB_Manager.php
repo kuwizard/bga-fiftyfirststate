@@ -2,7 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\Helpers;
 
-use feException;
+use Bga\GameFramework\SystemException;
 
 class DB_Manager
 {
@@ -19,7 +19,7 @@ class DB_Manager
     {
         if (is_null($table)) {
             if (is_null(static::$table)) {
-                throw new feException('You must specify the table you want to do the query on');
+                throw new SystemException('You must specify the table you want to do the query on');
             }
             $table = static::$table;
         }

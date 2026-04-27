@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
@@ -35,7 +36,7 @@ trait ActivateSecondTimeTrait
         } else if ($ctx['state'] === ST_ACTIVATE_SPEND_WORKERS_AGAIN) {
             $this->actSpendWorkers();
         } else {
-            throw new \BgaVisibleSystemException('Incorrect state to activate again: ' . $ctx['state']);
+            throw new VisibleSystemException('Incorrect state to activate again: ' . $ctx['state']);
         }
     }
 

@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\Managers;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Helpers\Collection;
 use Bga\Games\Fiftyfirststate\Helpers\GameOptions;
@@ -147,7 +148,10 @@ class Locations extends Pieces
         shuffle($allCards);
         $statedCards = [];
         for ($i = count($allCards); $i > 0; $i--) {
-            $statedCards[] = array_merge(array_shift($allCards), ['state' => $i]);
+            $statedCards[] = array_merge(
+                array_shift($allCards),
+                ['state' => $i, 'activated_times' => 0, 'is_ruined' => 0, 'is_defended' => 0]
+            );
         }
         self::create($statedCards, LOCATION_DECK);
     }
@@ -263,7 +267,7 @@ class Locations extends Pieces
             if (in_array($type, array_keys(self::$eraCardTypes))) {
                 $expansion = NEW_ERA;
             } else {
-                throw new \BgaVisibleSystemException("getSprite: Unknown location type $type");
+                throw new VisibleSystemException("getSprite: Unknown location type $type");
             }
         }
         return $expansion;

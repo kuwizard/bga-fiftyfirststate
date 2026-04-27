@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
@@ -233,7 +234,7 @@ trait ChooseResourceSourceTrait
     // TODO: refactor this to mitigate difference between $sourceId and $resource as they seem to intersect thus confusing
 
     /**
-     * @throws \BgaVisibleSystemException
+     * @throws VisibleSystemException
      */
     private function decreaseResource(int $sourceId, Player $player, int $resource, int|null $activatorId): void
     {
@@ -251,7 +252,7 @@ trait ChooseResourceSourceTrait
                 // Hmm, player must want to use a joker from this card
                 $joker = Resources::getJokerFor($resource);
                 if (!in_array($joker, $resourcesOnLocation)) {
-                    throw new \BgaVisibleSystemException('Resource ' . $resource . ' not found on location ' . $sourceId);
+                    throw new VisibleSystemException('Resource ' . $resource . ' not found on location ' . $sourceId);
                 } else {
                     $resource = $joker;
                 }
@@ -329,7 +330,7 @@ trait ChooseResourceSourceTrait
                     break;
                 case LOCATION_ACTION_DEAL:
                     if (count($location->getDeals()) > 1) {
-                        throw new \BgaVisibleSystemException('More than 1 resource in deals, that should be impossible');
+                        throw new VisibleSystemException('More than 1 resource in deals, that should be impossible');
                     }
                     Locations::move($location->getId(), [LOCATION_DEALS, $player->getId()]);
                     Notifications::locationDealMade(
@@ -353,7 +354,7 @@ trait ChooseResourceSourceTrait
                     Stats::incPlayer($owner, STAT_PLAYER_VICTIM_OF_RAZE);
                     break;
                 default:
-                    throw new \BgaVisibleSystemException('Unknown action ' . $type);
+                    throw new VisibleSystemException('Unknown action ' . $type);
             }
             /** @var FeaturePassiveAbility $location */
             foreach ($player->getAllPassiveLocations() as $location) {

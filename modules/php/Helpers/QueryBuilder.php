@@ -2,7 +2,8 @@
 
 namespace Bga\Games\Fiftyfirststate\Helpers;
 
-use feException;
+use Bga\GameFramework\SystemException;
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Game;
 use function in_array;
 
@@ -224,7 +225,7 @@ class QueryBuilder
         $this->assembleQueryClauses();
 
         if ($debug) {
-            throw new feException($this->sql);
+            throw new SystemException($this->sql);
         }
         $res = Game::get()->getObjectListFromDB($this->sql);
         $oRes = [];
@@ -260,7 +261,7 @@ class QueryBuilder
     public function func($func, $field = null)
     {
         if (!in_array($func, ['COUNT', 'MAX', 'MIN'])) {
-            throw new \BgaVisibleSystemException('QueryBuilder: func is called with unknown function');
+            throw new VisibleSystemException('QueryBuilder: func is called with unknown function');
         }
 
         $field = is_null($field) ? '*' : "`$field`";

@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\Models;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Stats;
 use JsonSerializable;
 use Bga\Games\Fiftyfirststate\Core\Globals;
@@ -508,7 +509,7 @@ class Player extends DB_Manager implements JsonSerializable
         $resourceAmount = $this->{$name};
         $newAmount = $resourceAmount - $amount;
         if ($newAmount < 0) {
-            throw new \BgaVisibleSystemException(
+            throw new VisibleSystemException(
                 "Something's wrong. You try to decrease resource {$name} to a negative value. You have {$resourceAmount}, amount to lose - {$amount}"
             );
         }
@@ -567,7 +568,7 @@ class Player extends DB_Manager implements JsonSerializable
             } else if ($location === LOCATION_BOARD) {
                 $resources = $locationCard->getProduct($this);
             } else {
-                throw new \BgaVisibleSystemException(
+                throw new VisibleSystemException(
                     'Trying to get resources from unknown location (' . $location . ')'
                 );
             }

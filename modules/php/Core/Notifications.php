@@ -1,6 +1,7 @@
 <?php
 namespace Bga\Games\Fiftyfirststate\Core;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
@@ -385,7 +386,7 @@ class Notifications
     {
         if ($activatorId === 0) {
             debug_print_backtrace();
-            throw new \BgaVisibleSystemException('$activatorId is 0');
+            throw new VisibleSystemException('$activatorId is 0');
         }
         $location = Locations::get($activatorId);
         $from = $activatorId >= FACTION_NEW_YORK && $activatorId <= FACTION_MERCHANTS + 3

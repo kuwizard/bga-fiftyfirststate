@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
@@ -28,7 +29,7 @@ trait ActivateProductionTrait
     {
         $player = Players::getActive();
         if (!in_array($id, $player->getProductionLocations()->getIds())) {
-            throw new \BgaVisibleSystemException('Cannot activate a Production with id ' . $id);
+            throw new VisibleSystemException('Cannot activate a Production with id ' . $id);
         }
         $productionResources = Locations::get($id)->getProduct($player);
         self::giveExtraTime($player->getId());

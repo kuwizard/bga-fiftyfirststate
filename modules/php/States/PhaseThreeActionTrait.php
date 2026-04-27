@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
@@ -233,7 +234,7 @@ trait PhaseThreeActionTrait
             self::giveExtraTime($player->getId());
             Stack::finishState();
         } else {
-            throw new \BgaVisibleSystemException(
+            throw new VisibleSystemException(
                 'You\'re trying to activate an unavailable action. Please create a bug in this state so developer can investigate what happened!'
             );
         }
@@ -313,7 +314,7 @@ trait PhaseThreeActionTrait
     {
         $args = $this->argPhaseThreeAction();
         if (isset($args['locations']) && !in_array($id, array_keys($args['locations']))) {
-            throw new \BgaVisibleSystemException(
+            throw new VisibleSystemException(
                 "This location cannot be activated. If you think otherwise - please report a bug referring this location id $id"
             );
         }
@@ -338,7 +339,7 @@ trait PhaseThreeActionTrait
         } elseif ($couldBeRazed) {
             $this->razeOtherPlayersLocation($location);
         } else {
-            throw new \BgaVisibleSystemException(
+            throw new VisibleSystemException(
                 'Something went wrong during activating other player location. Is open production: ' . $locationCouldBeUsedAsOpenProd . ', could be razed: ' . $couldBeRazed
             );
         }
@@ -363,6 +364,9 @@ trait PhaseThreeActionTrait
 
     public function actDevelop(string $resourceName): void
     {
+        if (Players::getActive()->getResource(ResourcesHelper::getResourceType($resourceName)) < 1) {
+            throw new VisibleSystemException("You don't have this resource to spend: $resourceName. This should not be possible");
+        }
         Stack::insertOnTop(ST_DEVELOP_CHOOSE_FROM_HAND, ['resource' => $resourceName]);
         self::giveExtraTime(Players::getActiveId());
         Stack::finishState();

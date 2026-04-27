@@ -184,7 +184,7 @@ $machinestates = [
         'descriptionmyturn' => clienttranslate('${you} need to spend ${resourcesList}. ${spendText}'),
         'args' => 'argChooseResourceSource',
         'type' => 'activeplayer',
-        'possibleactions' => ['actChooseSource'],
+        'possibleactions' => ['actChooseSource', 'actResetTurn'],
     ],
 
     ST_CHOOSE_RESOURCE_TO_STORE => [

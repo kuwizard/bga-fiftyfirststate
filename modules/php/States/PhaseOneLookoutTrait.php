@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
@@ -48,7 +49,7 @@ trait PhaseOneLookoutTrait
     {
         $leftoverLocations = Locations::getInLocation(LOCATION_LOOKOUT);
         if ($leftoverLocations->count() !== 1) {
-            throw new \BgaVisibleSystemException('Incorrect leftover locations amount: ' . $leftoverLocations->count());
+            throw new VisibleSystemException('Incorrect leftover locations amount: ' . $leftoverLocations->count());
         }
         Locations::move($leftoverLocations->getIds(), LOCATION_DISCARD);
         Notifications::locationDiscarded(Players::getActive(), $leftoverLocations->first());
@@ -64,7 +65,7 @@ trait PhaseOneLookoutTrait
     {
         $player = Players::getActive();
         if (!in_array($id, Locations::getInLocation(LOCATION_LOOKOUT)->getIds())) {
-            throw new \BgaVisibleSystemException(
+            throw new VisibleSystemException(
                 'You tried to choose a Location which is not in the list of possible ones to choose. This is probably a bug'
             );
         }
