@@ -364,7 +364,7 @@ trait PhaseThreeActionTrait
 
     public function actDevelop(string $resourceName): void
     {
-        if (Players::getActive()->getResource(ResourcesHelper::getResourceType($resourceName)) < 1) {
+        if (Players::getActive()->getResource(ResourcesHelper::getResourceType($resourceName), false, true) < 1) {
             throw new VisibleSystemException("You don't have this resource to spend: $resourceName. This should not be possible");
         }
         Stack::insertOnTop(ST_DEVELOP_CHOOSE_FROM_HAND, ['resource' => $resourceName]);
