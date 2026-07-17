@@ -68,9 +68,9 @@ define(['dojo', 'dojo/_base/declare', 'ebg/counter'], (dojo, declare) => {
                 if (!this.querySingle('#sticky')) {
                     let newBoard = dojo.clone(playerResources);
                     dojo.attr(newBoard, 'id', 'sticky');
-                    newBoard = dojo.place(newBoard, playerResources.parentNode);
-                    const width = playerResources.getBoundingClientRect().width;
-                    dojo.style(newBoard, 'width', `${width}px`);
+                    newBoard = dojo.place(newBoard, this.querySingle(`#overall_player_board_${this.player_id}`));
+                    // const width = playerResources.getBoundingClientRect().width;
+                    // dojo.style(newBoard, 'width', `${width}px`);
                     if (isPassed) {
                         dojo.addClass('sticky', 'passed');
                     }
@@ -107,8 +107,17 @@ define(['dojo', 'dojo/_base/declare', 'ebg/counter'], (dojo, declare) => {
         fixStickedBoardForMobile() {
             const stickedBoard = this.querySingle('#sticky');
             if (stickedBoard) {
-                if (this.querySingle('.fixed-page-title')) {
+                const pageTitle = this.querySingle('.fixed-page-title');
+                if (pageTitle) {
                     dojo.addClass(stickedBoard, 'statusBar');
+                    // #sticky lives inside BGA's own canvas-fit zoom (#right-side-first-part),
+                    // which scales its `top` too. getComputedStyle().width stays un-zoomed while
+                    // getBoundingClientRect().width is the actual rendered size, so their ratio
+                    // gives the real, current zoom factor to compensate with.
+                    const logicalWidth = parseFloat(getComputedStyle(stickedBoard).width);
+                    const canvasZoom = stickedBoard.getBoundingClientRect().width / logicalWidth;
+                    const statusBarHeight = pageTitle.getBoundingClientRect().height / canvasZoom;
+                    stickedBoard.style.setProperty('--status-bar-height', `${statusBarHeight}px`);
                 } else {
                     dojo.removeClass(stickedBoard, 'statusBar');
                 }

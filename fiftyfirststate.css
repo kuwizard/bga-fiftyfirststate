@@ -45,7 +45,7 @@
 .player-board .playerResourcesWrapper .cardsAndStuff .firstPlayerWrapper {
   grid-column: 3;
 }
-.player-board .playerResourcesWrapper .playerResources {
+.player-board .playerResources {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr;
   grid-template-rows: 1fr 1fr 1fr;
@@ -55,7 +55,7 @@
   margin-bottom: 10px;
   background-color: #ebd5bd;
 }
-.player-board .playerResourcesWrapper .playerResources .resource {
+.player-board .playerResources .resource {
   width: 50px;
   height: 50px;
   position: relative;
@@ -74,7 +74,7 @@
   filter: contrast(0.3333333333) brightness(1.25) saturate(10%);
 }
 .player-board #sticky.statusBar {
-  top: 44px;
+  top: var(--status-bar-height, 44px);
 }
 .player-board #sticky .cardsAndStuff {
   display: none;
@@ -95,6 +95,7 @@
   flex-direction: row;
   justify-content: center;
   height: 170px;
+  zoom: 0.8;
 }
 .mobile_version .playerResourcesWrapper:not(.playerResourcesWrapper.fourplayers) .cardsAndStuff {
   grid-template-rows: 1fr 1fr 1fr;

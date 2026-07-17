@@ -56,25 +56,27 @@ $resources: (
         grid-column: 3;
       }
     }
+  }
 
-    .playerResources {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
-      grid-template-rows: 1fr 1fr 1fr;
-      justify-items: center;
-      gap: 5px;
-      width: 215px;
-      margin-bottom: 10px;
-      background-color: #ebd5bd;
+  // Not nested under .playerResourcesWrapper so that #sticky (a .playerResources
+  // clone placed outside the wrapper to escape its mobile zoom) keeps this sizing too.
+  .playerResources {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    justify-items: center;
+    gap: 5px;
+    width: 215px;
+    margin-bottom: 10px;
+    background-color: #ebd5bd;
 
-      .resource {
-        width: 50px;
-        height: 50px;
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
+    .resource {
+      width: 50px;
+      height: 50px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 
@@ -90,7 +92,7 @@ $resources: (
     }
 
     &.statusBar {
-      top: 44px;
+      top: var(--status-bar-height, 44px);
     }
 
     .cardsAndStuff {
@@ -116,6 +118,7 @@ $resources: (
     flex-direction: row;
     justify-content: center;
     height: 170px;
+    zoom: 0.8;
 
     .cardsAndStuff {
       grid-template-rows: 1fr 1fr 1fr;
