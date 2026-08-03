@@ -1434,6 +1434,13 @@
   background-image: url(img/connections_back.jpg);
 }
 
+/* In overlapped rows the tooltip opens on top of the card that triggered it. If it can take the
+   pointer, the card loses :hover, which hides the tooltip, which gives the hover back — an endless
+   grow/shrink loop. Tooltips are informational, so they never need the pointer. */
+.dijitTooltip {
+  pointer-events: none;
+}
+
 .dijitTooltip .connection {
   width: 418.8px;
   height: 300px;
