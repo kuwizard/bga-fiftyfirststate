@@ -162,16 +162,6 @@ class Game extends Table
      */
     public function upgradeTableDb($from_version)
     {
-        if ($from_version <= 2410231142) {
-            $newSchema = self::DbQuery('SHOW COLUMNS FROM `player` LIKE \'player_faction_side\'')->num_rows === 1;
-            if (!$newSchema) {
-                $sql = "ALTER TABLE DBPREFIX_player ADD `player_faction_side` TINYINT DEFAULT 2;";
-                self::applyDbUpgradeToAllDB($sql);
-            }
-        }
-        if ($from_version <= 2503211724) {
-            $this->updateDBTableCustom();
-        }
     }
 
     function updateDBTableCustom()
