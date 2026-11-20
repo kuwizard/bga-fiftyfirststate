@@ -26,24 +26,13 @@ class Preferences extends DB_Manager
     public static function setupNewGame($players, $prefs)
     {
         $values = [];
-        // Read the JSON file
-        $fileName = dirname(__FILE__) . '/../../../gamepreferences.json';
-        $file = fopen($fileName, 'r');
-        $json = fread($file, filesize($fileName));
-
-        // Decode the JSON file
-        $json_data = json_decode($json, true);
-        foreach ($json_data as $id => $data) {
-            if ($id !== 200) { // BGA injects their own id in gamepreferences.json
-                $defaultValue = $data['default'] ?? -1;
-
-                foreach ($players as $pId => $infos) {
-                    $values[] = [
-                        'player_id' => $pId,
-                        'pref_id' => (int) $id,
-                        'pref_value' => $prefs[$pId][$id] ?? $defaultValue,
-                    ];
-                }
+        foreach (PLAYER_PREFERENCES as $id) {
+            foreach ($players as $pId => $infos) {
+                $values[] = [
+                    'player_id' => $pId,
+                    'pref_id' => $id,
+                    'pref_value' => $prefs[$pId][$id] ?? -1,
+                ];
             }
         }
 
