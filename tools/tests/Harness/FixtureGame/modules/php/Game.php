@@ -183,6 +183,43 @@ class Game extends Table
         $this->gamestate->jumpToState(99);
     }
 
+    public function actSave(int $value): void
+    {
+        $this->put('value', $value);
+        $this->undoSavepoint();
+        $this->put('value', $value + 1);
+    }
+
+    public function actSaveAndLeave(): void
+    {
+        $this->undoSavepoint();
+        $this->gamestate->jumpToState(35);
+    }
+
+    public function actSaveAndFail(): void
+    {
+        $this->undoSavepoint();
+        throw new UserException('No');
+    }
+
+    public function actLeave(): void
+    {
+        $this->put('value', 100);
+        $this->bga->playerStats->inc('turns', 1, (int) $this->getCurrentPlayerId());
+        $this->gamestate->jumpToState(35);
+    }
+
+    public function actRestore(): void
+    {
+        $this->undoRestorePoint();
+        $this->gamestate->reloadState();
+    }
+
+    public function actHandBack(): void
+    {
+        $this->gamestate->changeActivePlayer($this->getNextPlayerTable()[(int) $this->getActivePlayerId()]);
+    }
+
     public function debug_setValue(string $name, int $value): void
     {
         $this->put($name, $value);

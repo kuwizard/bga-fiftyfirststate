@@ -8,6 +8,7 @@ use Bga\GameFramework\Actions\Types\IntArrayParam;
 use Bga\GameFramework\Actions\Types\JsonParam;
 use Bga\GameFramework\Actions\Types\StringParam;
 use Bga\GameFramework\NotificationMessage;
+use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
 use Bga\GameFramework\Table;
@@ -47,6 +48,9 @@ final class Harness
 
     /** More slots than any run has workers: running out means locks are leaking. */
     private const MAX_SCHEMA_SLOTS = 100;
+
+    /** Prefix of the tables holding the copy {@see restoreSavepoint()} goes back to. */
+    public const SAVEPOINT_PREFIX = 'zz_savepoint_';
 
     private readonly string $schema;
 
@@ -99,6 +103,8 @@ final class Harness
     private ?array $preferences = null;
 
     private ?Table $game = null;
+
+    private bool $savepointRequested = false;
 
     /**
      * When set, every request after table setup seeds `bga_rand()` afresh
@@ -276,6 +282,12 @@ final class Harness
         Db::query("USE `{$this->schema}`");
         Db::multiQuery(file_get_contents(__DIR__ . '/bga_tables.sql'));
         Db::multiQuery(file_get_contents($this->gameDir . '/dbmodel.sql'));
+        foreach (Db::column('SHOW TABLES') as $table) {
+            // gamelog is history: an undo does not take it back
+            if ($table !== 'gamelog') {
+                Db::query('CREATE TABLE `' . self::SAVEPOINT_PREFIX . "{$table}` LIKE `{$table}`");
+            }
+        }
         self::$liveTables[$this->schema] = $this->gameDir;
     }
 
@@ -655,6 +667,7 @@ final class Harness
         $this->currentPlayerId = $playerId;
         $this->pending = [];
         $this->transitions = [];
+        $this->savepointRequested = false;
 
         Db::conn()->begin_transaction();
         try {
@@ -670,6 +683,9 @@ final class Harness
             }
             $this->trace($label, $playerId, null);
             $this->flushNotifications();
+            if ($this->savepointRequested) {
+                $this->writeSavepoint();
+            }
             Db::conn()->commit();
         } catch (\Throwable $e) {
             Db::conn()->rollback();
@@ -686,6 +702,62 @@ final class Harness
         if ($this->afterRequest !== null) {
             ($this->afterRequest)($label);
         }
+    }
+
+    // ── BGA's undo savepoint ─────────────────────────────────────────────────
+
+    /**
+     * `undoSavepoint()` only flags the request: the copy is taken when its notifications are
+     * flushed, so it holds what the whole request left, state transitions made after the call
+     * included (BGA's "Undo moves" documentation).
+     */
+    public function requestSavepoint(): void
+    {
+        if (empty($this->gameinfos()['db_undo_support'])) {
+            throw new \LogicException('gameinfos has no db_undo_support: BGA ignores undoSavepoint()');
+        }
+        $this->savepointRequested = true;
+    }
+
+    private function writeSavepoint(): void
+    {
+        $state = $this->game?->gamestate->current();
+        if (($state['type'] ?? null) === StateType::MULTIPLE_ACTIVE_PLAYER) {
+            throw new \LogicException("undoSavepoint() in multiactive state {$state['name']}: BGA does not support it");
+        }
+        foreach ($this->savepointTables() as $table) {
+            Db::query('DELETE FROM `' . self::SAVEPOINT_PREFIX . "{$table}`");
+            Db::query('INSERT INTO `' . self::SAVEPOINT_PREFIX . "{$table}` SELECT * FROM `{$table}`");
+        }
+    }
+
+    /**
+     * Every table but `gamelog` back to the savepoint, which stays for another restore. The move
+     * number (`global` row 3) goes on. ASSUMPTION: BGA's exact table list, and what it throws
+     * without a savepoint or for another active player, are not documented.
+     */
+    public function restoreSavepoint(): void
+    {
+        $saved = Db::value('SELECT `global_value` FROM `' . self::SAVEPOINT_PREFIX . 'global` WHERE `global_id` = 2');
+        if ($saved === null) {
+            throw new \BgaVisibleSystemException('undoRestorePoint() without a savepoint');
+        }
+        if ((int) $saved !== $this->activePlayerId()) {
+            throw new \BgaVisibleSystemException("undoRestorePoint(): the savepoint belongs to player {$saved}");
+        }
+        foreach ($this->savepointTables() as $table) {
+            $where = $table === 'global' ? ' WHERE `global_id` <> 3' : '';
+            Db::query("DELETE FROM `{$table}`{$where}");
+            Db::query("INSERT INTO `{$table}` SELECT * FROM `" . self::SAVEPOINT_PREFIX . "{$table}`{$where}");
+        }
+    }
+
+    /** @return list<string> the tables a savepoint covers */
+    private function savepointTables(): array
+    {
+        $copies = Db::column("SHOW TABLES LIKE '" . str_replace('_', '\\_', self::SAVEPOINT_PREFIX) . "%'");
+
+        return array_map(fn(string $copy) => substr($copy, strlen(self::SAVEPOINT_PREFIX)), $copies);
     }
 
     /**

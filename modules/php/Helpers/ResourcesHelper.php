@@ -41,7 +41,7 @@ class ResourcesHelper
      */
     public static function getResourceNames($types)
     {
-        return array_map('self::getResourceName', $types);
+        return array_map(self::getResourceName(...), $types);
     }
 
     /**

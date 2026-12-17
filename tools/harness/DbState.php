@@ -7,7 +7,7 @@ namespace BgaTools\Harness;
  * Every row of the current schema, to compare two moments of a table: the
  * undo invariant takes one before a move and one after undoing it.
  * Auto-increment counters are left out: an undone insert still uses up its
- * id, on BGA as here.
+ * id, on BGA as here. So is the harness's copy of the undo savepoint.
  */
 final class DbState
 {
@@ -36,7 +36,7 @@ final class DbState
         foreach (Db::column(
             'SELECT `TABLE_NAME` FROM information_schema.`TABLES` WHERE `TABLE_SCHEMA` = DATABASE() ORDER BY `TABLE_NAME`'
         ) as $table) {
-            if (in_array($table, $skipTables, true)) {
+            if (in_array($table, $skipTables, true) || str_starts_with($table, Harness::SAVEPOINT_PREFIX)) {
                 continue;
             }
             $primary = $keys[$table] ?? throw new \LogicException("{$table} has no primary key to compare its rows by");

@@ -51,10 +51,14 @@ entered, the notifications sent, and any rollback (`HARNESS_TRACE=0` turns it of
 drops its schema when it ends; `HARNESS_KEEP_DB=1` keeps the last test's table to browse
 (127.0.0.1:3307, root/root).
 
-Not modelled yet: `undoSavepoint()` does nothing and `undoRestorePoint()` is missing.
+`undoSavepoint()` / `undoRestorePoint()` work as on BGA: the copy is taken when the saving request
+ends, into `zz_savepoint_*` tables of the same schema, and covers every table but `gamelog` (the move
+number goes on). One savepoint; multiactive states are refused.
 
 ## The tests (`tools/tests/`)
 
 - `Harness/HarnessTest`: the fake framework against a made-up legacy game (`FixtureGame/`), one
   test per modelled behaviour.
+- `Harness/UndoSavepointTest`: the fake's undo savepoint.
+- `Game/UndoTurnTest`: "Reset turn" after a Lookout pick and after a build.
 - `Game/SetupSmokeTest`: the real game, 2 players Base, from setup to the first Action turn.

@@ -13,7 +13,7 @@ $machinestates = [
         'action' => 'stAsk',
         'args' => 'argAsk',
         'possibleactions' => ['actDone', 'actAnytime', 'actEveryoneOff', 'actFail', 'actStatic', 'actEliminate',
-            'actTyped', 'actRoll', 'actShuffle', 'actHandOver', 'actStat'],
+            'actTyped', 'actRoll', 'actShuffle', 'actHandOver', 'actStat', 'actSave'],
         'transitions' => ['' => 20],
     ],
     15 => [
@@ -36,6 +36,12 @@ $machinestates = [
         'name' => 'turn',
         'type' => 'activeplayer',
         'args' => 'argTurn',
-        'possibleactions' => ['actEnd', 'actAnytime', 'actReload', 'actToClass'],
+        'possibleactions' => ['actEnd', 'actAnytime', 'actReload', 'actToClass', 'actSave', 'actSaveAndLeave',
+            'actSaveAndFail', 'actLeave', 'actRestore'],
+    ],
+    35 => [
+        'name' => 'later',
+        'type' => 'activeplayer',
+        'possibleactions' => ['actRestore', 'actHandBack'],
     ],
 ];

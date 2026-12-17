@@ -723,7 +723,17 @@ namespace Bga\GameFramework {
             return Harness::current()->environment;
         }
 
-        final public function undoSavepoint(): void {}
+        /** @see Harness::requestSavepoint() */
+        final public function undoSavepoint(): void
+        {
+            Harness::current()->requestSavepoint();
+        }
+
+        /** @see Harness::restoreSavepoint() */
+        final public function undoRestorePoint(): void
+        {
+            Harness::current()->restoreSavepoint();
+        }
     }
 }
 
