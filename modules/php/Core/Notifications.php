@@ -38,13 +38,7 @@ class Notifications
         self::notifyAll('resourcesChanged', '', $resources);
     }
 
-    /**
-     * @param Player $player
-     * @param array $resources
-     * @param string $resourceName
-     * @return void
-     */
-    public static function resourcesLocationChanged($player, $locationId, $resourceName)
+    public static function resourcesLocationChanged(Player $player, int $locationId, string $resourceName): void
     {
         self::notifyAll(
             'resourcesLocationChanged',
@@ -56,7 +50,7 @@ class Notifications
     /**
      * @return void
      */
-    public static function locationsDrawn(Player $player, array $new = null, $disableAnimation = false)
+    public static function locationsDrawn(Player $player, ?array $new = null, $disableAnimation = false)
     {
         if (is_null($new)) {
             $new = $player->getRecentlyDrawnLocations();
@@ -77,7 +71,7 @@ class Notifications
     /**
      * @return void
      */
-    public static function locationPicked(Player $player, Location $location = null, string $source = '')
+    public static function locationPicked(Player $player, ?Location $location = null, string $source = '')
     {
         $resources = [
             'player' => $player,
@@ -106,8 +100,8 @@ class Notifications
         Player $player,
         Location $location,
         array $spendList,
-        int $resource = null,
-        Location $oldLocation = null)
+        ?int $resource = null,
+        ?Location $oldLocation = null)
     {
         $msg = $oldLocation ? clienttranslate(
             '${player_name} spends ${spendList} to discard ${locationName2} and develop ${locationName} in the ${factionRowName} row, earning 1 ${resourcesList} for developing'
@@ -156,13 +150,7 @@ class Notifications
         ]);
     }
 
-    /**
-     * @param Player $player
-     * @param Location $location
-     * @param int $newDiscardCount
-     * @return void
-     */
-    public static function locationRazed($player, $location, array $spendList)
+    public static function locationRazed(Player $player, Location $location, array $spendList): void
     {
         $msg = clienttranslate('${player_name} razes ${locationName}, spending ${spendList}, and gets ${resourcesList}');
         self::notifyAll('locationDiscarded', $msg, [
@@ -344,19 +332,19 @@ class Notifications
         array $product,
         array $buildingBonus)
     {
-        if (!empty($product)) {
-            $msg = clienttranslate('${locationName} is a Production so ${player_name} gets ${resourcesList}');
-            $resourcesList = $product;
-        }
-        if (!empty($buildingBonus)) {
-            $msg = clienttranslate('${locationName} has a building bonus so ${player_name} gets ${resourcesList}');
-            $resourcesList = $buildingBonus;
-        }
         if (!empty($product) && !empty($buildingBonus)) {
             $msg = clienttranslate(
                 '${locationName} is a Production with a building bonus so ${player_name} gets ${resourcesList}'
             );
             $resourcesList = array_merge($product, $buildingBonus);
+        } elseif (!empty($buildingBonus)) {
+            $msg = clienttranslate('${locationName} has a building bonus so ${player_name} gets ${resourcesList}');
+            $resourcesList = $buildingBonus;
+        } elseif (!empty($product)) {
+            $msg = clienttranslate('${locationName} is a Production so ${player_name} gets ${resourcesList}');
+            $resourcesList = $product;
+        } else {
+            return;
         }
         self::message($msg, [
             'player' => $player,

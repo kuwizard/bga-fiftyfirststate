@@ -63,7 +63,7 @@ class Players extends DB_Manager
     }
 
     /**
-     * @return Player
+     * @return Player|null
      */
     public static function getActive()
     {

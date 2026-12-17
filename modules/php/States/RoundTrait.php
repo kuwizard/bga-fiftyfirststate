@@ -64,11 +64,7 @@ trait RoundTrait
             $resourcesCount = $player->getTotalResourcesCount();
             $resourcesCount = $resourcesCount + array_sum(array_values($this->getResourcesFromCards($player)));
             $locationsCount = $player->getBoard()->count();
-            $locationsCount = strval($locationsCount);
-            if (strlen($locationsCount) === 1) {
-                $locationsCount = '0' . $locationsCount;
-            }
-            $player->setTieBreaker(intval($resourcesCount . $locationsCount));
+            $player->setTieBreaker(intval($resourcesCount . str_pad((string) $locationsCount, 2, '0', STR_PAD_LEFT)));
             $totalAmount = $player->increaseResource(RESOURCE_VP, $locationsCount, true);
             Notifications::endOfGameVPGained($player, $locationsCount, $totalAmount);
             Stats::incPlayer($player, STAT_PLAYER_SCORE_LOCATIONS, $locationsCount);

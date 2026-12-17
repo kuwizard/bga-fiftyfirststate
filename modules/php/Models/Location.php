@@ -44,7 +44,7 @@ class Location implements \JsonSerializable
         $this->type = $params['type'] ?? null;
         $this->buildingBonus = [];
         $this->activatedTimes = isset($params['activated_times']) ? (int) $params['activated_times'] : null;
-        $this->isRuined = isset($params['is_ruined']) && (int) $params['is_ruined'] === 1 ?? false;
+        $this->isRuined = isset($params['is_ruined']) && (int) $params['is_ruined'] === 1;
         $this->copies = 1;
         $this->expansionCopies = [
             NEW_ERA => 0,
@@ -116,7 +116,7 @@ class Location implements \JsonSerializable
     /**
      * @return int[]
      */
-    public function getBuildingBonus(Player $player = null): array
+    public function getBuildingBonus(?Player $player = null): array
     {
         return $this->buildingBonus;
     }

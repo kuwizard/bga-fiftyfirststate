@@ -9,7 +9,7 @@ class FeatureStorage extends Feature
 {
     protected array $resources;
     /**
-     * @var ResourceStorageOptionMulti[]
+     * @var array<ResourceStorageOptionSingle|ResourceStorageOptionMulti>
      */
     protected array $resourcesOptions;
 

@@ -6,6 +6,8 @@ namespace Bga\Games\Fiftyfirststate\Core;
  * Stack: a class that handles resolution stack
  */
 
+use Bga\GameFramework\SystemException;
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 
@@ -167,7 +169,7 @@ class Stack
             var_dump($atom);
         }
         if (!$atom) {
-            throw new \SystemException('Stack engine is empty !');
+            throw new SystemException('Stack engine is empty !');
         }
 
         self::setCtx($atom);

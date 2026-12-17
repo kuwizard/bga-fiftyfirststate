@@ -33,6 +33,7 @@ class Player extends DB_Manager implements JsonSerializable
     protected int $factionSide;
     protected int $score = 0;
     protected bool $zombie = false;
+    protected int $fuel;
     protected int $gun;
     protected int $iron;
     protected int $brick;
@@ -256,11 +257,7 @@ class Player extends DB_Manager implements JsonSerializable
         return Locations::getHand($this->id);
     }
 
-    /**
-     * @param int[] $array_values
-     * @return array
-     */
-    public function getResourcesWithNames($resources)
+    public function getResourcesWithNames(array $resources): array
     {
         $result = [];
         foreach ($resources as $resource) {
@@ -356,11 +353,7 @@ class Player extends DB_Manager implements JsonSerializable
         });
     }
 
-    /**
-     * @param Location $location
-     * @return string[]
-     */
-    public function getAvailableLocationActions($location)
+    public function getAvailableLocationActions(Location $location): array
     {
         $availableActions = [];
         $passiveAbilitiesLocations = $this->getAllPassiveLocations();
@@ -561,7 +554,7 @@ class Player extends DB_Manager implements JsonSerializable
             });
         }
         $combined = [];
-        /** @var Location | Production $locationCard */
+        /** @var Production $locationCard */
         foreach ($locationsCards->toArray() as $locationCard) {
             if ($location === LOCATION_DEALS) {
                 $resources = $locationCard->getDeals();

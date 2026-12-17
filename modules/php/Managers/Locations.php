@@ -156,7 +156,7 @@ class Locations extends Pieces
         self::create($statedCards, LOCATION_DECK);
     }
 
-    private static function getCards(int $expansionOrBase, int $alsoGetFromExpansion = null): array
+    private static function getCards(int $expansionOrBase, ?int $alsoGetFromExpansion = null): array
     {
         $cards = [];
         foreach (self::getLocationsBlock($expansionOrBase) as $class) {
@@ -281,6 +281,7 @@ class Locations extends Pieces
     {
         $resources = [];
         $locationsInDeals = self::getInLocation([LOCATION_DEALS, $pId]);
+        /** @var Location $location */
         foreach ($locationsInDeals as $location) {
             foreach (array_count_values($location->getDeals()) as $resource => $amount) {
                 $resourceName = ResourcesHelper::getResourceName($resource);

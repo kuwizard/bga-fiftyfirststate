@@ -66,25 +66,25 @@ class Stats
 
     public static function setTable(string $statName, int|float|bool $value): void
     {
-        static::assertTableStatExists($statName);
+        self::assertTableStatExists($statName);
         Game::get()->bga->tableStats->set($statName, $value);
     }
 
     public static function incTable(string $statName, int $delta = 1): void
     {
-        static::assertTableStatExists($statName);
+        self::assertTableStatExists($statName);
         Game::get()->bga->tableStats->inc($statName, $delta);
     }
 
     public static function setPlayer(int|Player $player, string $statName, int|float|bool $value): void
     {
-        $playerId = static::extractPlayerId($player);
+        $playerId = self::extractPlayerId($player);
         Game::get()->bga->playerStats->set($statName, $value, $playerId);
     }
 
     public static function incPlayer(int|Player $player, string $statName, int $delta = 1): void
     {
-        $playerId = static::extractPlayerId($player);
+        $playerId = self::extractPlayerId($player);
         $isCommon = in_array($statName, static::$stats['common'], true);
         Game::get()->bga->playerStats->inc($statName, $delta, $playerId, $isCommon);
     }

@@ -46,8 +46,7 @@ trait ChooseResourceToStoreTrait
             ResourcesHelper::getResourceNames([$resource])
         );
         $nonFilledStorageLocations = $this->getAllNonFilledStorageLocations($player);
-        if (!is_null($nonFilledStorageLocations)
-            && !empty($this->getPlayersAvailableResources($player, $nonFilledStorageLocations))) {
+        if (!empty($this->getPlayersAvailableResources($player, $nonFilledStorageLocations))) {
             Stack::insertOnTop(ST_CHOOSE_RESOURCE_TO_STORE, ['pId' => $player->getId()]);
         } else {
             Stack::insertOnTop(ST_CONFIRM_TURN_END, ['pId' => $player->getId()]);
@@ -58,7 +57,7 @@ trait ChooseResourceToStoreTrait
     /**
      * @return int[]
      */
-    public function getPlayersAvailableResources(Player $player, Collection $nonFilledStorageLocations = null): array
+    public function getPlayersAvailableResources(Player $player, ?Collection $nonFilledStorageLocations = null): array
     {
         $availableOptions = [];
         if (!$nonFilledStorageLocations) {

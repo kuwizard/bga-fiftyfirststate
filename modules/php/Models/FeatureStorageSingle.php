@@ -16,11 +16,7 @@ class FeatureStorageSingle extends FeatureStorage
      */
     protected $resourceLimit;
 
-    /**
-     * @param int $amount
-     * @return void
-     */
-    public function placeResources()
+    public function placeResources(): void
     {
         $resources = [];
         /** @var ResourceStorageOptionSingle $resourceOption */

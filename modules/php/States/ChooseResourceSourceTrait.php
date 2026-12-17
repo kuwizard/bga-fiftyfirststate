@@ -369,7 +369,9 @@ trait ChooseResourceSourceTrait
             }
         }
         if (isset($ctx['bonus']) && $ctx['bonus']) {
-            foreach (array_count_values($ctx['bonus']) as $bonus => $amount) {
+            /** @var int[] $bonuses */
+            $bonuses = $ctx['bonus'];
+            foreach (array_count_values($bonuses) as $bonus => $amount) {
                 $player->increaseResource($bonus, $amount);
                 $resourcesChanged[] = $bonus;
                 if ($bonus === RESOURCE_CARD) {

@@ -171,8 +171,7 @@ trait PhaseThreeActionTrait
         $player->markAsPassed();
         Notifications::playerPassed($player);
         $nonFilledStorageLocations = $this->getAllNonFilledStorageLocations($player);
-        if (!is_null($nonFilledStorageLocations)
-            && !empty($this->getPlayersAvailableResources($player, $nonFilledStorageLocations))) {
+        if (!empty($this->getPlayersAvailableResources($player, $nonFilledStorageLocations))) {
             Stack::insertOnTop(ST_CHOOSE_RESOURCE_TO_STORE, ['pId' => $player->getId()]);
         }
         if (Players::isAllPassed()) {
@@ -270,16 +269,12 @@ trait PhaseThreeActionTrait
         return Locations::get($locationId);
     }
 
-    /**
-     * @param Player $player
-     * @param Location|null $location
-     * @param int $decrease
-     * @param string $actionType
-     * @param string $increase
-     * @return void
-     */
-    private function razeBuildDealCommon($location, $decrease, $actionType, $increase = null)
-    {
+    private function razeBuildDealCommon(
+        Location $location,
+        int $decrease,
+        string $actionType,
+        ?string $increase = null
+    ): void {
         $bonus = $increase ? $location->{$increase}() : [];
         Stack::insertOnTop(ST_CREATE_RESOURCE_SOURCE_MAP, [
             'spend' => array_fill(0, $location->getDistance(), $decrease),
@@ -416,7 +411,8 @@ trait PhaseThreeActionTrait
         $allCards = $victim->getBoard();
         $resource = ResourcesHelper::getResourceType($resourceName);
         $locationToActivate = $allCards->filter(function (Location $location) use ($victim, $attacker, $resource) {
-            return $this->isLocationCouldBeUsedAsOpenProd($location, $attacker)
+            return $location instanceof Production
+                && $this->isLocationCouldBeUsedAsOpenProd($location, $attacker)
                 && in_array($resource, $location->getProduct($victim));
         })->first();
 

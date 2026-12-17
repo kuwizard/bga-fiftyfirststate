@@ -58,6 +58,7 @@ class Connections extends Pieces
             'blueCardTypes' => LOCATION_CONNECTIONS_BLUE_DECK,
             'redCardTypes' => LOCATION_CONNECTIONS_RED_DECK,
         ] as $deck => $location) {
+            $cards = [];
             foreach (array_values(self::$$deck) as $class) {
                 $name = "Bga\Games\Fiftyfirststate\Data\Connections\\" . $class;
                 /** @var Connection $card */
@@ -70,7 +71,6 @@ class Connections extends Pieces
             }
             shuffle($cards);
             self::create($cards, $location);
-            $cards = [];
         }
     }
 

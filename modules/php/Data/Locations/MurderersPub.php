@@ -26,7 +26,7 @@ class MurderersPub extends Feature
         ];
     }
 
-    public function getBuildingBonus(Player $player = null): array
+    public function getBuildingBonus(?Player $player = null): array
     {
         return $this->getVPForEachIcon($player, ICON_GUN);
     }

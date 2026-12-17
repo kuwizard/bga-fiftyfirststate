@@ -1,6 +1,3 @@
-includes:
-    - phpstan-baseline.neon
-
 parameters:
     level: 5
     phpVersion: 80400
@@ -10,6 +7,11 @@ parameters:
         - _ide_helper.php
     bootstrapFiles:
         - modules/php/constants.inc.php
+    ignoreErrors:
+        # Set by the framework, missing from _ide_helper.php
+        -
+            message: '#^Access to an undefined property Bga\\Games\\Fiftyfirststate\\Game::\$player_preferences\.$#'
+            path: modules/php/Game.php
 
 services:
     -

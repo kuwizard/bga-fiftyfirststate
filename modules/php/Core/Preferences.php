@@ -103,11 +103,7 @@ class Preferences extends DB_Manager
         }, $data);
     }
 
-    /**
-     * @param int $pId
-     * @return int[]
-     */
-    public static function getPreferencesAll()
+    public static function getPreferencesAll(): array
     {
         $result = [];
         foreach (

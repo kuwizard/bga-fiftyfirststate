@@ -12,13 +12,9 @@ class QueryBuilder
     private $table,
         $cast,
         $primary,
-        $associative,
         $columns,
         $sql,
-        $bindValues,
         $where,
-        $orWhere,
-        $whereCount = 0,
         $isOrWhere = false,
         $limit,
         $orderBy,
@@ -38,7 +34,6 @@ class QueryBuilder
         $this->limit = null;
         $this->orderBy = null;
         $this->where = null;
-        $this->orWhere = null;
         $this->isOrWhere = false;
     }
 
@@ -77,7 +72,7 @@ class QueryBuilder
             foreach ($row as $val) {
                 $rowValues[] = $val === null
                     ? 'NULL'
-                    : "'" . mysql_escape_string($val) . "'";
+                    : "'" . Game::escapeStringForDB((string) $val) . "'";
             }
 
             $vals[] = '(' . implode(',', $rowValues) . ')';
@@ -300,7 +295,7 @@ class QueryBuilder
 
     private function protect($arg)
     {
-        return is_string($arg) ? "'" . mysql_escape_string($arg) . "'" : $arg;
+        return is_string($arg) ? "'" . Game::escapeStringForDB($arg) . "'" : $arg;
     }
 
     protected function computeWhereClause($arg)
@@ -350,7 +345,7 @@ class QueryBuilder
             return $this;
         }
         $values = array_map(function ($value) {
-            return mysql_escape_string($value);
+            return Game::escapeStringForDB((string) $value);
         }, $values);
         $this->where .= "`$field` IN ('" . implode("','", $values) . "')";
         return $this;
@@ -423,7 +418,7 @@ class QueryBuilder
         }
 
         // validate it's not empty and have a proper valuse
-        if ($field_name !== null && ($order === 'ASC' || $order === 'DESC')) {
+        if ($order === 'ASC' || $order === 'DESC') {
             if ($this->orderBy === null) {
                 $this->orderBy = " ORDER BY $field_name $order";
             } else {

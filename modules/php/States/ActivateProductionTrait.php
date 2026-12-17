@@ -31,7 +31,9 @@ trait ActivateProductionTrait
         if (!in_array($id, $player->getProductionLocations()->getIds())) {
             throw new VisibleSystemException('Cannot activate a Production with id ' . $id);
         }
-        $productionResources = Locations::get($id)->getProduct($player);
+        /** @var Production $production */
+        $production = Locations::get($id);
+        $productionResources = $production->getProduct($player);
         self::giveExtraTime($player->getId());
         Stack::insertOnTopAndFinish(
             ST_CREATE_RESOURCE_SOURCE_MAP,

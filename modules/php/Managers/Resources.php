@@ -55,7 +55,7 @@ class Resources extends DB_Manager
             ->toArray();
     }
 
-    public static function getMultiple(array $ids)
+    public static function getMultiple(array $ids): array
     {
         return self::DB()
             ->select(['type'])
@@ -81,12 +81,8 @@ class Resources extends DB_Manager
             ->run();
     }
 
-    /**
-     * @param int $locationId
-     * @param int $resource
-     * @return void
-     */
-    public static function deleteAll($locationId)
+    public static function deleteAll(int $locationId): void
+    
     {
         self::DB()
             ->delete()

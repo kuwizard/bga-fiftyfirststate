@@ -57,7 +57,6 @@ class Game extends Table
         Locations::setupNewGame();
         Connections::setupNewGame();
         Preferences::setupNewGame($players, $this->player_preferences);
-        Globals::setupNewGame();
         Stats::setupNewGame();
     }
 
@@ -176,12 +175,6 @@ class Game extends Table
     public static function getCurrentPId()
     {
         return self::get()->getCurrentPlayerId();
-    }
-
-    // Exposing protected method translation
-    public static function translate($text)
-    {
-        return self::_($text);
     }
 
     public static function a()

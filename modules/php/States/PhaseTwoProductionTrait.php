@@ -49,7 +49,6 @@ trait PhaseTwoProductionTrait
 
     public function getResourcesFromCards(Player $player, bool $sendNotification = false)
     {
-        /** @var Location $location */
         $storageLocations = $player->getBoard()->filter(function ($location) {
             return $location instanceof FeatureStorageMultiple;
         });

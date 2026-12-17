@@ -39,12 +39,7 @@ class Factions extends DB_Manager
         }
     }
 
-    /**
-     * @param int $faction
-     * @param int $number
-     * @return array
-     */
-    public static function getAllForFaction($faction)
+    public static function getAllForFaction(int $faction): array
     {
         return self::DB()
             ->where('faction', $faction)
@@ -84,7 +79,7 @@ class Factions extends DB_Manager
 
     public static function getAllProductionsAndActionsUI()
     {
-        return array_map('self::getProductionAndActionsUI', array_keys(self::$factionsNames));
+        return array_map([self::class, 'getProductionAndActionsUI'], array_keys(self::$factionsNames));
     }
 
     private static function getProductionAndActionsUI($type)
