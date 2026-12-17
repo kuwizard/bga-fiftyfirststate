@@ -65,6 +65,7 @@ number goes on). One savepoint; multiactive states are refused.
 - `Game/SetupTest`: the table setup leaves, Base and New Era, 2–4 players.
 - `Game/DriverTest`: the driver's own arrangers and shortcuts.
 - `Game/HiddenHandTest`: who is shown whose hand, and that the payload check catches a leak.
+- `Game/OfferedChoiceTest`: an action sent an id the player was not offered is refused.
 
 A test of the game uses the `Game/PlaysTheGame` trait: `startGame()`, `toActionPhase()`, the
 arrangers (`giveGoods`, `toHand`, `toDeal`, `build`, `deckTop`, `setFaction`), `actAs()`,

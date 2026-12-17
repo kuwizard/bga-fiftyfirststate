@@ -3,6 +3,7 @@
 namespace Bga\Games\Fiftyfirststate;
 
 use Bga\GameFramework\Table;
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Preferences;
 use Bga\Games\Fiftyfirststate\Core\Stack;
@@ -106,6 +107,14 @@ class Game extends Table
             };
         } else {
             return (100 / 25) * $maxVP;
+        }
+    }
+
+    /** An id from the client must be one of those it was offered. */
+    private function checkOffered(int $id, array $offeredIds): void
+    {
+        if (!in_array($id, $offeredIds)) {
+            throw new VisibleSystemException("The choice $id is not one you can make. Please report this as a bug");
         }
     }
 

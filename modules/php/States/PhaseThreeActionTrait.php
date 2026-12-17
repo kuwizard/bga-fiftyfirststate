@@ -251,6 +251,9 @@ trait PhaseThreeActionTrait
 
     public function actUseLocation(int $id): void
     {
+        $player = Players::getActive();
+        $playable = array_keys($player->getPlayableLocationsWithCardWarnings());
+        $this->checkOffered($id, array_intersect($playable, $player->getHand()->getIds()));
         self::giveExtraTime(Players::getActiveId());
         Stack::insertOnTopAndFinish(ST_LOCATION_ACTIONS, ['locationId' => $id]);
     }
@@ -298,6 +301,7 @@ trait PhaseThreeActionTrait
     public function actDiscardLocation(int $id): void
     {
         $player = Players::getActive();
+        $this->checkOffered($id, $player->getHand()->getIds());
         $player->discardSingle($id);
         $location = Locations::get($id);
         Notifications::locationDiscarded($player, $location);
@@ -308,6 +312,7 @@ trait PhaseThreeActionTrait
     public function actDiscardConnection(int $id): void
     {
         $player = Players::getActive();
+        $this->checkOffered($id, Connections::getInLocation([LOCATION_HAND, $player->getId()])->getIds());
         $player->discardConnection($id);
         Notifications::connectionDiscarded($player, $id);
         self::giveExtraTime($player->getId());
@@ -332,6 +337,7 @@ trait PhaseThreeActionTrait
 
     public function actUseOtherPlayerLocation(int $id): void
     {
+        $this->checkOffered($id, array_keys($this->argPhaseThreeAction()['otherPlayersLocations']));
         $location = Locations::get($id);
         $player = Players::getActive();
         $locationCouldBeUsedAsOpenProd = $this->isLocationCouldBeUsedAsOpenProd($location, $player);
@@ -380,6 +386,7 @@ trait PhaseThreeActionTrait
     public function actTakeConnection(int $id): void
     {
         $player = Players::getActive();
+        $this->checkOffered($id, $this->argPhaseThreeAction()['connectionsToTake']);
         Connections::move($id, [LOCATION_HAND, $player->getId()]);
         self::giveExtraTime($player->getId());
         Notifications::connectionTaken($player, $id, Connections::getDeckName($id));
@@ -395,6 +402,7 @@ trait PhaseThreeActionTrait
 
     public function actPlayConnection(int $id): void
     {
+        $this->checkOffered($id, Players::getActive()->getPlayableConnectionsIds());
         $connection = Connections::get($id);
         $connection->activate();
         $player = Players::getActive();

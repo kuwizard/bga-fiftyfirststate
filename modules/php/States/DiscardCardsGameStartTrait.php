@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
@@ -14,6 +15,12 @@ trait DiscardCardsGameStartTrait
             return (int) $locationsId;
         }, explode(';', $locationsIds));
         $currentPlayer = Players::getCurrent();
+        if (count($locationsIdsArray) !== 2 || count(array_unique($locationsIdsArray)) !== 2) {
+            throw new VisibleSystemException('You have to discard exactly 2 Locations');
+        }
+        foreach ($locationsIdsArray as $locationId) {
+            $this->checkOffered($locationId, $currentPlayer->getHand()->getIds());
+        }
         $currentPlayer->discard($locationsIdsArray);
         Notifications::resourcesChanged($currentPlayer, ['card' => $currentPlayer->getHandAmount()]);
         foreach ($locationsIdsArray as $locationId) {

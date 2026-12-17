@@ -209,6 +209,18 @@ trait ChooseResourceSourceTrait
     public function actChooseSource(int $id): void
     {
         $ctx = Stack::getCtx();
+        $sources = $ctx['sources'];
+        $offered = [
+            ...array_column($sources['locations'] ?? [], 'id'),
+            ...array_column($sources['locationsWithJoker'] ?? [], 'id'),
+        ];
+        if (isset($sources['faction'])) {
+            $offered[] = 0;
+        }
+        if (isset($sources['joker'])) {
+            $offered[] = $sources['joker'];
+        }
+        $this->checkOffered($id, $offered);
         $resourceToSpend = in_array($id, ALL_RESOURCES_LIST) ? $id : $ctx['resourceIcon'];
         $this->decreaseResource(
             $id,

@@ -95,6 +95,7 @@ trait DevelopTrait
 
     public function actDevelopChooseFromHand(int $id): void
     {
+        $this->checkOffered($id, array_keys($this->argDevelopChooseFromHand()['_private']['active']['possibleHandIds']));
         Stack::insertOnTopAndFinish(
             ST_DEVELOP_CHOOSE_DESTINATION,
             ['resource' => Stack::getCtx()['resource'], 'newLocationId' => $id]
@@ -103,6 +104,8 @@ trait DevelopTrait
 
     public function actDevelopChooseDestination(int $id): void
     {
+        $destinations = $this->argDevelopChooseDestination()['_private']['active']['possibleDestinations'];
+        $this->checkOffered($id, array_keys($destinations));
         $resource = ResourcesHelper::getResourceType(Stack::getCtx()['resource']);
         if (!in_array($resource, [RESOURCE_BRICK, RESOURCE_DEVELOPMENT, RESOURCE_AMMO])) {
             throw new VisibleSystemException('Unexpected resource while developing: ' . $resource);
