@@ -237,16 +237,22 @@ trait PlaysTheGame
     /** Builds a Location the player holds, paying from the first legal source, and ends the turn. */
     private function buildFromHand(int $pId, string $card): int
     {
+        return $this->useLocationFromHand($pId, $card, 'actLocationBuild');
+    }
+
+    /** Uses a Build, Deal or Raze action on a held Location, pays from the first legal source and ends the turn. */
+    private function useLocationFromHand(int $pId, string $card, string $action): int
+    {
         $ids = array_values(array_filter($this->hand($pId), fn(int $id) => $this->cardType($id) === $card));
         if ($ids === []) {
             throw new \LogicException("Player {$pId} holds no '{$card}'");
         }
         $this->actAs($pId, 'actUseLocation', ['id' => $ids[0]]);
-        $this->actAs($pId, 'actLocationBuild');
+        $this->actAs($pId, $action);
         while ($this->state() === 'chooseResourceSource') {
             $this->payFromFirstSource();
         }
-        // A build that draws cards ends the turn by itself
+        // An action that draws cards ends the turn by itself
         if ($this->state() === 'confirmTurnEnd') {
             $this->actAs($pId, 'actConfirmTurnEnd');
         }
