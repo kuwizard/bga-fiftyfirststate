@@ -693,6 +693,12 @@ namespace Bga\GameFramework {
 
         final public function giveExtraTime(int $playerId, ?int $specificTime = null): void {}
 
+        /** BGA's own `action` for a multiactive state. */
+        final public function stMakeEveryoneActive(): void
+        {
+            $this->gamestate->setAllPlayersMultiactive();
+        }
+
         /** Throws (or returns false) unless the current state lists the action and the current player is active in it. */
         final public function checkAction(string $actionName, bool $bThrowException = true): bool
         {

@@ -119,6 +119,17 @@ final class HarnessTest extends TestCase
         $this->assertSame([['active' => [(string) self::B]]], array_map(fn(array $n) => $n['args'], $updates));
     }
 
+    public function testMakeEveryoneActiveIsAStateAction(): void
+    {
+        $this->h->act(self::A, 'actDone');
+        $this->h->arrange(fn(Game $game) => $game->gamestate->jumpToState(25));
+
+        $this->assertSame(
+            [(string) self::A, (string) self::B],
+            $this->h->read(fn(Game $game) => $game->gamestate->getActivePlayerList()),
+        );
+    }
+
     /** setPlayersMultiactive([], …, true) does not reliably transition on BGA: never here. */
     public function testEmptySetPlayersMultiactiveDoesNotTransition(): void
     {

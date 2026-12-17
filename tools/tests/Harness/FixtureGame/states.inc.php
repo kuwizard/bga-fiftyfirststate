@@ -27,6 +27,11 @@ $machinestates = [
         'type' => 'game',
         'action' => 'stFinish',
     ],
+    25 => [
+        'name' => 'everyone',
+        'type' => 'multipleactiveplayer',
+        'action' => 'stMakeEveryoneActive',
+    ],
     30 => [
         'name' => 'turn',
         'type' => 'activeplayer',

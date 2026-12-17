@@ -57,3 +57,4 @@ Not modelled yet: `undoSavepoint()` does nothing and `undoRestorePoint()` is mis
 
 - `Harness/HarnessTest`: the fake framework against a made-up legacy game (`FixtureGame/`), one
   test per modelled behaviour.
+- `Game/SetupSmokeTest`: the real game, 2 players Base, from setup to the first Action turn.
