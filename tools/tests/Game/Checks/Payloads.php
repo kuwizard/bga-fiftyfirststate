@@ -7,11 +7,21 @@ use BgaTools\Harness\Db;
 
 /**
  * What the client is sent. Nobody is sent a card that sits in the deck or in another player's hand:
- * a card is recognised by the shape the game serialises it in, its id with its sprite or type.
- * Bare card ids in state args are not checked (doc/test-failures.md).
+ * a card is recognised by the shape the game serialises it in, its id with its sprite or type, and
+ * in state args also by a bare id under one of {@see ID_ARGS}.
  */
 final class Payloads
 {
+    /** State args that carry card ids, as a value, a list or the keys of a map. */
+    private const ID_ARGS = [
+        'locations' => 'location',
+        'possibleHandIds' => 'location',
+        'possibleDestinations' => 'location',
+        'id' => 'location',
+        'newLocationId' => 'location',
+        'connectionsToPlay' => 'connection',
+    ];
+
     /** A notification's JSON without `datas`, in bytes. */
     public const NOTIFICATION_LIMIT = 8 * 1024;
 
@@ -69,7 +79,34 @@ final class Payloads
             }
         }
 
-        return [...$failures, ...self::leaks(self::cardsNamed($page, 'page'), self::hiddenCards(), $viewer)];
+        $args = $page['args'] ?? [];
+        $cards = [
+            ...self::cardsNamed($page, 'page'),
+            ...self::idsInArgs($args, 'args'),
+            ...self::idsInArgs($args['_private'] ?? [], 'args._private'),
+        ];
+
+        return [...$failures, ...self::leaks($cards, self::hiddenCards(), $viewer)];
+    }
+
+    /** @return list<array{kind: string, id: int, path: string}> */
+    private static function idsInArgs(array $args, string $path): array
+    {
+        $cards = [];
+        foreach (self::ID_ARGS as $key => $kind) {
+            $value = $args[$key] ?? [];
+            $ids = match (true) {
+                is_int($value) => [$value],
+                // A map of id => whether to warn about a card
+                is_bool(reset($value)) => array_keys($value),
+                default => array_filter($value, 'is_int'),
+            };
+            foreach ($ids as $id) {
+                $cards[] = ['kind' => $kind, 'id' => (int) $id, 'path' => "{$path}.{$key}"];
+            }
+        }
+
+        return $cards;
     }
 
     /**

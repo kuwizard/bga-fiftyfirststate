@@ -18,7 +18,10 @@ trait DevelopTrait
         $resource = ResourcesHelper::getResourceType(Stack::getCtx()['resource']);
         $availableLocationIds = $this->getLocationsAvailableToDevelop($resource)->getIds();
         return [
-            'possibleHandIds' => $this->getMapWithCardConfirmation($availableLocationIds, false),
+            'possibleHandIds' => [],
+            '_private' => ['active' => [
+                'possibleHandIds' => $this->getMapWithCardConfirmation($availableLocationIds, false),
+            ]],
             'willPlayNextTurn' => Globals::willPlayNextTurn(),
         ];
     }
@@ -71,8 +74,12 @@ trait DevelopTrait
         }
         $cardWarning = in_array(RESOURCE_CARD, $locationToBuild->getBuildingBonus($player));
         return [
-            'newLocationId' => $locationToBuildId,
-            'possibleDestinations' => $this->getMapWithCardConfirmation($possibleDestinations->getIds(), $cardWarning),
+            'newLocationId' => null,
+            'possibleDestinations' => [],
+            '_private' => ['active' => [
+                'newLocationId' => $locationToBuildId,
+                'possibleDestinations' => $this->getMapWithCardConfirmation($possibleDestinations->getIds(), $cardWarning),
+            ]],
             'willPlayNextTurn' => Globals::willPlayNextTurn(),
         ];
     }

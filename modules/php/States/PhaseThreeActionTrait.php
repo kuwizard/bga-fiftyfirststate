@@ -57,14 +57,20 @@ trait PhaseThreeActionTrait
         return [
             'spendWorkers' => $player->getResource(RESOURCE_WORKER, false) >= 2,
             'factionActions' => !empty($player->getAvailableFactionActions()),
-            'locations' => $player->getPlayableLocationsWithCardWarnings(),
+            // Empty: pages loaded before `_private` still read these keys
+            'locations' => [],
             'otherPlayersLocations' => $this->mapLocationsWithCardGetting($otherPlayersLocations->toArray(), $player),
             'otherPlayersResources' => $otherPlayersResources,
-            'develop' => $this->whatCanBeUsedForDevel($player),
+            'develop' => ['brick' => false, 'development' => false, 'ammo' => false],
             'connectionsToTake' => $connectionsToTake,
-            'connectionsToPlay' => $player->getPlayableConnectionsIds(),
+            'connectionsToPlay' => [],
             'placeDefence' => $player->getResource(RESOURCE_DEFENCE) >= 1,
             'willPlayNextTurn' => Globals::willPlayNextTurn(),
+            '_private' => ['active' => [
+                'locations' => $player->getPlayableLocationsWithCardWarnings(),
+                'connectionsToPlay' => $player->getPlayableConnectionsIds(),
+                'develop' => $this->whatCanBeUsedForDevel($player),
+            ]],
         ];
     }
 
@@ -142,8 +148,12 @@ trait PhaseThreeActionTrait
     {
         $location = $this->getLocationFromCtx();
         return [
-            'id' => $location->getId(),
-            'actions' => Players::getActive()->getAvailableLocationActions($location),
+            'id' => null,
+            'actions' => [],
+            '_private' => ['active' => [
+                'id' => $location->getId(),
+                'actions' => Players::getActive()->getAvailableLocationActions($location),
+            ]],
             'locationActionsLexemes' => [
                 LOCATION_ACTION_RAZE => clienttranslate('Raze'),
                 LOCATION_ACTION_DEAL => clienttranslate('Make a deal'),
@@ -307,8 +317,8 @@ trait PhaseThreeActionTrait
 
     public function actActivateLocation(int $id): void
     {
-        $args = $this->argPhaseThreeAction();
-        if (isset($args['locations']) && !in_array($id, array_keys($args['locations']))) {
+        $locations = $this->argPhaseThreeAction()['_private']['active']['locations'];
+        if (!isset($locations[$id])) {
             throw new VisibleSystemException(
                 "This location cannot be activated. If you think otherwise - please report a bug referring this location id $id"
             );

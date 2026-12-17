@@ -10,7 +10,8 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             this._notifications.push(['playerPassed', 1]);
         },
 
-        async onEnteringStatePhaseThreeAction(args) {
+        async onEnteringStatePhaseThreeAction(publicArgs) {
+            const args = { ...publicArgs, ...publicArgs._private };
             debug('Phase Three Action state', args);
             if (this.isCurrentPlayerActive()) {
                 await this.waitForDisappearance('.moving');
@@ -150,7 +151,8 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             });
         },
 
-        onEnteringStateLocationActions(args) {
+        onEnteringStateLocationActions(publicArgs) {
+            const args = { ...publicArgs, ...publicArgs._private };
             if (this.isCurrentPlayerActive()) {
                 dojo.query(`#handLocations .location`).forEach((location) => {
                     if (args.id === this.extractId(location, 'location')) {

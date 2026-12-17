@@ -3,7 +3,8 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
         constructor() {
         },
 
-        onEnteringStateDevelopChooseFromHand(args) {
+        onEnteringStateDevelopChooseFromHand(publicArgs) {
+            const args = { ...publicArgs, ...publicArgs._private };
             if (this.isCurrentPlayerActive()) {
                 this.makeLocationsUnselectable('.factionBoard .location');
                 this.makeLocationsUnselectable('#connections .connection');
@@ -17,7 +18,8 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             }
         },
 
-        onEnteringStateDevelopChooseDestination(args) {
+        onEnteringStateDevelopChooseDestination(publicArgs) {
+            const args = { ...publicArgs, ...publicArgs._private };
             if (this.isCurrentPlayerActive()) {
                 this.makeLocationsUnselectable(`#handLocations .location:not(#location_${args.newLocationId})`);
                 this.makeLocationsUnselectable(`.factionBoard:not(#faction_${this.player_id}) .location`);

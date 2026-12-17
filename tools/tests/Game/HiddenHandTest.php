@@ -30,6 +30,59 @@ final class HiddenHandTest extends TestCase
         }
     }
 
+    /** Loading each page runs the payload check, which fails on anybody else's card ids. */
+    public function testStateArgsNameHandCardsToTheirOwnerOnly(): void
+    {
+        $this->startGame(3, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $card = $this->toHand(self::A, CARD_CLAY_PIT);
+        $built = $this->build(self::A, CARD_SHELTER);
+        $this->giveGoods(self::A, ['arrowUni' => 3, 'devel' => 1]);
+        $args = function (): array {
+            foreach ([self::B, self::C, Watch::SPECTATOR] as $viewer) {
+                $this->assertNull($this->h->loadPage($viewer)['args']['_private'] ?? null);
+            }
+
+            return $this->h->loadPage(self::A)['args']['_private'];
+        };
+
+        $this->assertArrayHasKey($card, $args()['locations']);
+
+        $this->actAs(self::A, 'actUseLocation', ['id' => $card]);
+        $this->assertSame($card, $args()['id']);
+        $this->actAs(self::A, 'actUndo');
+
+        $this->actAs(self::A, 'actDevelop', ['resourceName' => 'devel']);
+        $this->assertArrayHasKey($card, $args()['possibleHandIds']);
+
+        $this->actAs(self::A, 'actDevelopChooseFromHand', ['id' => $card]);
+        $this->assertSame($card, $args()['newLocationId']);
+        $this->assertArrayHasKey($built, $args()['possibleDestinations']);
+    }
+
+    public function testActivatingALocationThatIsNotOfferedIsRefused(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $other = $this->build(self::B, CARD_SHELTER);
+
+        $this->expectExceptionMessage('This location cannot be activated');
+        $this->actAs(self::A, 'actActivateLocation', ['id' => $other]);
+    }
+
+    public function testAHandCardIdInPublicArgsIsCaught(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $held = $this->hand(self::B)[0];
+        foreach ([['locations' => [$held => false]], ['possibleHandIds' => [$held => false]], ['id' => $held]] as $args) {
+            $page = ['gamedatas' => ['players' => []], 'args' => $args];
+            $this->h->read(function () use ($page): void {
+                $this->assertCount(1, Payloads::pageFailures(self::A, $page));
+                $this->assertSame([], Payloads::pageFailures(self::B, $page));
+            });
+        }
+    }
+
     public function testAHandCardInAPayloadIsCaught(): void
     {
         $this->startGame(3, NEW_ERA);
