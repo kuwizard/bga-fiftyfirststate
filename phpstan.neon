@@ -1,0 +1,18 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    phpVersion: 80400
+    paths:
+        - modules/php
+    scanFiles:
+        - _ide_helper.php
+    bootstrapFiles:
+        - modules/php/constants.inc.php
+
+services:
+    -
+        class: BgaTools\PHPStan\GlobalsMethodsExtension
+        tags:
+            - phpstan.broker.methodsClassReflectionExtension

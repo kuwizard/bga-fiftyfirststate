@@ -594,7 +594,7 @@ class Player extends DB_Manager implements JsonSerializable
         self::DB()->update(['player_color' => $this->color, 'player_faction_side' => $side], $this->id);
     }
 
-    public function jsonSerialize($currentPlayerId = null)
+    public function jsonSerialize($currentPlayerId = null): mixed
     {
         $current = $this->id === $currentPlayerId;
         $firstPlayer = Globals::getFirstPlayerId();

@@ -69,7 +69,7 @@ class Connection implements \JsonSerializable
         Connections::discard($this->id);
     }
 
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return [
             'id' => $this->id,

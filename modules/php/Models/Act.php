@@ -87,7 +87,7 @@ class Act implements \JsonSerializable
         }
     }
 
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return [
             'spendRequirements' => $this->getSpendRequirementsUI(),

@@ -188,7 +188,7 @@ class Location implements \JsonSerializable
     {
     }
 
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         $data = [
             'id' => $this->id,
