@@ -62,3 +62,9 @@ number goes on). One savepoint; multiactive states are refused.
 - `Harness/UndoSavepointTest`: the fake's undo savepoint.
 - `Game/UndoTurnTest`: "Reset turn" after a Lookout pick and after a build.
 - `Game/SetupSmokeTest`: the real game, 2 players Base, from setup to the first Action turn.
+- `Game/SetupTest`: the table setup leaves, Base and New Era, 2–4 players.
+- `Game/DriverTest`: the driver's own arrangers and shortcuts.
+
+A test of the game uses the `Game/PlaysTheGame` trait: `startGame()`, `toActionPhase()`, the
+arrangers (`giveGoods`, `toHand`, `toDeal`, `build`, `deckTop`, `setFaction`), `actAs()`,
+`buildFromHand()`, `answerUntil()` and the readers.
