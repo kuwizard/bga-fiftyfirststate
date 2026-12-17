@@ -202,7 +202,8 @@ trait PlaysTheGame
     {
         $id = 0;
         $this->arranged(function () use ($card, $location, &$id): void {
-            $id = $this->findCard($card);
+            $alreadyThere = array_values(Locations::getInLocation($location)->getIds());
+            $id = $this->findCard($card, $alreadyThere);
             Locations::move($id, $location);
         });
 
@@ -210,7 +211,7 @@ trait PlaysTheGame
     }
 
     /**
-     * A copy from the deck, else from the discard pile. Inside a request only.
+     * A copy from the deck or discard pile first, then one already dealt. Inside a request only.
      *
      * @param list<int> $except
      */
@@ -223,7 +224,12 @@ trait PlaysTheGame
                 }
             }
         }
-        throw new \LogicException("No copy of '{$card}' left in the deck or the discard pile");
+        foreach (Locations::getAll() as $candidate) {
+            if ($candidate->getType() === $card && !in_array($candidate->getId(), $except, true)) {
+                return $candidate->getId();
+            }
+        }
+        throw new \LogicException("No unused copy of '{$card}' left");
     }
 
     // ── Actions ──────────────────────────────────────────────────────────────
