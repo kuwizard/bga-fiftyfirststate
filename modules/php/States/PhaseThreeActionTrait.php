@@ -194,6 +194,9 @@ trait PhaseThreeActionTrait
 
     public function actSpendWorkers(): void
     {
+        if (Players::getActive()->getResource(RESOURCE_WORKER, false) < 2) {
+            throw new VisibleSystemException('You need 2 workers to spend them');
+        }
         if (Players::getActive()->getResource(RESOURCE_WORKER, false) > 3) {
             Stack::insertOnTop(ST_ACTIVATE_SPEND_WORKERS_AGAIN);
         }
@@ -210,6 +213,9 @@ trait PhaseThreeActionTrait
 
     public function actGainResourceForWorkers(string $resourceName): void
     {
+        $this->checkOffered($resourceName, ResourcesHelper::getResourceNames(
+            [RESOURCE_FUEL, RESOURCE_GUN, RESOURCE_IRON, RESOURCE_BRICK, RESOURCE_CARD]
+        ));
         $player = Players::getActive();
         $resource = ResourcesHelper::getResourceType($resourceName);
         Stats::getResourceForWorkers($player, $resource);
@@ -288,6 +294,7 @@ trait PhaseThreeActionTrait
         string $actionType,
         ?string $increase = null
     ): void {
+        $this->checkOffered($actionType, array_keys(Players::getActive()->getAvailableLocationActions($location)));
         $bonus = $increase ? $location->{$increase}() : [];
         Stack::insertOnTop(ST_CREATE_RESOURCE_SOURCE_MAP, [
             'spend' => array_fill(0, $location->getDistance(), $decrease),
@@ -375,9 +382,10 @@ trait PhaseThreeActionTrait
 
     public function actDevelop(string $resourceName): void
     {
-        if (Players::getActive()->getResource(ResourcesHelper::getResourceType($resourceName), false, true) < 1) {
-            throw new VisibleSystemException("You don't have this resource to spend: $resourceName. This should not be possible");
-        }
+        // The names the client's Develop buttons send, by the flag that shows each
+        $names = ['brick' => 'brick', 'development' => 'devel', 'ammo' => 'ammo'];
+        $shown = array_filter($this->whatCanBeUsedForDevel(Players::getActive()));
+        $this->checkOffered($resourceName, array_values(array_intersect_key($names, $shown)));
         Stack::insertOnTop(ST_DEVELOP_CHOOSE_FROM_HAND, ['resource' => $resourceName]);
         self::giveExtraTime(Players::getActiveId());
         Stack::finishState();
@@ -424,6 +432,9 @@ trait PhaseThreeActionTrait
 
     public function actUseOpenProduction(string $resourceName, int $pId): void
     {
+        $offered = $this->argPhaseThreeAction()['otherPlayersResources'];
+        $this->checkOffered($pId, array_keys($offered));
+        $this->checkOffered($resourceName, $offered[$pId]);
         $attacker = Players::getActive();
         $victim = Players::get($pId);
         $allCards = $victim->getBoard();

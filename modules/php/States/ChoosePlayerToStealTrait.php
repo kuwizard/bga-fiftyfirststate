@@ -58,6 +58,7 @@ trait ChoosePlayerToStealTrait
 
     public function actChoosePlayerToSteal(int $pId)
     {
+        $this->getOfferedVictim($pId);
         $ctx = Stack::getCtx();
         Stack::insertOnTopAndFinish(
             ST_CHOOSE_RESOURCE_TO_STEAL,
@@ -72,6 +73,7 @@ trait ChoosePlayerToStealTrait
 
     public function actChooseResourceToSteal(string $resourceName)
     {
+        $this->checkOffered($resourceName, $this->argChooseResourceToSteal()['resources']);
         $ctx = Stack::getCtx();
         $victim = Players::get($ctx['victimId']);
         $this->stealResourceFromPlayer($victim, $resourceName, $ctx['spend'], $ctx['activatorId']);
@@ -79,11 +81,20 @@ trait ChoosePlayerToStealTrait
 
     public function actChoosePlayerAndResourceToSteal(string $resource, int $pId)
     {
+        $this->checkOffered($resource, $this->getOfferedVictim($pId)['resources']);
         $ctx = Stack::getCtx();
         $victim = Players::get($pId);
         $this->stealResourceFromPlayer($victim, $resource, $ctx['spend'], $ctx['activatorId']);
     }
 
+
+    /** @return array the victim's entry in the state args, with what may be taken from them */
+    private function getOfferedVictim(int $pId): array
+    {
+        $victims = array_column($this->argChoosePlayerToSteal()['players'], null, 'playerId');
+        $this->checkOffered($pId, array_keys($victims));
+        return $victims[$pId];
+    }
 
     private function stealResourceFromPlayer(Player $victim, string $resourceName, array $spend, int $activatorId)
     {

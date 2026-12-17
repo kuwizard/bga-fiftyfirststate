@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Preferences;
@@ -24,7 +25,17 @@ trait ChooseFactionTrait
 
     public function actChooseFactionsPreferences(string $factions, string $sides)
     {
-        $this->savePreferencesAndMoveOn(explode(';', $factions), explode(';', $sides));
+        $priorities = explode(';', $factions);
+        $sidesList = explode(';', $sides);
+        // Anything else breaks the faction assignment, which runs on the last player's choice
+        $sorted = $priorities;
+        sort($sorted);
+        if ($sorted !== ['1', '2', '3', '4']
+            || count($sidesList) !== 4
+            || array_diff($sidesList, ['1', '2']) !== []) {
+            throw new VisibleSystemException('Incorrect faction preferences. Please report this as a bug');
+        }
+        $this->savePreferencesAndMoveOn($priorities, $sidesList);
     }
 
     #[CheckAction(false)]

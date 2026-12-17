@@ -42,6 +42,7 @@ trait SpecificLocationsActionsTrait
 
     public function actChooseResourceToSpend(string $resourceName): void
     {
+        $this->checkOffered($resourceName, $this->argChooseResourceToSpend()['resources']);
         $resourceType = ResourcesHelper::getResourceType($resourceName);
         $ctx = Stack::getCtx();
         $spend = empty($ctx['sourcesRaw']) ? [] : array_map('key', $ctx['sourcesRaw']);

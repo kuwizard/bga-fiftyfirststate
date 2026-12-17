@@ -110,11 +110,11 @@ class Game extends Table
         }
     }
 
-    /** An id from the client must be one of those it was offered. */
-    private function checkOffered(int $id, array $offeredIds): void
+    /** An id or a name from the client must be one of those it was offered. */
+    private function checkOffered(int|string $choice, array $offered): void
     {
-        if (!in_array($id, $offeredIds)) {
-            throw new VisibleSystemException("The choice $id is not one you can make. Please report this as a bug");
+        if (!in_array($choice, $offered)) {
+            throw new VisibleSystemException("The choice $choice is not one you can make. Please report this as a bug");
         }
     }
 

@@ -5,9 +5,10 @@ namespace BgaTools\Tests\Game;
 
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
+use Bga\Games\Fiftyfirststate\Managers\Players;
 use PHPUnit\Framework\TestCase;
 
-/** An action given an id the player was not offered is refused: a modified client can send any. */
+/** An action given an id or a name the player was not offered is refused: a modified client can send any. */
 final class OfferedChoiceTest extends TestCase
 {
     use PlaysTheGame;
@@ -122,6 +123,119 @@ final class OfferedChoiceTest extends TestCase
         foreach ([$others, RESOURCE_WORKER] as $id) {
             $this->assertRefused('actChooseSource', ['id' => $id], self::REFUSED);
         }
+    }
+
+    public function testWorkersBuyOnlyTheOfferedGoods(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $this->actAs(self::A, 'actSpendWorkers');
+
+        foreach (['score', 'ammo', 'devel'] as $name) {
+            $this->assertRefused('actGainResourceForWorkers', ['resourceName' => $name], self::REFUSED);
+        }
+    }
+
+    public function testSpendingWorkersTakesTwo(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $this->h->arrange(fn() => Players::get(self::A)->decreaseResource(RESOURCE_WORKER, 2));
+
+        $this->assertRefused('actSpendWorkers', [], 'You need 2 workers');
+    }
+
+    public function testDevelopIsPaidWithWhatItsButtonsOffer(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $this->toHand(self::A, CARD_CLAY_PIT);
+        $this->build(self::A, CARD_SHELTER);
+
+        foreach (['worker', 'devel', 'score'] as $name) {
+            $this->assertRefused('actDevelop', ['resourceName' => $name], self::REFUSED);
+        }
+    }
+
+    public function testALocationActionNeedsItsArrows(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $card = $this->toHand(self::A, CARD_CLAY_PIT);
+        $this->giveGoods(self::A, ['arrowRed' => 9]);
+        $this->actAs(self::A, 'actUseLocation', ['id' => $card]);
+
+        $this->assertRefused('actLocationDeal', [], self::REFUSED);
+    }
+
+    public function testOpenProductionIsAnotherPlayersAndOfferedGoodsOnly(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $this->build(self::A, CARD_FUEL_TANK);
+        $this->build(self::B, CARD_FUEL_TANK);
+
+        $this->assertRefused('actUseOpenProduction', ['resourceName' => 'fuel', 'pId' => self::A], self::REFUSED);
+        $this->assertRefused('actUseOpenProduction', ['resourceName' => 'iron', 'pId' => self::B], self::REFUSED);
+    }
+
+    public function testOnlyAllowedGoodsAreStolenFromAnotherPlayer(): void
+    {
+        $this->startGame(2, NEW_ERA);
+        $this->toActionPhase(self::A);
+        $caravan = $this->build(self::A, CARD_THIEVES_CARAVAN);
+        $this->giveGoods(self::A, ['fuel' => 1]);
+        $this->giveGoods(self::B, ['fuel' => 1, 'ammo' => 1]);
+        $this->actAs(self::A, 'actActivateLocation', ['id' => $caravan]);
+        $this->assertSame('choosePlayerToSteal', $this->state());
+
+        $this->assertRefused('actChoosePlayerToSteal', ['pId' => self::A], self::REFUSED);
+        foreach ([['fuel', self::A], ['ammo', self::B], ['score', self::B]] as [$resource, $pId]) {
+            $this->assertRefused(
+                'actChoosePlayerAndResourceToSteal',
+                ['resource' => $resource, 'pId' => $pId],
+                self::REFUSED,
+            );
+        }
+        $this->actAs(self::A, 'actChoosePlayerToSteal', ['pId' => self::B]);
+        $this->assertRefused('actChooseResourceToSteal', ['resourceName' => 'worker'], self::REFUSED);
+    }
+
+    public function testAnyOfTheMainGoodsIsOneOfTheMainGoods(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $outpost = $this->build(self::A, CARD_MERC_OUTPOST);
+        $this->giveGoods(self::A, ['fuel' => 1, 'iron' => 1]);
+        $this->actAs(self::A, 'actActivateLocation', ['id' => $outpost]);
+        $this->assertSame('chooseResourceToSpend', $this->state());
+
+        foreach (['worker', 'brick', 'score'] as $name) {
+            $this->assertRefused('actChooseResourceToSpend', ['resourceName' => $name], self::REFUSED);
+        }
+    }
+
+    public function testFactionPreferencesAreAnOrderOfTheFourFactions(): void
+    {
+        $this->startGame(2, BASE_GAME, stopAt: 'chooseFaction');
+        $bad = [
+            ['1;1;2;3', '1;1;1;1'],
+            ['1;2;3;9', '1;1;1;1'],
+            ['1;2;3', '1;1;1;1'],
+            ['1;2;3;4', '1;1;1;7'],
+            ['1;2;3;4', '1'],
+        ];
+
+        foreach ($bad as [$factions, $sides]) {
+            $this->assertRefused(
+                'actChooseFactionsPreferences',
+                ['factions' => $factions, 'sides' => $sides],
+                'Incorrect faction preferences',
+            );
+        }
+        $this->actAs(self::A, 'actChooseFactionsPreferences', ['factions' => '4;3;2;1', 'sides' => '2;1;2;1']);
+        $this->actAs(self::B, 'actChooseFactionsPreferences', ['factions' => '4;3;2;1', 'sides' => '1;1;1;1']);
+        $this->assertSame('discardCardsGameStart', $this->state());
     }
 
     /** @param array<string, mixed> $args sent by player A */
