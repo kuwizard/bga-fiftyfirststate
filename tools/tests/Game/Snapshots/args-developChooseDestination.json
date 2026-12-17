@@ -1,0 +1,13 @@
+{
+    "_private": {
+        "newLocationId": "int",
+        "possibleDestinations": {
+            "*": "bool"
+        }
+    },
+    "newLocationId": "null",
+    "possibleDestinations": "[]",
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

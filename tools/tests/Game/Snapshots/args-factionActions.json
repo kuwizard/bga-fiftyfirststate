@@ -1,0 +1,15 @@
+{
+    "actions": {
+        "*": {
+            "bonus": {
+                "*": "string"
+            },
+            "spendRequirements": {
+                "*": "string"
+            }
+        }
+    },
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

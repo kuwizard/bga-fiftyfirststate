@@ -1,0 +1,7 @@
+{
+    "forceTimer": "bool",
+    "mayPlaceDefence": "null",
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

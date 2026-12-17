@@ -1,0 +1,24 @@
+{
+    "_private": {
+        "*": "string"
+    },
+    "prodActions": {
+        "*": {
+            "order": {
+                "*": "string"
+            },
+            "production": {
+                "arrowGrey": "int",
+                "brick?": "int",
+                "card": "int",
+                "fuel?": "int",
+                "gun?": "int",
+                "iron?": "int",
+                "worker": "int"
+            }
+        }
+    },
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

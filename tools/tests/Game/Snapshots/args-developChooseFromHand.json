@@ -1,0 +1,11 @@
+{
+    "_private": {
+        "possibleHandIds": {
+            "*": "bool"
+        }
+    },
+    "possibleHandIds": "[]",
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

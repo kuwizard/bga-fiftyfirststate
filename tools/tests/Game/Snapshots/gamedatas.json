@@ -1,0 +1,161 @@
+{
+    "connections": {
+        "*": {
+            "id": "int",
+            "name": "string",
+            "sprite": "int",
+            "text": {
+                "description": "string",
+                "type": "string"
+            }
+        }
+    },
+    "deck": "int",
+    "discard": "int",
+    "discardLastLocation": {
+        "expansion": "int",
+        "id": "int",
+        "isDefended": "bool",
+        "isOpen?": "bool",
+        "isRuined": "bool",
+        "name": "string",
+        "resources?": "[]",
+        "sprite": "int",
+        "text": {
+            "bbonus": "string",
+            "bonusDescription": "string",
+            "description": "string",
+            "mayBeActivated": "string",
+            "type": "string"
+        }
+    },
+    "firstPlayerId": "int",
+    "lastRound": "bool",
+    "players": {
+        "*": {
+            "color": "string",
+            "connections": {
+                "*": {
+                    "id": "int",
+                    "name": "string",
+                    "sprite": "int",
+                    "text": {
+                        "description": "string",
+                        "type": "string"
+                    }
+                }
+            },
+            "dealsResources": {
+                "brick?": "int",
+                "score?": "int"
+            },
+            "faction": "int",
+            "factionSide": "int",
+            "hand": {
+                "*": {
+                    "expansion": "int",
+                    "id": "int",
+                    "isDefended": "bool",
+                    "isOpen?": "bool",
+                    "isRuined": "bool",
+                    "name": "string",
+                    "resources?": "[]",
+                    "sprite": "int",
+                    "text": {
+                        "bbonus": "string",
+                        "bonusDescription": "string",
+                        "description": "string",
+                        "mayBeActivated": "string",
+                        "type": "string"
+                    }
+                }
+            },
+            "id": "int",
+            "isFirst": "bool",
+            "locations": {
+                "actions": {
+                    "*": {
+                        "expansion": "int",
+                        "id": "int",
+                        "isDefended": "bool",
+                        "isRuined": "bool",
+                        "name": "string",
+                        "resources": {
+                            "*": "string"
+                        },
+                        "sprite": "int",
+                        "text": {
+                            "bbonus": "string",
+                            "bonusDescription": "string",
+                            "description": "string",
+                            "mayBeActivated": "string",
+                            "type": "string"
+                        }
+                    }
+                },
+                "feature": {
+                    "*": {
+                        "expansion": "int",
+                        "id": "int",
+                        "isDefended": "bool",
+                        "isRuined": "bool",
+                        "name": "string",
+                        "resources?": {
+                            "*": "string"
+                        },
+                        "sprite": "int",
+                        "text": {
+                            "bbonus": "string",
+                            "bonusDescription": "string",
+                            "description": "string",
+                            "mayBeActivated": "string",
+                            "type": "string"
+                        }
+                    }
+                },
+                "production": {
+                    "*": {
+                        "expansion": "int",
+                        "id": "int",
+                        "isDefended": "bool",
+                        "isOpen": "bool",
+                        "isRuined": "bool",
+                        "name": "string",
+                        "sprite": "int",
+                        "text": {
+                            "bbonus": "string",
+                            "bonusDescription": "string",
+                            "description": "string",
+                            "mayBeActivated": "string",
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "name": "string",
+            "no": "int",
+            "passed": "bool",
+            "resources": {
+                "ammo": "int",
+                "arrowBlue": "int",
+                "arrowGrey": "int",
+                "arrowRed": "int",
+                "arrowUni": "int",
+                "brick": "int",
+                "card": "int",
+                "defence": "int",
+                "devel": "int",
+                "fuel": "int",
+                "gun": "int",
+                "iron": "int",
+                "worker": "int"
+            },
+            "score": "int",
+            "usedFactionActions": {
+                "*": {
+                    "*": "string"
+                }
+            }
+        }
+    }
+}

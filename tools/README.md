@@ -66,6 +66,10 @@ number goes on). One savepoint; multiactive states are refused.
 - `Game/DriverTest`: the driver's own arrangers and shortcuts.
 - `Game/HiddenHandTest`: who is shown whose hand, and that the payload check catches a leak.
 - `Game/OfferedChoiceTest`: an action sent an id the player was not offered is refused.
+- `Game/GamedatasShapeTest`: the keys and types of `getAllDatas()` and of every state's args against
+  `Game/Snapshots/*.json`, so a removed or renamed key fails. A change on purpose:
+  `UPDATE_SNAPSHOTS=1 composer test -- --filter GamedatasShape`, then commit the diff with the change.
+  A new state with args needs an entry in the test's `STATES`.
 
 A test of the game uses the `Game/PlaysTheGame` trait: `startGame()`, `toActionPhase()`, the
 arrangers (`giveGoods`, `toHand`, `toDeal`, `build`, `deckTop`, `setFaction`), `actAs()`,

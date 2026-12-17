@@ -1,0 +1,55 @@
+{
+    "resourceIcon": "string",
+    "resourcesList": {
+        "*": "string"
+    },
+    "sources": {
+        "faction": "bool",
+        "joker?": "int",
+        "jokerIcon?": "string",
+        "locations?": {
+            "*": {
+                "expansion": "int",
+                "id": "int",
+                "isDefended": "bool",
+                "isRuined": "bool",
+                "name": "string",
+                "resources": {
+                    "*": "string"
+                },
+                "sprite": "int",
+                "text": {
+                    "bbonus": "string",
+                    "bonusDescription": "string",
+                    "description": "string",
+                    "mayBeActivated": "string",
+                    "type": "string"
+                }
+            }
+        },
+        "locationsWithJoker?": {
+            "*": {
+                "expansion": "int",
+                "id": "int",
+                "isDefended": "bool",
+                "isRuined": "bool",
+                "name": "string",
+                "resources": {
+                    "*": "string"
+                },
+                "sprite": "int",
+                "text": {
+                    "bbonus": "string",
+                    "bonusDescription": "string",
+                    "description": "string",
+                    "mayBeActivated": "string",
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "spendText": "string",
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

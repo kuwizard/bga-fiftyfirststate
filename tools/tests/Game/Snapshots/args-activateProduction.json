@@ -1,0 +1,8 @@
+{
+    "locations": {
+        "*": "bool"
+    },
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

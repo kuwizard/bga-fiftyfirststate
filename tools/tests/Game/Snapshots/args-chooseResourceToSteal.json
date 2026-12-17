@@ -1,0 +1,10 @@
+{
+    "playerId": "int",
+    "player_name": "string",
+    "resources": {
+        "*": "string"
+    },
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

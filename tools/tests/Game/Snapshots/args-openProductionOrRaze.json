@@ -1,0 +1,8 @@
+{
+    "locationId": "int",
+    "openProd": "bool",
+    "raze": "bool",
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

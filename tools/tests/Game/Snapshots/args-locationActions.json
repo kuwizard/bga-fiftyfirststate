@@ -1,0 +1,20 @@
+{
+    "_private": {
+        "actions": {
+            "build": "bool",
+            "deal": "bool",
+            "raze": "bool"
+        },
+        "id": "int"
+    },
+    "actions": "[]",
+    "id": "null",
+    "locationActionsLexemes": {
+        "build": "string",
+        "deal": "string",
+        "raze": "string"
+    },
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

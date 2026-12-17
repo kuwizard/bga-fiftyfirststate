@@ -1,0 +1,6 @@
+{
+    "locationId": "int",
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

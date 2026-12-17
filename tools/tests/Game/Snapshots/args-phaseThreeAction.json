@@ -1,0 +1,39 @@
+{
+    "_private": {
+        "connectionsToPlay": {
+            "*": "int"
+        },
+        "develop": {
+            "ammo": "bool",
+            "brick": "bool",
+            "development": "bool"
+        },
+        "locations": {
+            "*": "bool"
+        }
+    },
+    "connectionsToPlay": "[]",
+    "connectionsToTake": {
+        "*": "int"
+    },
+    "develop": {
+        "ammo": "bool",
+        "brick": "bool",
+        "development": "bool"
+    },
+    "factionActions": "bool",
+    "locations": "[]",
+    "otherPlayersLocations": {
+        "*": "bool"
+    },
+    "otherPlayersResources": {
+        "*": {
+            "*": "string"
+        }
+    },
+    "placeDefence": "bool",
+    "spendWorkers": "bool",
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}
