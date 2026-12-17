@@ -1,0 +1,4 @@
+{
+  "100": {"name": "Shown", "default": 2, "values": {"1": {"name": "a"}, "2": {"name": "b"}}},
+  "101": {"name": "Hidden at 2p", "default": 1, "values": {"1": {"name": "a"}}, "displaycondition": [{"type": "minplayers", "value": 3}]}
+}

@@ -15,10 +15,20 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "BgaTools\\PHPStan\\": "tools/phpstan/"
+            "BgaTools\\PHPStan\\": "tools/phpstan/",
+            "BgaTools\\Harness\\": "tools/harness/",
+            "BgaTools\\Tests\\": "tools/tests/"
         }
     },
     "scripts": {
-        "phpstan": "phpstan analyse --memory-limit=1G"
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "test": [
+            "@putenv XDEBUG_MODE=off",
+            "paratest -c tools/tests/phpunit.xml --functional"
+        ],
+        "test-fast": [
+            "@putenv XDEBUG_MODE=off",
+            "paratest -c tools/tests/phpunit.xml --functional --exclude-testsuite slow"
+        ]
     }
 }

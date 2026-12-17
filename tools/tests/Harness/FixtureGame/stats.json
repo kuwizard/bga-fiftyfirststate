@@ -1,0 +1,4 @@
+{
+  "table": {"turns": {"id": 10, "name": "Turns", "type": "int"}},
+  "player": {"turns": {"id": 20, "name": "Turns", "type": "int"}}
+}

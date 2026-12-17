@@ -1,0 +1,5 @@
+{
+  // Read in preference to a .json, comments and trailing commas allowed
+  "201": {"name": "No default", "values": [{"name": "a"}, {"name": "b"}]},
+  "202": {"name": "With default", "default": 2, "values": {"1": {"name": "a"}, "2": {"name": "b"}}},
+}
