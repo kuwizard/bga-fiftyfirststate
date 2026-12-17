@@ -64,7 +64,15 @@ number goes on). One savepoint; multiactive states are refused.
 - `Game/SetupSmokeTest`: the real game, 2 players Base, from setup to the first Action turn.
 - `Game/SetupTest`: the table setup leaves, Base and New Era, 2–4 players.
 - `Game/DriverTest`: the driver's own arrangers and shortcuts.
+- `Game/HiddenHandTest`: who is shown whose hand, and that the payload check catches a leak.
 
 A test of the game uses the `Game/PlaysTheGame` trait: `startGame()`, `toActionPhase()`, the
 arrangers (`giveGoods`, `toHand`, `toDeal`, `build`, `deckTop`, `setFaction`), `actAs()`,
 `buildFromHand()`, `answerUntil()` and the readers.
+
+`Game/Checks/Watch` hangs two checks on the harness, in every test of the game:
+
+- `Checks/Validate`, after every committed request: the table's own rules (card counts and places,
+  faction boards, no negative Goods, stored Goods, shields, Ruins, activations, the Stack, passes).
+- `Checks/Payloads`, on every notification and page load: nobody is sent a card from the deck or from
+  another player's hand, a notification stays under 8 KB and a request under 128 KB.

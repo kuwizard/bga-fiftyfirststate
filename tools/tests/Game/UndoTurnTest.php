@@ -8,6 +8,7 @@ use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use BgaTools\Harness\DbState;
 use BgaTools\Harness\Harness;
+use BgaTools\Tests\Game\Checks\Watch;
 use PHPUnit\Framework\TestCase;
 
 /** "Reset turn" on the real game: the two places a turn saves from. */
@@ -22,6 +23,7 @@ final class UndoTurnTest extends TestCase
     protected function setUp(): void
     {
         $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Fiftyfirststate');
+        Watch::over($this->h, self::PLAYERS);
         $this->h->createTable(self::PLAYERS, [101 => BASE_GAME]);
         foreach (self::PLAYERS as $pId) {
             $this->h->act($pId, 'actIDontCare');

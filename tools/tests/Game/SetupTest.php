@@ -10,6 +10,7 @@ use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use BgaTools\Tests\Game\Checks\Validate;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -36,7 +37,7 @@ final class SetupTest extends TestCase
         $this->startGame($players, $option, $seed);
         $ids = $this->playerIds($players);
 
-        $this->assertSame($cards, $this->cardsInClasses($option));
+        $this->assertSame($cards, $this->h->read(fn() => Validate::locationDeckSize($option)));
         $this->assertSame($cards, $this->h->read(fn() => Locations::getAll()->count()));
         // RB p.6, step 8: 6 dealt, 4 kept, 2 discarded. RB p.7: players + 1 revealed
         foreach ($ids as $pId) {
@@ -124,25 +125,5 @@ final class SetupTest extends TestCase
             fn(string $name) => $game->bga->tableStats->get($name),
             array_combine(array_keys($table), array_keys($table)),
         )));
-    }
-
-    /** Copies declared by the card classes themselves, not through the manager's maps. */
-    private function cardsInClasses(int $option): int
-    {
-        $dir = dirname(__DIR__, 3) . '/modules/php/Data/Locations';
-        $count = function (string $folder, string $namespace, \Closure $copies): int {
-            $total = 0;
-            foreach (glob("{$folder}/*.php") as $file) {
-                $class = 'Bga\\Games\\Fiftyfirststate\\Data\\Locations\\' . $namespace . basename($file, '.php');
-                $total += $copies(new $class());
-            }
-
-            return $total;
-        };
-
-        return $this->h->read(fn() => $option === BASE_GAME
-            ? $count($dir, '', fn($card) => $card->getCopies())
-            : $count($dir, '', fn($card) => $card->getCopies() + $card->getExpansionCopies()[NEW_ERA])
-            + $count("{$dir}/NewEra", 'NewEra\\', fn($card) => $card->getCopies()));
     }
 }

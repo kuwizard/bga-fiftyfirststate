@@ -11,6 +11,7 @@ use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use BgaTools\Harness\Harness;
+use BgaTools\Tests\Game\Checks\Watch;
 
 /**
  * Drives the real game: sets a table up, arranges cards and Goods through the game's own managers,
@@ -44,6 +45,7 @@ trait PlaysTheGame
         string $stopAt = 'phaseOneLookoutChoose',
     ): Harness {
         $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Fiftyfirststate');
+        Watch::over($this->h, $this->playerIds($players));
         $this->h->createTable($this->playerIds($players), [OPT_EXPANSION => $option], $seed);
         $this->answerUntil($stopAt);
 
