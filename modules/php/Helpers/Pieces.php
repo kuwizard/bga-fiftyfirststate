@@ -263,18 +263,34 @@ class Pieces extends DB_Manager
         return $result->count() === 1 ? $result->first() : null;
     }
 
+    private static function getRawRow($id)
+    {
+        $basic = [
+            'id' => static::$prefix . 'id',
+            'location' => static::$prefix . 'location',
+            'state' => static::$prefix . 'state',
+        ];
+        if (!static::$autoremovePrefix) {
+            $basic = array_values($basic);
+        }
+        return (new QueryBuilder(static::$table, null, static::$primary))
+            ->select($basic)
+            ->where($id)
+            ->getSingle();
+    }
+
     /**
      * Get specific piece by id
      */
     public static function getState($id)
     {
-        $res = self::get($id);
+        $res = self::getRawRow($id);
         return is_null($res) ? null : $res[(static::$autoremovePrefix ? '' : static::$prefix) . 'state'];
     }
 
     public static function getLocation($id)
     {
-        $res = self::get($id);
+        $res = self::getRawRow($id);
         return is_null($res) ? null : $res[(static::$autoremovePrefix ? '' : static::$prefix) . 'location'];
     }
 

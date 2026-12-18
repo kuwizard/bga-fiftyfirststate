@@ -5,7 +5,6 @@ namespace BgaTools\Tests\Game;
 
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Players;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /** Game::zombieTurn must leave the quitter's turn without preventing the other players from continuing. */
@@ -14,7 +13,6 @@ final class ZombieTest extends TestCase
     use PlaysTheGame;
 
     /** The multiactive Faction choice also needs a zombie path, although no Stack exists yet. */
-    #[Group('finding')]
     public function testZombieLeavesFactionChoiceAndTheOtherPlayerCanFinishSetup(): void
     {
         $this->startGame(2, BASE_GAME, stopAt: 'chooseFaction');
@@ -45,7 +43,6 @@ final class ZombieTest extends TestCase
     }
 
     /** One zombie call in Lookout must pick a card and end the whole turn, including its confirmation. */
-    #[Group('finding')]
     public function testZombieLookoutPickLeavesTheWholeTurn(): void
     {
         $this->startGame(2, BASE_GAME);

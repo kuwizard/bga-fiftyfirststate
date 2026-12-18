@@ -138,6 +138,9 @@ class Game extends Table
     public function zombieTurn($state, $activePlayer): void
     {
         switch ($state['name']) {
+            case 'chooseFaction':
+                $this->actIDontCare();
+                break;
             case 'discardCardsGameStart':
                 $this->gamestate->setPlayerNonMultiactive(Players::getCurrentId(), '');
                 break;
@@ -145,6 +148,7 @@ class Game extends Table
                 $lookoutLocations = Locations::getInLocation(LOCATION_LOOKOUT)->toArray();
                 shuffle($lookoutLocations);
                 $this->actChooseCardLookout($lookoutLocations[0]->getId());
+                Stack::finishState();
                 break;
             case 'phaseThreeAction':
                 $this->actActionPass();

@@ -11,10 +11,46 @@ use Bga\Games\Fiftyfirststate\Managers\Resources;
 use BgaTools\Harness\Db;
 use PHPUnit\Framework\TestCase;
 
-/** One reproduction for each of ten fixed tracker bugs; no new rules expectations are introduced here. */
+/** Reproductions for fixed tracker bugs and engine regressions. */
 final class RegressionTest extends TestCase
 {
     use PlaysTheGame;
+
+    /** A multiactive transition can load Confirm Turn End args while the active player id is 0. */
+    public function testConfirmTurnEndArgsAllowNoActivePlayerBetweenTransitions(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->actAs(self::A, 'actChooseCardLookout', ['id' => $this->lookout()[0]]);
+        $this->assertSame('confirmTurnEnd', $this->state());
+        $this->h->arrange(
+            static fn(Game $game) => $game->gamestate->changeActivePlayer(0),
+        );
+
+        $args = $this->h->loadPage(self::A)['args'];
+
+        $this->assertSame(0, $this->active());
+        $this->assertNull($args['mayPlaceDefence']);
+    }
+
+    /** Faction action ids are not Location ids, but their notification still needs a faction label. */
+    public function testFactionActionNotificationDoesNotLookUpFactionIdAsLocation(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->setFaction(self::A, FACTION_NEW_YORK);
+        $this->toActionPhase(self::A);
+        $this->giveGoods(self::A, ['iron' => 1]);
+        $this->actAs(self::A, 'actEnableFactionActions', ['combined' => false]);
+
+        $notifications = $this->actAs(self::A, 'actFactionAct', ['id' => 0]);
+
+        $this->assertSame('confirmTurnEnd', $this->state());
+        $messages = array_values(array_filter(
+            $notifications,
+            static fn(array $notification): bool => $notification['type'] === 'message'
+                && ($notification['args']['from'] ?? null) === 'a faction action',
+        ));
+        $this->assertCount(1, $messages);
+    }
 
     /** Bug 140845: Appalachian's first Action must finish after discarding the player's last card. */
     public function testBug140845AppalachianActionDoesNotAskToDiscardASecondCard(): void

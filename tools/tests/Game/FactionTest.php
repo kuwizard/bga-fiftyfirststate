@@ -109,8 +109,8 @@ final class FactionTest extends TestCase
             $this->actAs(self::A, 'actEnableFactionActions', ['combined' => false]);
             $args = $this->h->loadPage(self::A)['args']['actions'];
             $this->assertArrayHasKey($id, $args);
-            $this->assertSame($action['spend'], $args[$id]['spendRequirements']);
-            $this->assertSame($action['gain'], $args[$id]['bonus']);
+            $this->assertSame($this->resourceCountsToList($action['spend']), $args[$id]['spendRequirements']);
+            $this->assertSame($this->resourceCountsToList($action['gain']), $args[$id]['bonus']);
 
             $this->actAs(self::A, 'actFactionAct', ['id' => $id]);
             while (in_array($this->state(), ['discardLocationForResources', 'chooseResourceSource'], true)) {
@@ -305,7 +305,22 @@ final class FactionTest extends TestCase
         }
         $this->assertSame($expected, $this->goods(self::A));
         $this->assertCount($hand + ($resource === 'card' ? 1 : 0), $this->hand(self::A));
-        $this->assertSame('confirmTurnEnd', $this->state());
+        $this->assertSame($resource === 'card' ? 'phaseThreeAction' : 'confirmTurnEnd', $this->state());
+    }
+
+    /**
+     * @param array<string, int> $resources
+     * @return list<string>
+     */
+    private function resourceCountsToList(array $resources): array
+    {
+        $result = [];
+        foreach ($resources as $resource => $amount) {
+            for ($i = 0; $i < $amount; $i++) {
+                $result[] = $resource;
+            }
+        }
+        return $result;
     }
 
     /** @return list<int> */

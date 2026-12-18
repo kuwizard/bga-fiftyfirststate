@@ -76,7 +76,7 @@ final class DevelopTest extends TestCase
         $score = $this->score(self::A);
 
         $this->assertSame(
-            ['brick' => true, 'development' => true, 'ammo' => false],
+            ['brick' => false, 'development' => true, 'ammo' => false],
             $this->h->loadPage(self::A)['args']['_private']['develop'],
         );
         $this->develop('devel', $new, $old);
