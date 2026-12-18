@@ -64,18 +64,12 @@ class Location implements \JsonSerializable
         ];
     }
 
-    /**
-     * @return int | null
-     */
-    public function getId()
+    public function getId(): ?int
     {
         return $this->id;
     }
 
-    /**
-     * @return string
-     */
-    public function getType()
+    public function getType(): string
     {
         return $this->type;
     }
@@ -95,10 +89,8 @@ class Location implements \JsonSerializable
         return $this->name;
     }
 
-    /**
-     * @return int[]
-     */
-    public function getDeals()
+    /** @return int[] */
+    public function getDeals(): array
     {
         return $this->deals;
     }
@@ -113,26 +105,19 @@ class Location implements \JsonSerializable
         return $this->spoils;
     }
 
-    /**
-     * @return int[]
-     */
+    /** @return int[] */
     public function getBuildingBonus(?Player $player = null): array
     {
         return $this->buildingBonus;
     }
 
-    /**
-     * @return int[]
-     */
+    /** @return int[] */
     public function getIcons(): array
     {
         return $this->icons;
     }
 
-    /**
-     * @return string
-     */
-    public function getFactionRow()
+    public function getFactionRow(): string
     {
         return '';
     }
@@ -180,7 +165,7 @@ class Location implements \JsonSerializable
         Locations::unruin($this);
     }
 
-    public function activate($player)
+    public function activate(Player $player): void
     {
     }
 

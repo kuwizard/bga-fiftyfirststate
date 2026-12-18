@@ -180,11 +180,7 @@ class Locations extends Pieces
         return $cards;
     }
 
-    /**
-     * @param array $params
-     * @return Location
-     */
-    private static function getByType($params)
+    private static function getByType(array $params): Location
     {
         $type = $params['type'];
         $expansion = self::getExpansion($type);
@@ -205,23 +201,14 @@ class Locations extends Pieces
         return self::DB()->get();
     }
 
-    /**
-     * @param int $id
-     * @param boolean $raiseExceptionIfNotEnough
-     * @return Location
-     */
-    public static function get($id, $raiseExceptionIfNotEnough = true)
+    public static function get(?int $id = null, bool $raiseExceptionIfNotEnough = true): Location
     {
         return self::DB()
             ->where($id)
             ->getSingle();
     }
 
-    /**
-     * @param int $pId
-     * @return Collection
-     */
-    public static function getBoard(int $pId)
+    public static function getBoard(int $pId): Collection
     {
         return self::getInLocation([LOCATION_BOARD, $pId]);
     }
@@ -273,11 +260,7 @@ class Locations extends Pieces
         return $expansion;
     }
 
-    /**
-     * @param int $pId
-     * @return array
-     */
-    public static function getDealsResources(int $pId)
+    public static function getDealsResources(int $pId): array
     {
         $resources = [];
         $locationsInDeals = self::getInLocation([LOCATION_DEALS, $pId]);
@@ -305,11 +288,7 @@ class Locations extends Pieces
         }
     }
 
-    /**
-     * @param int[] $ids
-     * @return void
-     */
-    public static function resetActivatedTimes($ids)
+    public static function resetActivatedTimes(array $ids): void
     {
         self::DB()
             ->update(['activated_times' => 0])

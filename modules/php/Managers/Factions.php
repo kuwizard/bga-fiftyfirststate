@@ -47,12 +47,7 @@ class Factions extends DB_Manager
             ->toArray();
     }
 
-    /**
-     * @param int $faction
-     * @param int $number
-     * @return array
-     */
-    public static function setAsUsed($faction, $number)
+    public static function setAsUsed(int $faction, int $number): int
     {
         return self::DB()
             ->update(['used' => 1])
@@ -68,11 +63,7 @@ class Factions extends DB_Manager
             ->run();
     }
 
-    /**
-     * @param int $type
-     * @return string
-     */
-    public static function getName($type)
+    public static function getName(int $type): string
     {
         return self::$factionsNames[$type];
     }

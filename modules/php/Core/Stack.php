@@ -74,12 +74,7 @@ class Stack
         Game::get()->gamestate->jumpToState($atom['state']);
     }
 
-    /**
-     * @param int $state
-     * @param array $options
-     * @return void
-     */
-    public static function insertOnTop($state, $options = [])
+    public static function insertOnTop(int $state, array $options = []): void
     {
         $atom = self::newAtom($state, $options);
         $stack = self::get();
@@ -91,12 +86,7 @@ class Stack
         }
     }
 
-    /**
-     * @param int $state
-     * @param array $options
-     * @return void
-     */
-    public static function insertOnTopAndFinish($state, $options = [])
+    public static function insertOnTopAndFinish(int $state, array $options = []): void
     {
         self::insertOnTop($state, $options);
         self::finishState();
@@ -129,12 +119,7 @@ class Stack
         return $atom;
     }
 
-    /**
-     * @param boolean $resolve
-     * @param boolean $deleteCtxFromStack
-     * @return void
-     */
-    public static function finishState($resolve = true, $deleteCtxFromStack = true)
+    public static function finishState(bool $resolve = true, bool $deleteCtxFromStack = true): void
     {
         $ctx = self::getCtx();
         if (self::isSuspended($ctx) || !$deleteCtxFromStack) {

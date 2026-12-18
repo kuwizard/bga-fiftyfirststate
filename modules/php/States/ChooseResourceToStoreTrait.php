@@ -54,9 +54,7 @@ trait ChooseResourceToStoreTrait
         Stack::finishState();
     }
 
-    /**
-     * @return int[]
-     */
+    /** @return int[] */
     public function getPlayersAvailableResources(Player $player, ?Collection $nonFilledStorageLocations = null): array
     {
         $availableOptions = [];
@@ -78,10 +76,7 @@ trait ChooseResourceToStoreTrait
         }));
     }
 
-    /**
-     * @return Collection
-     */
-    public function getAllNonFilledStorageLocations(Player $player)
+    public function getAllNonFilledStorageLocations(Player $player): Collection
     {
         return $player->getBoard()->filter(function ($location) {
             return $location instanceof FeatureStorageMultiple &&
@@ -89,12 +84,7 @@ trait ChooseResourceToStoreTrait
         });
     }
 
-    /**
-     * @param Player $player
-     * @param int $resource
-     * @return FeatureStorageMultiple
-     */
-    private function getFirstStorageLocationByResource(Player $player, int $resource)
+    private function getFirstStorageLocationByResource(Player $player, int $resource): FeatureStorageMultiple
     {
         return $player->getBoard()->filter(function ($location) use ($resource) {
             return $location instanceof FeatureStorageMultiple

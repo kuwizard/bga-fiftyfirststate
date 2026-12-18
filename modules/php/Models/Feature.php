@@ -4,10 +4,7 @@ namespace Bga\Games\Fiftyfirststate\Models;
 
 class Feature extends Location
 {
-    /**
-     * @return string
-     */
-    public function getFactionRow()
+    public function getFactionRow(): string
     {
         return 'feature';
     }

@@ -26,38 +26,23 @@ class ResourcesHelper
         RESOURCE_ANY_OF_MAIN_PLUS_CARD => 'multi',
     ];
 
-    /**
-     * @param int $type
-     * @return string
-     */
-    public static function getResourceName($type)
+    public static function getResourceName(int $type): string
     {
         return self::$mapping[$type];
     }
 
-    /**
-     * @param int[] $types
-     * @return string[]
-     */
-    public static function getResourceNames($types)
+    /** @return string[] */
+    public static function getResourceNames(array $types): array
     {
         return array_map(self::getResourceName(...), $types);
     }
 
-    /**
-     * @param string $resourceName
-     * @return int
-     */
-    public static function getResourceType($resourceName)
+    public static function getResourceType(string $resourceName): int
     {
         return array_flip(self::$mapping)[$resourceName];
     }
 
-    /**
-     * @param int $type
-     * @return string
-     */
-    public static function getDBName($type)
+    public static function getDBName(int $type): string
     {
         if (in_array($type, [RESOURCE_ARROW_GREY, RESOURCE_ARROW_RED, RESOURCE_ARROW_BLUE, RESOURCE_ARROW_UNIVERSAL])) {
             return 'player_' . [
@@ -71,12 +56,7 @@ class ResourcesHelper
         }
     }
 
-    /**
-     * @param Player $player
-     * @param array $resources
-     * @return array
-     */
-    public static function increaseResourcesAfterAction($player, $resources)
+    public static function increaseResourcesAfterAction(Player $player, array $resources): array
     {
         $resourcesChanged = [];
         foreach (array_count_values($resources) as $resource => $amount) {

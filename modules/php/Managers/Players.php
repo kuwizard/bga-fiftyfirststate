@@ -54,35 +54,23 @@ class Players extends DB_Manager
         $query->values($values);
     }
 
-    /**
-     * @return int
-     */
-    public static function getActiveId()
+    public static function getActiveId(): int
     {
         return (int) Game::get()->getActivePlayerId();
     }
 
-    /**
-     * @return Player|null
-     */
-    public static function getActive()
+    public static function getActive(): ?Player
     {
-        return self::get(self::getActiveId());
+        $pId = self::getActiveId();
+        return $pId === 0 ? null : self::get($pId);
     }
 
-    /**
-     * @return int
-     */
-    public static function getCurrentId()
+    public static function getCurrentId(): int
     {
         return (int) Game::get()->getCurrentPId();
     }
 
-    /**
-     * @param int $exceptId
-     * @return Collection
-     */
-    public static function getAll($exceptId = null)
+    public static function getAll(?int $exceptId = null): Collection
     {
         $all = self::DB()->get();
         return $exceptId
@@ -92,22 +80,15 @@ class Players extends DB_Manager
             : $all;
     }
 
-    /**
-     * @param int $exceptId
-     * @return Collection
-     */
-    public static function getAllNonPassed($exceptId = null)
+    public static function getAllNonPassed(?int $exceptId = null): Collection
     {
         return self::getAll($exceptId)->filter(function ($player) {
             return !$player->isPassed();
         });
     }
 
-    /**
-     * @param Player $startWith
-     * @return int[]
-     */
-    public static function getPlayerIdsSortedByNo($startWith = null)
+    /** @return int[] */
+    public static function getPlayerIdsSortedByNo(?Player $startWith = null): array
     {
         $orderByPlayer = $startWith ? "player_no < {$startWith->getNo()}, " : '';
         $playerIds = Game::get()->getObjectListFromDB("SELECT player_id FROM player ORDER BY {$orderByPlayer}player_no", true);
@@ -116,11 +97,7 @@ class Players extends DB_Manager
         }, $playerIds);
     }
 
-    /**
-     * @param int $pId
-     * @return Player
-     */
-    public static function get($pId = null)
+    public static function get(?int $pId = null): Player
     {
         $pId = $pId ?: self::getActiveId();
         return self::DB()
@@ -128,18 +105,13 @@ class Players extends DB_Manager
             ->getSingle();
     }
 
-    /**
-     * @return Player | null
-     */
-    public static function getCurrent()
+    public static function getCurrent(): ?Player
     {
-        return self::get(self::getCurrentId());
+        $pId = self::getCurrentId();
+        return $pId === 0 ? null : self::get($pId);
     }
 
-    /**
-     * @return int
-     */
-    public static function getFirstFirstPlayerId()
+    public static function getFirstFirstPlayerId(): int
     {
         return self::getByNo(1)->getId();
     }
@@ -200,10 +172,7 @@ class Players extends DB_Manager
         return $result;
     }
 
-    /**
-     * @return bool
-     */
-    public static function isAllPassed()
+    public static function isAllPassed(): bool
     {
         return self::DB()
                 ->where('player_passed', 0)
@@ -236,11 +205,7 @@ class Players extends DB_Manager
             ->run();
     }
 
-    /**
-     * @param int $id
-     * @return Player|null
-     */
-    public static function getOwner(int $id)
+    public static function getOwner(int $id): ?Player
     {
         /** @var Player $player */
         foreach (self::getAll() as $player) {
@@ -380,11 +345,7 @@ class Players extends DB_Manager
         }
     }
 
-    /**
-     * @param $pId
-     * @return Collection
-     */
-    public static function getUiData($pId)
+    public static function getUiData(int $pId): Collection
     {
         return self::getAll()->map(function ($player) use ($pId) {
             return $player->jsonSerialize($pId);

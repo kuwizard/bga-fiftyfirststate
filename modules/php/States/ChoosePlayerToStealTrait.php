@@ -42,11 +42,7 @@ trait ChoosePlayerToStealTrait
         ];
     }
 
-    /**
-     * @param Player $player
-     * @return array
-     */
-    private function getResourcesOfPlayer($player, $resourcesAllowed)
+    private function getResourcesOfPlayer(Player $player, $resourcesAllowed): array
     {
         $resourcesPlayerHas = $player->getResourcesNotZero($resourcesAllowed);
         return [
@@ -88,7 +84,7 @@ trait ChoosePlayerToStealTrait
     }
 
 
-    /** @return array the victim's entry in the state args, with what may be taken from them */
+    /** The victim's entry in the state args, with what may be taken from them. */
     private function getOfferedVictim(int $pId): array
     {
         $victims = array_column($this->argChoosePlayerToSteal()['players'], null, 'playerId');

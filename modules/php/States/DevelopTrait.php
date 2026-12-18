@@ -26,10 +26,7 @@ trait DevelopTrait
         ];
     }
 
-    /**
-     * @return Collection
-     */
-    public function getLocationsAvailableToDevelop(int $resource)
+    public function getLocationsAvailableToDevelop(int $resource): Collection
     {
         $player = Players::getActive();
         $board = $player->getBoard(true);

@@ -86,11 +86,8 @@ class Preferences extends DB_Manager
         }
     }
 
-    /**
-     * @param int $pId
-     * @return int[]
-     */
-    public static function getColorPreferencesSingle($pId)
+    /** @return int[] */
+    public static function getColorPreferencesSingle(int $pId): array
     {
         $data = self::DB()
             ->select(['pref_value'])

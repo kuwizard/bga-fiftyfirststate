@@ -57,11 +57,7 @@ class Act implements \JsonSerializable
         return ResourcesHelper::getResourceNames($requirements);
     }
 
-    /**
-     * @param int | null $activatorId
-     * @return void
-     */
-    public function activate($activatorId)
+    public function activate(?int $activatorId): void
     {
         switch ($this->type) {
             case ACTION_TYPE_SPEND:

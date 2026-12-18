@@ -230,7 +230,7 @@ class Pieces extends DB_Manager
     /**
      * Get specific piece by id
      */
-    public static function get($id, $raiseExceptionIfNotEnough = true)
+    public static function get(?int $id = null, bool $raiseExceptionIfNotEnough = true)
     {
         $result = self::getMany($id, $raiseExceptionIfNotEnough);
         return $result->count() === 1 ? $result->first() : $result;

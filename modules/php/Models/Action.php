@@ -31,10 +31,7 @@ class Action extends Location
         ];
     }
 
-    /**
-     * @return string
-     */
-    public function getFactionRow()
+    public function getFactionRow(): string
     {
         return 'actions';
     }
@@ -64,11 +61,7 @@ class Action extends Location
         return $this->action->getBonus();
     }
 
-    /**
-     * @param Player $player
-     * @return void
-     */
-    public function activate($player)
+    public function activate(Player $player): void
     {
         $newActivatedTimes = $this->activatedTimes + 1;
         if ($newActivatedTimes < $this->activationsMax) {

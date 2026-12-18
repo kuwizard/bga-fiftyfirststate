@@ -27,12 +27,7 @@ class Notifications
         Game::get()->notify->player($pId, $name, $msg, $data);
     }
 
-    /**
-     * @param Player $player
-     * @param array $resources
-     * @return void
-     */
-    public static function resourcesChanged($player, $resources)
+    public static function resourcesChanged(Player $player, array $resources): void
     {
         $resources = ['player' => $player, 'resources' => $resources];
         self::notifyAll('resourcesChanged', '', $resources);
@@ -47,10 +42,7 @@ class Notifications
         );
     }
 
-    /**
-     * @return void
-     */
-    public static function locationsDrawn(Player $player, ?array $new = null, $disableAnimation = false)
+    public static function locationsDrawn(Player $player, ?array $new = null, $disableAnimation = false): void
     {
         if (is_null($new)) {
             $new = $player->getRecentlyDrawnLocations();
@@ -68,10 +60,7 @@ class Notifications
         self::notifyAll('deckChanged', '', ['deckCount' => Locations::countInLocation(LOCATION_DECK)]);
     }
 
-    /**
-     * @return void
-     */
-    public static function locationPicked(Player $player, ?Location $location = null, string $source = '')
+    public static function locationPicked(Player $player, ?Location $location = null, string $source = ''): void
     {
         $resources = [
             'player' => $player,
@@ -83,11 +72,7 @@ class Notifications
         self::notifyAll('locationPicked', clienttranslate('${player_name} picks a Location ${locationName}'), $resources);
     }
 
-    /**
-     * @param Player $player
-     * @return void
-     */
-    public static function resourcesSpentFaction($player, $resources, $order)
+    public static function resourcesSpentFaction(Player $player, $resources, $order): void
     {
         self::notifyAll('resourcesSpentFaction', '', [
             'player' => $player,
@@ -376,10 +361,9 @@ class Notifications
             debug_print_backtrace();
             throw new VisibleSystemException('$activatorId is 0');
         }
-        $location = Locations::get($activatorId);
         $from = $activatorId >= FACTION_NEW_YORK && $activatorId <= FACTION_MERCHANTS + 3
             ? clienttranslate('a faction action')
-            : $location->getName();
+            : Locations::get($activatorId)->getName();
         $spendList = [];
         $deal = null;
         foreach ($spend as $item) {

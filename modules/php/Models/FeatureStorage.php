@@ -24,10 +24,8 @@ class FeatureStorage extends Feature
         return count($this->resources);
     }
 
-    /**
-     * @return int[]|null
-     */
-    public function getResources()
+    /** @return int[] */
+    public function getResources(): array
     {
         return $this->resources;
     }

@@ -26,18 +26,14 @@ class Faction
         $this->resources = [RESOURCE_WORKER, RESOURCE_WORKER, RESOURCE_WORKER, RESOURCE_CARD, RESOURCE_ARROW_GREY];
     }
 
-    /**
-     * @return int[]
-     */
-    public function getProduction()
+    /** @return int[] */
+    public function getProduction(): array
     {
         return $this->resources;
     }
 
-    /**
-     * @return Act[]
-     */
-    public function getActions()
+    /** @return Act[] */
+    public function getActions(): array
     {
         return $this->actions;
     }

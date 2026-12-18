@@ -42,7 +42,7 @@ class Production extends Location
         return 3 + parent::getDefenceValue();
     }
 
-    public function activate($player): void
+    public function activate(Player $player): void
     {
         (new Act($this->getSpendRequirements(), $this->getProduct($player)))->activate($this->id);
         $this->activatedTimes = $this->activatedTimes + 1;

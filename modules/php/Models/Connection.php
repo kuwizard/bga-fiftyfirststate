@@ -26,34 +26,23 @@ class Connection implements \JsonSerializable
         ];
     }
 
-    /**
-     * @return int
-     */
     public function getId(): int
     {
         return $this->id;
     }
 
-    /**
-     * @return string
-     */
-    public function getType()
+    public function getType(): string
     {
         return $this->type;
     }
 
-    /**
-     * @return int
-     */
-    public function getCopies()
+    public function getCopies(): int
     {
         return $this->copies;
     }
 
-    /**
-     * @return int[]
-     */
-    public function getSpendRequirements()
+    /** @return int[] */
+    public function getSpendRequirements(): array
     {
         return $this->action->getSpendRequirements();
     }

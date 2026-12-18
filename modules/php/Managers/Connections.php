@@ -79,22 +79,14 @@ class Connections extends Pieces
         return self::DB()->get();
     }
 
-    /**
-     * @param int $id
-     * @param bool $raiseExceptionIfNotEnough
-     * @return Connection
-     */
-    public static function get($id = null, $raiseExceptionIfNotEnough = true)
+    public static function get(?int $id = null, bool $raiseExceptionIfNotEnough = true): Connection
     {
         return self::DB()
             ->where($id)
             ->getSingle();
     }
 
-    /**
-     * @return Collection
-     */
-    public static function getBothAvailable()
+    public static function getBothAvailable(): Collection
     {
         $available = [self::getTopOf(LOCATION_CONNECTIONS_BLUE_FLIPPED), self::getTopOf(LOCATION_CONNECTIONS_RED_FLIPPED)];
         return new Collection(array_filter($available));

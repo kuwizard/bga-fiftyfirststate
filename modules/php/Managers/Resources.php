@@ -9,12 +9,7 @@ class Resources extends DB_Manager
     protected static $table = 'resources';
     protected static $primary = 'id';
 
-    /**
-     * @param int $locationId
-     * @param int[] $resources
-     * @return void
-     */
-    public static function place($locationId, $resources)
+    public static function place(int $locationId, array $resources): void
     {
         $values = [];
         foreach ($resources as $resource) {
@@ -28,22 +23,14 @@ class Resources extends DB_Manager
             ->values($values);
     }
 
-    /**
-     * @param int $locationId
-     * @param int $resource
-     * @return void
-     */
-    public static function add($locationId, $resource)
+    public static function add(int $locationId, int $resource): void
     {
         self::DB()
             ->insert(['location_id' => $locationId, 'type' => $resource]);
     }
 
-    /**
-     * @param int $locationId
-     * @return int[]
-     */
-    public static function get($locationId)
+    /** @return int[] */
+    public static function get(int $locationId): array
     {
         return self::DB()
             ->select(['type'])
@@ -67,12 +54,7 @@ class Resources extends DB_Manager
             ->toArray();
     }
 
-    /**
-     * @param int $locationId
-     * @param int $resource
-     * @return void
-     */
-    public static function delete($locationId, $resource)
+    public static function delete(int $locationId, int $resource): void
     {
         self::DB()
             ->deleteSingle()

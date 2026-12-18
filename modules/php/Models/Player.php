@@ -150,26 +150,20 @@ class Player extends DB_Manager implements JsonSerializable
         ][$faction];
     }
 
-    /**
-     * @return int[]
-     */
-    public function getDeals()
+    /** @return int[] */
+    public function getDeals(): array
     {
         return $this->combineResources(LOCATION_DEALS);
     }
 
-    /**
-     * @return int[]
-     */
-    public function getProduction()
+    /** @return int[] */
+    public function getProduction(): array
     {
         return $this->combineResources(LOCATION_BOARD);
     }
 
-    /**
-     * @return int[]
-     */
-    public function getFactionProduction()
+    /** @return int[] */
+    public function getFactionProduction(): array
     {
         $name = 'Bga\Games\Fiftyfirststate\Data\Factions\\' . Factions::getName($this->getFaction());
         /** @var Faction $faction */
@@ -177,10 +171,8 @@ class Player extends DB_Manager implements JsonSerializable
         return $faction->getProduction();
     }
 
-    /**
-     * @return Act[]
-     */
-    public function getFactionActions()
+    /** @return Act[] */
+    public function getFactionActions(): array
     {
         $name = 'Bga\Games\Fiftyfirststate\Data\Factions\\' . Factions::getName($this->getFaction());
         /** @var Faction $faction */
@@ -188,10 +180,7 @@ class Player extends DB_Manager implements JsonSerializable
         return $faction->getActions();
     }
 
-    /**
-     * @return array
-     */
-    private function getUsedFactionActions()
+    private function getUsedFactionActions(): array
     {
         if ($this->isPassed()) {
             return [];
@@ -211,11 +200,8 @@ class Player extends DB_Manager implements JsonSerializable
         return $used;
     }
 
-    /**
-     * @param Act[] $actions
-     * @return array
-     */
-    public function getAvailableFactionActions($actions = null)
+    /** @param Act[]|null $actions */
+    public function getAvailableFactionActions(?array $actions = null): array
     {
         if (!$actions) {
             $actions = $this->getFactionActions();
@@ -241,18 +227,12 @@ class Player extends DB_Manager implements JsonSerializable
         return $availableActions;
     }
 
-    /**
-     * @return int
-     */
-    public function getHandAmount()
+    public function getHandAmount(): int
     {
         return Locations::countInLocation([LOCATION_HAND, $this->id]) + Connections::getInHand($this->id);
     }
 
-    /**
-     * @return Collection
-     */
-    public function getHand()
+    public function getHand(): Collection
     {
         return Locations::getHand($this->id);
     }
@@ -266,10 +246,7 @@ class Player extends DB_Manager implements JsonSerializable
         return $result;
     }
 
-    /**
-     * @return int
-     */
-    public function getResource(int $resource, bool $factionOnly = true, bool $considerJoker = false)
+    public function getResource(int $resource, bool $factionOnly = true, bool $considerJoker = false): int
     {
         $resourceName = ResourcesHelper::getResourceName($resource);
         if ($resource === RESOURCE_CARD) {
@@ -298,10 +275,7 @@ class Player extends DB_Manager implements JsonSerializable
         }
     }
 
-    /**
-     * @return array
-     */
-    public function getPlayableLocationsWithCardWarnings()
+    public function getPlayableLocationsWithCardWarnings(): array
     {
         $hand = $this->getHand()->toArray();
         $result = [];
@@ -378,11 +352,8 @@ class Player extends DB_Manager implements JsonSerializable
         return $availableActions;
     }
 
-    /**
-     * @param int $icon
-     * @return int[]
-     */
-    public function getBoardIcons(int $icon)
+    /** @return int[] */
+    public function getBoardIcons(int $icon): array
     {
         $allIcons = array_merge(
             ...$this->getBoard()->map(function ($location) {
@@ -393,10 +364,7 @@ class Player extends DB_Manager implements JsonSerializable
         return array_intersect($allIcons, [$icon]);
     }
 
-    /**
-     * @return Collection
-     */
-    public function getBoard($includeRuins = false)
+    public function getBoard(bool $includeRuins = false): Collection
     {
         $withRuins = Locations::getBoard($this->id);
         if ($includeRuins) {
@@ -415,20 +383,15 @@ class Player extends DB_Manager implements JsonSerializable
         });
     }
 
-    /**
-     * @return int
-     */
-    public function getTotalResourcesCount()
+    public function getTotalResourcesCount(): int
     {
         return array_sum(array_map(function ($resource) {
             return $this->getResource($resource);
         }, [...ALL_RESOURCES_LIST, RESOURCE_CARD]));
     }
 
-    /**
-     * @return int[]
-     */
-    public function getResourcesNotZero($requested)
+    /** @return int[] */
+    public function getResourcesNotZero($requested): array
     {
         return array_filter($requested, function ($resource) {
             return $this->getResource($resource) > 0;
@@ -454,11 +417,7 @@ class Player extends DB_Manager implements JsonSerializable
         return $locationsGivingCardOnRazeAmount->count() > 0;
     }
 
-    /**
-     * @param array $resources
-     * @return void
-     */
-    public function increaseResources($resources)
+    public function increaseResources(array $resources): void
     {
         foreach ($resources as $type => $amount) {
             $this->increaseResource($type, $amount);
@@ -491,12 +450,7 @@ class Player extends DB_Manager implements JsonSerializable
         return $newAmount;
     }
 
-    /**
-     * @param int $type
-     * @param int $amount
-     * @return void
-     */
-    public function decreaseResource($type, $amount = 1)
+    public function decreaseResource(int $type, int $amount = 1): void
     {
         $name = ResourcesHelper::getResourceName($type);
         $resourceAmount = $this->{$name};
@@ -510,12 +464,7 @@ class Player extends DB_Manager implements JsonSerializable
         $this->updateResource(ResourcesHelper::getDBName($type), $newAmount);
     }
 
-    /**
-     * @param string $name
-     * @param int $amount
-     * @return void
-     */
-    private function updateResource($name, $amount)
+    private function updateResource(string $name, int $amount): void
     {
         self::DB()
             ->update([$name => $amount])
