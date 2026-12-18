@@ -240,6 +240,19 @@ trait PlaysTheGame
         return $this->h->act($pId, $action, $args);
     }
 
+    /** @param array<string, mixed> $args */
+    private function assertActionRefused(int $pId, string $action, array $args, string $message): void
+    {
+        try {
+            $this->actAs($pId, $action, $args);
+        } catch (\Throwable $e) {
+            $this->assertStringContainsString($message, $e->getMessage());
+
+            return;
+        }
+        $this->fail("{$action} was accepted: " . json_encode($args));
+    }
+
     /** Builds a Location the player holds, paying from the first legal source, and ends the turn. */
     private function buildFromHand(int $pId, string $card): int
     {
