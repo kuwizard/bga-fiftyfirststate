@@ -1,0 +1,288 @@
+<?php
+declare(strict_types=1);
+
+namespace BgaTools\Tests\Game;
+
+use Bga\Games\Fiftyfirststate\Game;
+use Bga\Games\Fiftyfirststate\Managers\Connections;
+use Bga\Games\Fiftyfirststate\Managers\Locations;
+use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Resources;
+use BgaTools\Harness\Db;
+use PHPUnit\Framework\TestCase;
+
+/** One reproduction for each of ten fixed tracker bugs; no new rules expectations are introduced here. */
+final class RegressionTest extends TestCase
+{
+    use PlaysTheGame;
+
+    /** Bug 140845: Appalachian's first Action must finish after discarding the player's last card. */
+    public function testBug140845AppalachianActionDoesNotAskToDiscardASecondCard(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->setFaction(self::A, FACTION_APPALACHIAN);
+        $this->toActionPhase(self::A);
+        $this->emptyHand(self::A);
+        $card = $this->toHand(self::A, CARD_ARENA);
+        $this->giveGoods(self::A, ['brick' => 1]);
+        $before = $this->goods(self::A);
+
+        $this->actAs(self::A, 'actEnableFactionActions', ['combined' => false]);
+        $this->actAs(self::A, 'actFactionAct', ['id' => 0]);
+
+        $this->assertSame('discardLocationForResources', $this->state());
+        $this->assertSame([$card], $this->hand(self::A));
+        $this->actAs(self::A, 'actDiscardLocation', ['id' => $card]);
+
+        $before['brick']--;
+        $before['arrowGrey'] += 2;
+        $this->assertSame($before, $this->goods(self::A));
+        $this->assertSame([], $this->hand(self::A));
+        $this->assertSame('confirmTurnEnd', $this->state(), 'The resolved Action, not another discard, comes next');
+    }
+
+    /** Bug 141587: Assassin's printed Spoils are two Guns, without a card. */
+    public function testBug141587RazingAssassinFromHandDoesNotDrawACard(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $this->toHand(self::A, CARD_ASSASSIN);
+        $this->giveGoods(self::A, ['arrowRed' => 1]);
+        $before = $this->goods(self::A);
+        $hand = count($this->hand(self::A));
+
+        $id = $this->useLocationFromHand(self::A, CARD_ASSASSIN, 'actLocationRaze');
+
+        $before['arrowRed']--;
+        $before['gun'] += 2;
+        $this->assertSame($before, $this->goods(self::A));
+        $this->assertCount($hand - 1, $this->hand(self::A));
+        $this->assertContains($id, $this->cardsIn(LOCATION_DISCARD));
+    }
+
+    /** Bug 143586: the discarded Location's activation markers are cleared when it is Developed over. */
+    public function testBug143586DevelopClearsActivationMarkersOnTheDiscardedLocation(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $old = $this->build(self::A, CARD_ARCHIVE);
+        $new = $this->toHand(self::A, CARD_CAMP); // Both cards have the Worker Type.
+        $this->arranged(fn() => Locations::increaseActivatedTimes($old, 2));
+        $this->giveGoods(self::A, ['brick' => 1]);
+
+        $this->develop(self::A, 'brick', $new, $old);
+
+        $this->assertSame(0, $this->activatedTimes($old));
+        $this->assertContains($old, $this->cardsIn(LOCATION_DISCARD));
+        $this->assertContains($new, $this->board(self::A));
+    }
+
+    /** Bug 157973: the two Workers stored on Camp can pay for taking a face-up Connection. */
+    public function testBug157973StoredWorkersMakeConnectionsSelectableAndPayForOne(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $camp = $this->build(self::A, CARD_CAMP);
+        $this->arranged(function () use ($camp): void {
+            Resources::place($camp, [RESOURCE_WORKER, RESOURCE_WORKER]);
+            $player = Players::get(self::A);
+            $player->decreaseResource(RESOURCE_WORKER, $player->getResource(RESOURCE_WORKER));
+        });
+        $available = $this->h->read(fn(): array => array_values(Connections::getBothAvailable()->getIds()));
+        $this->assertNotSame([], $available);
+
+        $args = $this->h->loadPage(self::A)['args'];
+        $this->assertEqualsCanonicalizing($available, $args['connectionsToTake']);
+        $this->actAs(self::A, 'actTakeConnection', ['id' => $available[0]]);
+
+        $this->assertSame(0, $this->goods(self::A)['worker']);
+        $this->assertSame([], $this->h->read(fn(): array => Resources::get($camp)));
+        $this->assertContains($available[0], $this->h->read(
+            fn(): array => Connections::getInLocation([LOCATION_HAND, self::A])->getIds(),
+        ));
+        $this->assertSame('confirmTurnEnd', $this->state());
+    }
+
+    /** Bug 160045: Appalachian's discard-a-card cost accepts a Connection as well as a Location. */
+    public function testBug160045AppalachianActionCanDiscardAConnection(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->setFaction(self::A, FACTION_APPALACHIAN);
+        $this->toActionPhase(self::A);
+        $this->emptyHand(self::A);
+        $connection = $this->connectionToHand(self::A, CONNECTION_JUNK_TRAIN);
+        $this->giveGoods(self::A, ['brick' => 1]);
+        $before = $this->goods(self::A);
+
+        $this->actAs(self::A, 'actEnableFactionActions', ['combined' => false]);
+        $this->actAs(self::A, 'actFactionAct', ['id' => 0]);
+        $this->assertSame('discardLocationForResources', $this->state());
+        $this->actAs(self::A, 'actDiscardConnection', ['id' => $connection]);
+
+        $before['brick']--;
+        $before['arrowGrey'] += 2;
+        $this->assertSame($before, $this->goods(self::A));
+        $this->assertContains($connection, $this->h->read(
+            fn(): array => Connections::getInLocation(LOCATION_CONNECTIONS_BLUE_DISCARD)->getIds(),
+        ));
+        $this->assertSame(0, $this->h->read(fn(): int => Players::get(self::A)->getHandAmount()));
+        $this->assertSame('confirmTurnEnd', $this->state());
+    }
+
+    /** Bug 161685: a hand card counts as a Good, and one Location is encoded as 01, not 1. */
+    public function testBug161685TieBreakerCountsHandAndPadsTheLocationCount(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $this->build(self::A, CARD_ARCHIVE);
+        $this->build(self::B, CARD_SCHOOL);
+        $this->arranged(function (): void {
+            foreach ([self::A, self::B] as $pId) {
+                Players::removeAllResources($pId);
+                Locations::moveAllInLocation([LOCATION_HAND, $pId], LOCATION_DISCARD);
+                Players::get($pId)->increaseResource(RESOURCE_VP, 25);
+                Players::get($pId)->increaseResource(RESOURCE_FUEL, 9);
+            }
+        });
+        $this->toHand(self::A, CARD_ARENA);
+
+        $this->actAs(self::A, 'actActionPass');
+        $this->actAs(self::B, 'actActionPass');
+
+        $this->assertSame('gameEnd', $this->state());
+        $this->assertSame(26, $this->score(self::A));
+        $this->assertSame(26, $this->score(self::B));
+        $this->assertSame(1001, $this->scoreAux(self::A), '9 Fuel + 1 hand card, then 01 Location');
+        $this->assertSame(901, $this->scoreAux(self::B), '9 Goods, then 01 Location');
+        $this->assertGreaterThan($this->scoreAux(self::B), $this->scoreAux(self::A));
+    }
+
+    /** Bug 168500: the backend rejects an Action Location omitted from its own playable-Location args. */
+    public function testBug168500UnaffordableLocationCannotBeActivatedOnTheBackend(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $archive = $this->build(self::A, CARD_ARCHIVE);
+        $this->arranged(fn() => Players::removeAllResources(self::A));
+        $this->assertArrayNotHasKey(
+            $archive,
+            $this->h->loadPage(self::A)['args']['_private']['locations'],
+        );
+
+        $this->assertActionRefused(
+            self::A,
+            'actActivateLocation',
+            ['id' => $archive],
+            'This location cannot be activated',
+        );
+
+        $this->assertSame('phaseThreeAction', $this->state());
+        $this->assertSame(0, $this->activatedTimes($archive));
+        $this->assertSame(0, $this->score(self::A));
+    }
+
+    /** Bug 193851: Develop cannot be entered by requesting a payment the player does not hold. */
+    public function testBug193851DevelopWithoutBrickIsRefusedBeforeChoosingCards(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $old = $this->build(self::A, CARD_SCRAP_METAL);
+        $new = $this->toHand(self::A, CARD_SHELTER);
+        $this->assertSame(0, $this->goods(self::A)['brick']);
+
+        $this->assertActionRefused(
+            self::A,
+            'actDevelop',
+            ['resourceName' => 'brick'],
+            'is not one you can make',
+        );
+
+        $this->assertSame('phaseThreeAction', $this->state());
+        $this->assertContains($old, $this->board(self::A));
+        $this->assertContains($new, $this->hand(self::A));
+    }
+
+    /** Bug 200461: resource rows accept Location ids above the signed-tinyint limit of 127. */
+    public function testBug200461ResourcesCanBePlacedOnALocationIdAbove127(): void
+    {
+        $this->startGame(2, NEW_ERA);
+        $this->toActionPhase(self::A);
+        $id = (int) $this->h->read(fn() => Db::value('SELECT MAX(location_id) FROM locations'));
+        $this->assertGreaterThan(127, $id, 'The full New Era deck must exercise the former overflow');
+
+        $this->arranged(function () use ($id): void {
+            // Make the high-id card a Storage so the normal post-request invariant accepts its Goods.
+            $type = CARD_BRICK_STORAGE;
+            Db::query("UPDATE locations SET type = '{$type}' WHERE location_id = {$id}");
+            Locations::move($id, [LOCATION_BOARD, self::A]);
+            Resources::place($id, [RESOURCE_BRICK, RESOURCE_BRICK]);
+        });
+
+        $this->assertSame(
+            [RESOURCE_BRICK, RESOURCE_BRICK],
+            $this->h->read(fn(): array => Resources::get($id)),
+        );
+    }
+
+    /** Bug 218321: a Brick stored on Brick Storage is a legal Develop payment. */
+    public function testBug218321DevelopCanSpendAStoredBrick(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $storage = $this->build(self::A, CARD_BRICK_STORAGE);
+        $old = $this->build(self::A, CARD_SCRAP_METAL);
+        $new = $this->toHand(self::A, CARD_SHELTER);
+        $this->arranged(fn() => Resources::place($storage, [RESOURCE_BRICK]));
+        $this->assertSame(0, $this->goods(self::A)['brick']);
+        $score = $this->score(self::A);
+
+        $this->assertTrue($this->h->loadPage(self::A)['args']['_private']['develop']['brick']);
+        $this->develop(self::A, 'brick', $new, $old);
+
+        $this->assertSame([], $this->h->read(fn(): array => Resources::get($storage)));
+        $this->assertSame($score + 1, $this->score(self::A));
+        $this->assertContains($new, $this->board(self::A));
+        $this->assertContains($old, $this->cardsIn(LOCATION_DISCARD));
+    }
+
+    private function emptyHand(int $pId): void
+    {
+        $this->arranged(fn() => Locations::moveAllInLocation([LOCATION_HAND, $pId], LOCATION_DISCARD));
+    }
+
+    private function connectionToHand(int $pId, string $type): int
+    {
+        $id = $this->h->read(fn(): int => Connections::getAll()
+            ->filter(static fn($connection): bool => $connection->getType() === $type)
+            ->first()
+            ->getId());
+        $this->arranged(fn() => Connections::move($id, [LOCATION_HAND, $pId]));
+
+        return $id;
+    }
+
+    private function develop(int $pId, string $resource, int $new, int $old): void
+    {
+        $this->actAs($pId, 'actDevelop', ['resourceName' => $resource]);
+        $this->actAs($pId, 'actDevelopChooseFromHand', ['id' => $new]);
+        $this->actAs($pId, 'actDevelopChooseDestination', ['id' => $old]);
+        while ($this->state() === 'chooseResourceSource') {
+            $this->payFromFirstSource();
+        }
+        $this->assertSame('confirmTurnEnd', $this->state());
+    }
+
+    private function activatedTimes(int $id): int
+    {
+        return (int) $this->h->read(
+            fn() => Db::value("SELECT activated_times FROM locations WHERE location_id = {$id}"),
+        );
+    }
+
+    private function scoreAux(int $pId): int
+    {
+        return $this->h->read(fn(Game $game): int => (int) $game->getUniqueValueFromDB(
+            "SELECT player_score_aux FROM player WHERE player_id = {$pId}",
+        ));
+    }
+}
