@@ -36,8 +36,9 @@ trait TestsActionLocations
         array $gain,
         int $scoreGain,
         int $activationsMax,
+        int $option = BASE_GAME,
     ): void {
-        $this->startGame(2, BASE_GAME);
+        $this->startGame(2, $option);
         $this->toActionPhase(self::A);
         $id = $this->build(self::A, $card);
         $this->giveGoods(self::A, $this->scaleGoods($spend, $activationsMax));
