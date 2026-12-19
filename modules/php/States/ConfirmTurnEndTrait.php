@@ -5,6 +5,7 @@ namespace Bga\Games\Fiftyfirststate\States;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Resources;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 
 trait ConfirmTurnEndTrait
@@ -35,6 +36,7 @@ trait ConfirmTurnEndTrait
     {
         Snapshots::take();
         $this->undoRestorePoint();
+        Resources::forget();
         $this->gamestate->reloadState();
     }
 }
