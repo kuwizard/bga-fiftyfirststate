@@ -306,7 +306,8 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
                         { phantomEnd: true, targetPos: parseInt(position) }
                     );
                     this.addClass(`location_${n.args.new[position].id}`, 'justPicked', true, 3000);
-                    await new Promise(resolve => setTimeout(resolve, 500));
+                    // One card after another, unless a replay (or a test) is fast-forwarding
+                    if (!this.instantaneousMode) await new Promise(resolve => setTimeout(resolve, 500));
                 }
             }
             this.setCorrectClassToOverlapCards();
