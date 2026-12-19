@@ -163,7 +163,7 @@ arrangers (`giveGoods`, `toHand`, `toDeal`, `build`, `deckTop`, `setFaction`), `
 
 BGA's own client code, run against the harness by a small local server: the game page is
 the frame BGA serves a Studio table, its BGA files from a local capture, the game's from
-this repository (the `.tpl` included), and every action and notification goes through the
+this repository, and every action and notification goes through the
 harness. Nothing is fetched from BGA while it runs.
 
 ```bash

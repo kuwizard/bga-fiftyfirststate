@@ -14,8 +14,8 @@ use BgaTools\Harness\Jsonc;
  * (`frame.html` of a capture, see capture.mjs; never committed) with the
  * harness's table in it instead of Studio's:
  * - BGA's files load from the local cache, the game's from the repository;
- * - the game's `.tpl`, as BGA renders it into the captured page, is replaced
- *   by the repository's ({@see renderTemplate()});
+ * - `#game_play_area` is emptied of what BGA rendered there for Studio: the
+ *   game's client builds it ({@see emptyGameArea()});
  * - analytics and the cookie banner go;
  * - the frame runs inside {@see Tableview}, as inside Studio's `/tableview`;
  * - `gameui.completesetup()` gets the harness's gamedatas for `$playerId`,
@@ -47,7 +47,7 @@ final class Shell
         $html = $this->rewriteUrls($html);
         $html = $this->dropScripts($html);
         $html = $this->neutralizeConfig($html);
-        $html = $this->renderTemplate($html);
+        $html = $this->emptyGameArea($html);
         $html = $this->replaceSetup($html, $playerId);
         $html = $this->hideMainSiteButtons($html);
 
@@ -144,20 +144,11 @@ final class Shell
     }
 
     /**
-     * A legacy game's view: BGA renders `<game>_<game>.tpl` inside
-     * `#game_play_area`, with `{OVERALL_GAME_HEADER}` and `_FOOTER` standing
-     * for the page around it. The capture holds it rendered as Studio had it
-     * then; this puts the repository's in its place, so an edit shows without
-     * a new capture. The `.tpl` has no other variables or blocks.
+     * The captured frame may hold a `.tpl` as Studio rendered it then. The game
+     * has none: all that BGA itself puts here is the background.
      */
-    private function renderTemplate(string $html): string
+    private function emptyGameArea(string $html): string
     {
-        $tpl = file_get_contents("{$this->h->gameDir}/{$this->gameName}_{$this->gameName}.tpl");
-        $tpl = str_replace(['{OVERALL_GAME_HEADER}', '{OVERALL_GAME_FOOTER}'], '', $tpl);
-        if (preg_match('/\{[A-Z0-9_]+\}|<!-- (?:BEGIN|END) /', $tpl, $m) === 1) {
-            throw new \RuntimeException("The .tpl has {$m[0]}, which Shell::renderTemplate() does not fill in");
-        }
-
         $background = '<div id="game_play_area_background"></div>';
         $start      = strpos($html, $background);
         $end        = strpos($html, '</div><!-- game_play_area -->');
@@ -166,7 +157,7 @@ final class Shell
         }
         $start += strlen($background);
 
-        return substr($html, 0, $start) . "\n{$tpl}\n" . substr($html, $end);
+        return substr($html, 0, $start) . "\n" . substr($html, $end);
     }
 
     private function replaceSetup(string $html, int $playerId): string

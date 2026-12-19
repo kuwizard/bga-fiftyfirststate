@@ -60,7 +60,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
         },
 
         addBoard() {
-            dojo.place(this.format_block('jstpl_board', {}), 'game_play_area');
+            dojo.place(this.format_block('jstpl_board', {}), this.bga.gameArea.getElement());
             dojo.place(this.format_block('jstpl_arrow_up', {}), 'toTop');
             dojo.connect(this.querySingle('#toTop'), 'click', () => {
                 this.scrollToTop();
