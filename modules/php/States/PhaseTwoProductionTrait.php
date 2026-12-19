@@ -61,7 +61,7 @@ trait PhaseTwoProductionTrait
                 Resources::deleteAll($location->getId());
                 $resourcesToNotify = [];
                 foreach (array_count_values($resources) as $resource => $amount) {
-                    $resourcesFromCards[$resource] = $amount;
+                    $resourcesFromCards[$resource] = ($resourcesFromCards[$resource] ?? 0) + $amount;
                     $resourcesToNotify[ResourcesHelper::getResourceName($resource)] = $amount;
                 }
                 if ($sendNotification) {
