@@ -11,6 +11,7 @@ use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\FeaturePassiveAbility;
 use Bga\Games\Fiftyfirststate\Models\FeatureStorage;
 use Bga\Games\Fiftyfirststate\Models\FeatureStorageSingle;
@@ -208,6 +209,7 @@ trait ChooseResourceSourceTrait
 
     public function actChooseSource(int $id): void
     {
+        Snapshots::take();
         $ctx = Stack::getCtx();
         $sources = $ctx['sources'];
         $offered = [

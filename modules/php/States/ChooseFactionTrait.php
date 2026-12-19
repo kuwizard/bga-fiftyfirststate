@@ -10,6 +10,7 @@ use Bga\Games\Fiftyfirststate\Core\Stats;
 use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use \Bga\GameFramework\Actions\CheckAction;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 
 trait ChooseFactionTrait
 {
@@ -25,6 +26,7 @@ trait ChooseFactionTrait
 
     public function actChooseFactionsPreferences(string $factions, string $sides)
     {
+        Snapshots::take();
         $priorities = explode(';', $factions);
         $sidesList = explode(';', $sides);
         // Anything else breaks the faction assignment, which runs on the last player's choice
@@ -41,12 +43,14 @@ trait ChooseFactionTrait
     #[CheckAction(false)]
     public function actChangedMind()
     {
+        Snapshots::take();
         $this->gamestate->checkPossibleAction('actChangedMind');
         $this->gamestate->setPlayersMultiactive([Players::getCurrentId()], '');
     }
 
     public function actIDontCare()
     {
+        Snapshots::take();
         $this->savePreferencesAndMoveOn([0, 0, 0, 0], [0, 0, 0, 0]);
     }
 

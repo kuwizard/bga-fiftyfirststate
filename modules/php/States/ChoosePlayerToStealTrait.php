@@ -7,6 +7,7 @@ use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\Player;
 
 trait ChoosePlayerToStealTrait
@@ -54,6 +55,7 @@ trait ChoosePlayerToStealTrait
 
     public function actChoosePlayerToSteal(int $pId)
     {
+        Snapshots::take();
         $this->getOfferedVictim($pId);
         $ctx = Stack::getCtx();
         Stack::insertOnTopAndFinish(
@@ -69,6 +71,7 @@ trait ChoosePlayerToStealTrait
 
     public function actChooseResourceToSteal(string $resourceName)
     {
+        Snapshots::take();
         $this->checkOffered($resourceName, $this->argChooseResourceToSteal()['resources']);
         $ctx = Stack::getCtx();
         $victim = Players::get($ctx['victimId']);
@@ -77,6 +80,7 @@ trait ChoosePlayerToStealTrait
 
     public function actChoosePlayerAndResourceToSteal(string $resource, int $pId)
     {
+        Snapshots::take();
         $this->checkOffered($resource, $this->getOfferedVictim($pId)['resources']);
         $ctx = Stack::getCtx();
         $victim = Players::get($pId);

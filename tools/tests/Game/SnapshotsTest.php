@@ -13,9 +13,16 @@ final class SnapshotsTest extends TestCase
 {
     use PlaysTheGame;
 
+    /** The only snapshot: the actions that set the table up left their own. */
     private function takeSnapshot(): void
     {
+        $this->forgetSnapshots();
         $this->h->arrange(fn() => Snapshots::take(), $this->active());
+    }
+
+    private function forgetSnapshots(): void
+    {
+        Db::query('DELETE FROM `fs_snapshot`');
     }
 
     private function restoreLast(): bool
@@ -97,6 +104,7 @@ final class SnapshotsTest extends TestCase
     public function testOnlyTheLastSnapshotsAreKept(): void
     {
         $this->startGame(2);
+        $this->forgetSnapshots();
         $this->h->arrange(function (): void {
             for ($i = 0; $i < Snapshots::KEPT + 5; $i++) {
                 Snapshots::take();
@@ -104,7 +112,8 @@ final class SnapshotsTest extends TestCase
         }, $this->active());
 
         $this->assertSame(Snapshots::KEPT, $this->snapshots());
-        $this->assertSame('6', Db::value('SELECT MIN(`snapshot_id`) FROM `fs_snapshot`'));
+        $ids = Db::rows('SELECT MIN(`snapshot_id`) AS `first`, MAX(`snapshot_id`) AS `last` FROM `fs_snapshot`')[0];
+        $this->assertSame(Snapshots::KEPT - 1, $ids['last'] - $ids['first']);
     }
 
     public function testATableThatMissedTheUpgradeGoesOnAndTheUpgradeCreatesIt(): void
@@ -112,10 +121,10 @@ final class SnapshotsTest extends TestCase
         $this->startGame(2);
         Db::query('DROP TABLE `fs_snapshot`');
 
-        $this->takeSnapshot();
+        $this->h->arrange(fn() => Snapshots::take(), $this->active());
         $this->h->arrange(fn(Game $game) => $game->upgradeTableDb(0));
         $this->h->arrange(fn(Game $game) => $game->upgradeTableDb(0));
-        $this->takeSnapshot();
+        $this->h->arrange(fn() => Snapshots::take(), $this->active());
 
         $this->assertSame(1, $this->snapshots());
     }

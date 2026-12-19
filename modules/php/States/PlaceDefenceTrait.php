@@ -8,6 +8,7 @@ use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\Location;
 
 trait PlaceDefenceTrait
@@ -29,6 +30,7 @@ trait PlaceDefenceTrait
 
     public function actPlaceDefence(int $id)
     {
+        Snapshots::take();
         $player = Players::getActive();
         if (!isset($this->argPlaceDefence()['locations'][$id])) {
             throw new VisibleSystemException('Cannot place a defence token on location ' . $id);

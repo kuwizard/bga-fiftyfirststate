@@ -9,6 +9,7 @@ use Bga\Games\Fiftyfirststate\Helpers\Collection;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\Location;
 
 trait DevelopTrait
@@ -92,6 +93,7 @@ trait DevelopTrait
 
     public function actDevelopChooseFromHand(int $id): void
     {
+        Snapshots::take();
         $this->checkOffered($id, array_keys($this->argDevelopChooseFromHand()['_private']['active']['possibleHandIds']));
         Stack::insertOnTopAndFinish(
             ST_DEVELOP_CHOOSE_DESTINATION,
@@ -101,6 +103,7 @@ trait DevelopTrait
 
     public function actDevelopChooseDestination(int $id): void
     {
+        Snapshots::take();
         $destinations = $this->argDevelopChooseDestination()['_private']['active']['possibleDestinations'];
         $this->checkOffered($id, array_keys($destinations));
         $resource = ResourcesHelper::getResourceType(Stack::getCtx()['resource']);

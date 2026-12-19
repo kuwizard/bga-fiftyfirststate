@@ -13,6 +13,7 @@ use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\Act;
 use Bga\Games\Fiftyfirststate\Models\Location;
 use Bga\Games\Fiftyfirststate\Models\Player;
@@ -79,7 +80,7 @@ trait PhaseThreeActionTrait
         $activePlayerWantsToPlay = Globals::willPlayNextTurn()[Players::getActiveId()] ?? null;
         if (!is_null($activePlayerWantsToPlay) && !$activePlayerWantsToPlay) {
             Globals::updatePassNextTurn(Players::getActiveId(), false);
-            $this->actActionPass();
+            $this->passTurn();
         }
     }
 
@@ -177,6 +178,12 @@ trait PhaseThreeActionTrait
 
     public function actActionPass(): void
     {
+        Snapshots::take();
+        $this->passTurn();
+    }
+
+    private function passTurn(): void
+    {
         $player = Players::getActive();
         $player->markAsPassed();
         Notifications::playerPassed($player);
@@ -194,6 +201,12 @@ trait PhaseThreeActionTrait
 
     public function actSpendWorkers(): void
     {
+        Snapshots::take();
+        $this->spendWorkers();
+    }
+
+    private function spendWorkers(): void
+    {
         if (Players::getActive()->getResource(RESOURCE_WORKER, false) < 2) {
             throw new VisibleSystemException('You need 2 workers to spend them');
         }
@@ -205,6 +218,7 @@ trait PhaseThreeActionTrait
 
     public function actUndo(): void
     {
+        Snapshots::take();
         Stack::removeAllAtomsWithState(ST_ACTIVATE_SECOND_TIME);
         Stack::removeAllAtomsWithState(ST_ACTIVATE_SPEND_WORKERS_AGAIN);
         $nextState = Globals::isActionDone() ? ST_CONFIRM_TURN_END : ST_PHASE_THREE_ACTION;
@@ -213,6 +227,7 @@ trait PhaseThreeActionTrait
 
     public function actGainResourceForWorkers(string $resourceName): void
     {
+        Snapshots::take();
         $this->checkOffered($resourceName, ResourcesHelper::getResourceNames(
             [RESOURCE_FUEL, RESOURCE_GUN, RESOURCE_IRON, RESOURCE_BRICK, RESOURCE_CARD]
         ));
@@ -229,16 +244,19 @@ trait PhaseThreeActionTrait
 
     public function actEnableFactionActions(bool $combined): void
     {
+        Snapshots::take();
         Stack::insertOnTopAndFinish(ST_FACTION_ACTIONS, ['combined' => $combined]);
     }
 
     public function actEnablePlaceDefenceState(): void
     {
+        Snapshots::take();
         Stack::insertOnTopAndFinish(ST_PLACE_DEFENCE);
     }
 
     public function actFactionAct(int $id): void
     {
+        Snapshots::take();
         $player = Players::getActive();
         $availableActions = $player->getAvailableFactionActions();
         if (isset($availableActions[$id])) {
@@ -257,6 +275,7 @@ trait PhaseThreeActionTrait
 
     public function actUseLocation(int $id): void
     {
+        Snapshots::take();
         $player = Players::getActive();
         $playable = array_keys($player->getPlayableLocationsWithCardWarnings());
         $this->checkOffered($id, array_intersect($playable, $player->getHand()->getIds()));
@@ -266,18 +285,21 @@ trait PhaseThreeActionTrait
 
     public function actLocationBuild(): void
     {
+        Snapshots::take();
         $location = $this->getLocationFromCtx();
         $this->razeBuildDealCommon($location, RESOURCE_ARROW_GREY, LOCATION_ACTION_BUILD);
     }
 
     public function actLocationRaze(): void
     {
+        Snapshots::take();
         $location = $this->getLocationFromCtx();
         $this->razeBuildDealCommon($location, RESOURCE_ARROW_RED, LOCATION_ACTION_RAZE, 'getSpoils');
     }
 
     public function actLocationDeal(): void
     {
+        Snapshots::take();
         $location = $this->getLocationFromCtx();
         $this->razeBuildDealCommon($location, RESOURCE_ARROW_BLUE, LOCATION_ACTION_DEAL, 'getDeals');
     }
@@ -307,6 +329,7 @@ trait PhaseThreeActionTrait
 
     public function actDiscardLocation(int $id): void
     {
+        Snapshots::take();
         $player = Players::getActive();
         $this->checkOffered($id, $player->getHand()->getIds());
         $player->discardSingle($id);
@@ -318,6 +341,7 @@ trait PhaseThreeActionTrait
 
     public function actDiscardConnection(int $id): void
     {
+        Snapshots::take();
         $player = Players::getActive();
         $this->checkOffered($id, Connections::getInLocation([LOCATION_HAND, $player->getId()])->getIds());
         $player->discardConnection($id);
@@ -329,6 +353,7 @@ trait PhaseThreeActionTrait
 
     public function actActivateLocation(int $id): void
     {
+        Snapshots::take();
         $locations = $this->argPhaseThreeAction()['_private']['active']['locations'];
         if (!isset($locations[$id])) {
             throw new VisibleSystemException(
@@ -344,6 +369,7 @@ trait PhaseThreeActionTrait
 
     public function actUseOtherPlayerLocation(int $id): void
     {
+        Snapshots::take();
         $this->checkOffered($id, array_keys($this->argPhaseThreeAction()['otherPlayersLocations']));
         $location = Locations::get($id);
         $player = Players::getActive();
@@ -382,6 +408,7 @@ trait PhaseThreeActionTrait
 
     public function actDevelop(string $resourceName): void
     {
+        Snapshots::take();
         // The names the client's Develop buttons send, by the flag that shows each
         $names = ['brick' => 'brick', 'development' => 'devel', 'ammo' => 'ammo'];
         $shown = array_filter($this->whatCanBeUsedForDevel(Players::getActive()));
@@ -393,6 +420,7 @@ trait PhaseThreeActionTrait
 
     public function actTakeConnection(int $id): void
     {
+        Snapshots::take();
         $player = Players::getActive();
         $this->checkOffered($id, $this->argPhaseThreeAction()['connectionsToTake']);
         Connections::move($id, [LOCATION_HAND, $player->getId()]);
@@ -410,6 +438,7 @@ trait PhaseThreeActionTrait
 
     public function actPlayConnection(int $id): void
     {
+        Snapshots::take();
         $this->checkOffered($id, Players::getActive()->getPlayableConnectionsIds());
         $connection = Connections::get($id);
         $connection->activate();
@@ -423,6 +452,7 @@ trait PhaseThreeActionTrait
 
     public function actOptionOpenProduction(): void
     {
+        Snapshots::take();
         $player = Players::getActive();
         $this->getLocationFromCtx()->activate($player);
         Stats::incPlayer($player, STAT_LOCATIONS_USED_OPEN_PROD);
@@ -432,6 +462,7 @@ trait PhaseThreeActionTrait
 
     public function actUseOpenProduction(string $resourceName, int $pId): void
     {
+        Snapshots::take();
         $offered = $this->argPhaseThreeAction()['otherPlayersResources'];
         $this->checkOffered($pId, array_keys($offered));
         $this->checkOffered($resourceName, $offered[$pId]);
@@ -453,6 +484,7 @@ trait PhaseThreeActionTrait
 
     public function actOptionRaze(): void
     {
+        Snapshots::take();
         $this->razeOtherPlayersLocation($this->getLocationFromCtx());
         Stats::incPlayer(Players::getActiveId(), STAT_LOCATIONS_RAZED_OPPONENTS);
         self::giveExtraTime(Players::getActiveId());

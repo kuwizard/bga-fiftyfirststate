@@ -7,6 +7,7 @@ use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 
 trait ActivateSecondTimeTrait
 {
@@ -29,12 +30,13 @@ trait ActivateSecondTimeTrait
 
     public function actActivateAgain()
     {
+        Snapshots::take();
         $ctx = Stack::getCtx();
         if ($ctx['state'] === ST_ACTIVATE_SECOND_TIME) {
             Locations::get($ctx['locationId'])->activate(Players::getActive());
             Stack::finishState();
         } else if ($ctx['state'] === ST_ACTIVATE_SPEND_WORKERS_AGAIN) {
-            $this->actSpendWorkers();
+            $this->spendWorkers();
         } else {
             throw new VisibleSystemException('Incorrect state to activate again: ' . $ctx['state']);
         }
@@ -42,6 +44,7 @@ trait ActivateSecondTimeTrait
 
     public function actDoNotActivateAgain()
     {
+        Snapshots::take();
         $this->addConfirmIfNeeded();
         Stack::finishState();
     }

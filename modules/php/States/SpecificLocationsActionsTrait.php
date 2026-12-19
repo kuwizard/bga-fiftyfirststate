@@ -8,6 +8,7 @@ use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 
 trait SpecificLocationsActionsTrait
 {
@@ -34,6 +35,7 @@ trait SpecificLocationsActionsTrait
 
     public function actChooseDeal(string $resourceName): void
     {
+        Snapshots::take();
         $player = Players::getActive();
         $discarded = Locations::discardByDeal(ResourcesHelper::getResourceType($resourceName), $player->getId());
         Notifications::dealDiscarded($player, $discarded, Locations::countInLocation(LOCATION_DISCARD), $resourceName);
@@ -42,6 +44,7 @@ trait SpecificLocationsActionsTrait
 
     public function actChooseResourceToSpend(string $resourceName): void
     {
+        Snapshots::take();
         $this->checkOffered($resourceName, $this->argChooseResourceToSpend()['resources']);
         $resourceType = ResourcesHelper::getResourceType($resourceName);
         $ctx = Stack::getCtx();

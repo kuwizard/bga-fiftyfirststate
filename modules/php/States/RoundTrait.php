@@ -9,6 +9,7 @@ use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Core\Stats;
 use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\Player;
 
 trait RoundTrait
@@ -75,12 +76,14 @@ trait RoundTrait
     #[CheckAction(false)]
     public function actPassNextTurn(): void
     {
+        Snapshots::take();
         Globals::updatePassNextTurn(Players::getCurrentId(), true);
     }
 
     #[CheckAction(false)]
     public function actCancelPassNextTurn(): void
     {
+        Snapshots::take();
         Globals::updatePassNextTurn(Players::getCurrentId(), false);
     }
 }

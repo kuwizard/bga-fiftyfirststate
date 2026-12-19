@@ -6,11 +6,13 @@ use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 
 trait DiscardCardsGameStartTrait
 {
     public function actDiscardCardsGameStart(string $locationsIds): void
     {
+        Snapshots::take();
         $locationsIdsArray = array_map(function ($locationsId) {
             return (int) $locationsId;
         }, explode(';', $locationsIds));

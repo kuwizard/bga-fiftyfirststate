@@ -1,0 +1,84 @@
+<?php
+declare(strict_types=1);
+
+namespace BgaTools\Tests\Game;
+
+use Bga\Games\Fiftyfirststate\Game;
+use BgaTools\Harness\Db;
+use PHPUnit\Framework\TestCase;
+
+/** The Studio undo steps back one player action at a time: every action takes a snapshot, and only one. */
+final class SnapshotCoverageTest extends TestCase
+{
+    use PlaysTheGame;
+
+    private const WRITES_NOTHING = ['actChangePreference'];
+
+    /** @return array<string, \ReflectionMethod> */
+    private function actions(): array
+    {
+        // Loads the game's classes
+        $this->startGame(2);
+        $actions = [];
+        foreach ((new \ReflectionClass(Game::class))->getMethods() as $method) {
+            if (preg_match('/^act[A-Z]/', $method->getName())) {
+                $actions[$method->getName()] = $method;
+            }
+        }
+
+        return $actions;
+    }
+
+    private static function source(\ReflectionMethod $method): string
+    {
+        $lines = file($method->getFileName());
+        $from = $method->getStartLine() - 1;
+
+        return implode('', array_slice($lines, $from, $method->getEndLine() - $from));
+    }
+
+    public function testEveryActionTakesASnapshotFirst(): void
+    {
+        $actions = array_diff_key($this->actions(), array_flip(self::WRITES_NOTHING));
+        $this->assertNotEmpty($actions);
+
+        $missing = [];
+        foreach ($actions as $name => $method) {
+            if (!preg_match('/^[^{]*\{\s*Snapshots::take\(\);/', self::source($method))) {
+                $missing[] = $name;
+            }
+        }
+
+        $this->assertSame([], $missing);
+    }
+
+    /** A state or an action calling an action would take a snapshot no click stands for. Zombie turns are clicks. */
+    public function testOnlyZombieTurnCallsAnAction(): void
+    {
+        $this->startGame(2);
+        $callers = [];
+        foreach ((new \ReflectionClass(Game::class))->getMethods() as $method) {
+            if (!str_starts_with((string) $method->getFileName(), dirname((new \ReflectionClass(Game::class))->getFileName()))) {
+                continue;
+            }
+            if ($method->getName() !== 'zombieTurn' && preg_match('/(->|::)act[A-Z]\w*\(/', self::source($method))) {
+                $callers[] = $method->getName();
+            }
+        }
+
+        $this->assertSame([], $callers);
+    }
+
+    public function testEachActionLeavesOneSnapshot(): void
+    {
+        $this->startGame(2);
+        $this->toActionPhase(self::A);
+        $before = (int) Db::value('SELECT COUNT(*) FROM `fs_snapshot`');
+
+        $this->actAs(self::B, 'actPassNextTurn');
+        $this->actAs(self::A, 'actActionPass');
+
+        // B's auto-pass, on A's request, adds none
+        $this->assertSame($before + 2, (int) Db::value('SELECT COUNT(*) FROM `fs_snapshot`'));
+    }
+}

@@ -9,6 +9,7 @@ use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 
 trait PhaseOneLookoutTrait
 {
@@ -63,6 +64,7 @@ trait PhaseOneLookoutTrait
 
     public function actChooseCardLookout(int $id): void
     {
+        Snapshots::take();
         $player = Players::getActive();
         if (!in_array($id, Locations::getInLocation(LOCATION_LOOKOUT)->getIds())) {
             throw new VisibleSystemException(

@@ -8,6 +8,7 @@ use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Helpers\Collection;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\FeatureStorageMultiple;
 use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Models\ResourceStorageOptionMulti;
@@ -28,11 +29,13 @@ trait ChooseResourceToStoreTrait
 
     public function actPassStoringResource()
     {
+        Snapshots::take();
         Stack::insertOnTopAndFinish(ST_CONFIRM_TURN_END);
     }
 
     public function actChooseResourceToStore(string $resourceName): void
     {
+        Snapshots::take();
         $player = Players::getActive();
         $resource = ResourcesHelper::getResourceType($resourceName);
         $player->decreaseResource($resource);

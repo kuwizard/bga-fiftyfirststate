@@ -7,6 +7,7 @@ use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\Production;
 
 trait ActivateProductionTrait
@@ -27,6 +28,7 @@ trait ActivateProductionTrait
 
     public function actActivateProduction(int $id)
     {
+        Snapshots::take();
         $player = Players::getActive();
         if (!in_array($id, $player->getProductionLocations()->getIds())) {
             throw new VisibleSystemException('Cannot activate a Production with id ' . $id);
