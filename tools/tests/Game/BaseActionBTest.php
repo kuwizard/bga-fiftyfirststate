@@ -23,7 +23,7 @@ final class BaseActionBTest extends TestCase
         yield 'Scrap Trader' => [CARD_SCRAP_TRADER, ['iron' => 1], [], 1, 2];
         yield 'Shadow' => [CARD_SHADOW, ['arrowRed' => 1], [], 1, 2];
         yield 'Shelter' => [CARD_SHELTER, ['iron' => 2], [], 2, 2];
-        // The publisher's card omits "May be activated twice", superseding the old RB p.12 example.
+        // [H1] The publisher's card omits "May be activated twice", superseding the old RB p.12 example.
         yield 'Shipwreck' => [CARD_SHIPWRECK, ['worker' => 1, 'iron' => 1], [], 2, 1];
         yield 'Skyscraper' => [CARD_SKYSCRAPER, ['worker' => 1, 'brick' => 2], [], 3, 1];
         yield 'Weapon Trader' => [CARD_WEAPON_TRADER, ['gun' => 1], [], 1, 2];

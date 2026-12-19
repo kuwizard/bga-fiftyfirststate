@@ -55,4 +55,36 @@ final class ShieldTest extends TestCase
         $this->assertSame('phaseThreeAction', $this->state());
         $this->assertSame(self::A, $this->active());
     }
+
+    /** RB p.11: a Razed Location's Shield returns to the general supply, not the owner's supply. */
+    public function testRazeReturnsPlacedShieldToGeneralSupply(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->setFaction(self::A, FACTION_NEW_YORK);
+        $this->toActionPhase(self::A);
+        $school = $this->build(self::B, CARD_SCHOOL);
+        $this->giveGoods(self::A, ['arrowRed' => 4]);
+        $this->giveGoods(self::B, ['defence' => 1]);
+
+        $this->actAs(self::A, 'actSpendWorkers');
+        $this->actAs(self::A, 'actGainResourceForWorkers', ['resourceName' => 'fuel']);
+        $this->actAs(self::A, 'actConfirmTurnEnd');
+        $this->actAs(self::B, 'actEnablePlaceDefenceState');
+        $this->actAs(self::B, 'actPlaceDefence', ['id' => $school]);
+        $this->assertSame(0, $this->goods(self::B)['defence']);
+        $this->actAs(self::B, 'actSpendWorkers');
+        $this->actAs(self::B, 'actGainResourceForWorkers', ['resourceName' => 'fuel']);
+        $this->actAs(self::B, 'actConfirmTurnEnd');
+        $this->assertSame(self::A, $this->active());
+
+        $this->actAs(self::A, 'actUseOtherPlayerLocation', ['id' => $school]);
+        while ($this->state() === 'chooseResourceSource') {
+            $this->payFromFirstSource();
+        }
+
+        $this->assertTrue($this->h->read(fn(): bool => Locations::get($school)->isRuined()));
+        $this->assertFalse($this->h->read(fn(): bool => Locations::get($school)->isDefended()));
+        $this->assertSame(0, $this->goods(self::B)['defence'], 'The token did not return to the owner');
+        $this->assertSame('confirmTurnEnd', $this->state());
+    }
 }

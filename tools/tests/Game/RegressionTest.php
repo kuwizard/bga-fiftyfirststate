@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Fiftyfirststate\Core\Preferences;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
 use BgaTools\Harness\Db;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** Reproductions for fixed tracker bugs and engine regressions. */
@@ -279,6 +281,195 @@ final class RegressionTest extends TestCase
         $this->assertSame($score + 1, $this->score(self::A));
         $this->assertContains($new, $this->board(self::A));
         $this->assertContains($old, $this->cardsIn(LOCATION_DISCARD));
+    }
+
+    /** Bug 141055: Ammo stored on a Location is a joker when playing a Connection. */
+    public function testBug141055StoredAmmoMakesThugsPlayableAndPaysItsGunCost(): void
+    {
+        $this->startGame(2, NEW_ERA);
+        $this->toActionPhase(self::A);
+        $storage = $this->build(self::A, CARD_RADIOACTIVE_COLONY);
+        $connection = $this->connectionToHand(self::A, CONNECTION_THUGS);
+        $this->arranged(function () use ($storage): void {
+            $player = Players::get(self::A);
+            foreach ([RESOURCE_GUN, RESOURCE_AMMO] as $resource) {
+                $player->decreaseResource($resource, $player->getResource($resource));
+            }
+            Resources::place($storage, [RESOURCE_AMMO]);
+        });
+        $before = $this->goods(self::A);
+
+        $this->assertContains(
+            $connection,
+            $this->h->loadPage(self::A)['args']['_private']['connectionsToPlay'],
+        );
+        $this->actAs(self::A, 'actPlayConnection', ['id' => $connection]);
+        while ($this->state() === 'chooseResourceSource') {
+            $this->payFromFirstSource();
+        }
+
+        $before['arrowRed'] += 3;
+        $this->assertSame($before, $this->goods(self::A));
+        $this->assertSame([], $this->h->read(fn(): array => Resources::get($storage)));
+        $this->assertSame(
+            LOCATION_CONNECTIONS_RED_DISCARD,
+            $this->h->read(fn(): string => Connections::getLocation($connection)),
+        );
+        $this->assertSame('confirmTurnEnd', $this->state());
+    }
+
+    public static function storedResourceActions(): iterable
+    {
+        yield 'Merc Outpost' => [CARD_MERC_OUTPOST, false];
+        yield 'Corner Shop' => [CARD_CORNER_SHOP, true];
+    }
+
+    /** Bug 141584: an any-basic-Resource cost includes Goods stored on Locations. */
+    #[DataProvider('storedResourceActions')]
+    public function testBug141584StoredIronIsOfferedAndSpent(string $card, bool $spendsWorker): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $storage = $this->build(self::A, CARD_SCRAP_METAL);
+        $id = $this->build(self::A, $card);
+        $this->arranged(function () use ($storage): void {
+            $player = Players::get(self::A);
+            foreach (MAIN_RESOURCES_LIST as $resource) {
+                $player->decreaseResource($resource, $player->getResource($resource));
+            }
+            Resources::place($storage, [RESOURCE_IRON]);
+        });
+        if ($spendsWorker) {
+            $this->giveGoods(self::A, ['worker' => 1]);
+        }
+        $before = $this->goods(self::A);
+        $score = $this->score(self::A);
+
+        $this->actAs(self::A, 'actActivateLocation', ['id' => $id]);
+
+        $this->assertSame('chooseResourceToSpend', $this->state());
+        $this->assertSame(['iron'], $this->h->loadPage(self::A)['args']['resources']);
+        $this->actAs(self::A, 'actChooseResourceToSpend', ['resourceName' => 'iron']);
+        while ($this->state() === 'chooseResourceSource') {
+            $this->payFromFirstSource();
+        }
+
+        if ($spendsWorker) {
+            $before['worker']--;
+            $score++;
+        } else {
+            $before['worker'] += 2;
+        }
+        $this->assertSame($before, $this->goods(self::A));
+        $this->assertSame($score, $this->score(self::A));
+        $this->assertSame([], $this->h->read(fn(): array => Resources::get($storage)));
+        $this->assertSame(1, $this->activatedTimes($id));
+        $this->assertSame('confirmTurnEnd', $this->state());
+    }
+
+    /** Bug 143355: RB p.12's "most total Goods" includes every Multiple-storage Location. */
+    public function testBug143355TieBreakSumsTheSameGoodAcrossMultipleStorageLocations(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $library = $this->build(self::A, CARD_RUINED_LIBRARY);
+        $warehouse = $this->build(self::A, CARD_UNDERGROUND_WAREHOUSE);
+        $this->build(self::B, CARD_ARCHIVE);
+        $this->build(self::B, CARD_SCHOOL);
+        $this->arranged(function () use ($library, $warehouse): void {
+            foreach ([self::A, self::B] as $pId) {
+                Players::removeAllResources($pId);
+                Locations::moveAllInLocation([LOCATION_HAND, $pId], LOCATION_DISCARD);
+                Players::get($pId)->increaseResource(RESOURCE_VP, 25);
+            }
+            Players::get(self::B)->increaseResource(RESOURCE_FUEL, 1);
+            Resources::place($library, [RESOURCE_FUEL]);
+            Resources::place($warehouse, [RESOURCE_FUEL]);
+        });
+
+        $this->actAs(self::A, 'actActionPass');
+        $this->actAs(self::B, 'actActionPass');
+
+        $this->assertSame('gameEnd', $this->state());
+        $this->assertSame(27, $this->score(self::A));
+        $this->assertSame(27, $this->score(self::B));
+        $this->assertSame(202, $this->scoreAux(self::A), '2 stored Goods, then 02 Locations');
+        $this->assertSame(102, $this->scoreAux(self::B), '1 Good, then 02 Locations');
+        $this->assertGreaterThan($this->scoreAux(self::B), $this->scoreAux(self::A));
+    }
+
+    /** Bug 168343: until everyone finishes, a submitted Faction choice can be changed or cancelled. */
+    public function testBug168343FactionChoiceCanBeChangedAndCancelledBeforeSetupFinishes(): void
+    {
+        $this->startGame(4, BASE_GAME, stopAt: 'chooseFaction');
+        $this->actAs(self::A, 'actChooseFactionsPreferences', [
+            'factions' => '1;2;3;4',
+            'sides' => '1;1;1;1',
+        ]);
+        $this->actAs(self::A, 'actChangedMind');
+        $this->actAs(self::A, 'actChooseFactionsPreferences', [
+            'factions' => '2;1;3;4',
+            'sides' => '1;2;1;1',
+        ]);
+
+        $this->assertSame('1', $this->h->read(fn() => Preferences::get(self::A, APPALACHIAN_PREFERENCE)));
+        $this->assertSame('2', $this->h->read(fn() => Preferences::get(self::A, APPALACHIAN_SIDE)));
+        $this->actAs(self::A, 'actChangedMind');
+        $this->actAs(self::A, 'actIDontCare');
+        $this->assertSame('0', $this->h->read(fn() => Preferences::get(self::A, APPALACHIAN_PREFERENCE)));
+        $this->assertSame('0', $this->h->read(fn() => Preferences::get(self::A, APPALACHIAN_SIDE)));
+
+        $choices = [
+            self::B => '1;2;3;4', // New York
+            self::C => '2;1;3;4', // Appalachian
+            self::D => '2;3;1;4', // Mutants
+        ];
+        foreach ($choices as $pId => $factions) {
+            $this->actAs($pId, 'actChooseFactionsPreferences', [
+                'factions' => $factions,
+                'sides' => '1;1;1;1',
+            ]);
+        }
+
+        $this->assertSame('discardCardsGameStart', $this->state());
+        $factions = $this->h->read(fn(): array => array_map(
+            static fn($player): int => $player->getFaction(),
+            Players::getAll()->toAssoc(),
+        ));
+        $this->assertSame(FACTION_NEW_YORK, $factions[self::B]);
+        $this->assertSame(FACTION_APPALACHIAN, $factions[self::C]);
+        $this->assertSame(FACTION_MUTANTS, $factions[self::D]);
+        $this->assertSame(FACTION_MERCHANTS, $factions[self::A]);
+        $this->assertSame(0, $this->h->read(fn(): int => Players::get(self::A)->getFactionSide()));
+    }
+
+    /** Bug 204657: the second two-Worker purchase offers Reset Turn, not the old local Undo. */
+    public function testBug204657SecondWorkerPurchaseRefusesUndoAndCanFinish(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $this->arranged(function (): void {
+            $player = Players::get(self::A);
+            $player->decreaseResource(RESOURCE_WORKER, $player->getResource(RESOURCE_WORKER));
+            $player->increaseResource(RESOURCE_WORKER, 4);
+        });
+
+        $this->actAs(self::A, 'actSpendWorkers');
+        $this->actAs(self::A, 'actGainResourceForWorkers', ['resourceName' => 'fuel']);
+        $this->assertSame('activateSpendWorkersAgain', $this->state());
+        $this->actAs(self::A, 'actActivateAgain');
+        $this->assertSame('spendWorkers', $this->state());
+        $before = $this->goods(self::A);
+
+        $this->assertActionRefused(self::A, 'actUndo', [], 'checkAction failed: actUndo');
+
+        $this->assertSame('spendWorkers', $this->state());
+        $this->assertSame($before, $this->goods(self::A));
+        $this->actAs(self::A, 'actGainResourceForWorkers', ['resourceName' => 'gun']);
+        $before['worker'] -= 2;
+        $before['gun']++;
+        $this->assertSame($before, $this->goods(self::A));
+        $this->assertSame('confirmTurnEnd', $this->state());
     }
 
     private function emptyHand(int $pId): void
