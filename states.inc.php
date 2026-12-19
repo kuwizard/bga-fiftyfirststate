@@ -14,6 +14,8 @@
  *
  */
 
+require_once __DIR__ . '/modules/php/constants.inc.php';
+
 $machinestates = [
     // The initial state. Please do not modify.
     ST_GAME_SETUP => [

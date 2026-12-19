@@ -158,7 +158,7 @@ namespace Bga\GameFramework {
         }
     }
 
-    /** Stats rows keyed by the ids in `stats.json`; an unknown name throws, as on BGA. */
+    /** Stats rows keyed by the ids in `stats.jsonc`; an unknown name throws, as on BGA. */
     class TableStats
     {
         public function init(string|array $nameOrNames, int|float|bool $value): void

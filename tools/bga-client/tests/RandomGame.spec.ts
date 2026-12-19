@@ -39,7 +39,7 @@ test.use({ trace: 'off' });
 for (const variant of ['base', 'new'] as const) {
     for (const players of [2, 4]) {
         for (const seed of [1, 2, 3]) {
-            test(`${variant}, ${players} players, seed ${seed}`, async ({ table }, testInfo) => {
+            test(`${variant}, ${players} players, seed ${seed}`, { tag: '@slow' }, async ({ table }, testInfo) => {
                 const clicks = await play(table, { variant, players, seed });
                 await testInfo.attach('clicks', { body: clicks.join('\n'), contentType: 'text/plain' });
                 testInfo.annotations.push({ type: 'clicks', description: String(clicks.length) });
@@ -48,7 +48,7 @@ for (const variant of ['base', 'new'] as const) {
     }
 }
 
-test('the same seed plays the same game twice', async ({ table }) => {
+test('the same seed plays the same game twice', { tag: '@slow' }, async ({ table }) => {
     const options = { variant: 'new', players: 2, seed: 1 } as const;
     const first = await play(table, options);
     // The next table starts its failures anew

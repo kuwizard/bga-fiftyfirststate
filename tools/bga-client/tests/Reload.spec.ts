@@ -18,7 +18,7 @@ for (const { variant, players, seed } of [
     { variant: 'new', players: 2, seed: 1 },
     { variant: 'base', players: 4, seed: 2 },
 ] as const) {
-    test(`a reload keeps what each state offers: ${variant}, ${players} players, seed ${seed}`, async ({ table }, testInfo) => {
+    test(`a reload keeps what each state offers: ${variant}, ${players} players, seed ${seed}`, { tag: '@slow' }, async ({ table }, testInfo) => {
         test.setTimeout(900_000);
         const ids = await table.create({ variant, players, seed });
         for (const playerId of ids) {

@@ -12,6 +12,8 @@ use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 
+require_once __DIR__ . '/constants.inc.php';
+
 class Game extends Table
 {
     use States\RoundTrait;
@@ -41,8 +43,6 @@ class Game extends Table
         self::initGameStateLabels([
             'expansion' => 101,
         ]);
-
-        require_once dirname(__FILE__) . "/constants.inc.php";
     }
 
     public static function get(): Game

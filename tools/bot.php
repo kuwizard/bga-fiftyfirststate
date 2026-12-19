@@ -130,7 +130,7 @@ function report(array $entries): void
 
         return;
     }
-    $options = Jsonc::decodeFile(dirname(__DIR__) . '/gameoptions.json')['101']['values'];
+    $options = Jsonc::gameFile(dirname(__DIR__), 'gameoptions')['101']['values'];
     $byCode = [];
     foreach ($entries as $entry) {
         $byCode[$entry['code']][] = $entry;

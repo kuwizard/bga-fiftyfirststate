@@ -8,7 +8,7 @@ use BgaTools\Harness\Jsonc;
 /**
  * Each local player's preferences, kept as BGA keeps a user's: across page
  * loads and tables, in `tools/bga-client/cache/prefs.json` (never committed).
- * Game preferences (gamepreferences.json) are keyed by their numeric id,
+ * Game preferences (gamepreferences.jsonc) are keyed by their numeric id,
  * BGA's global ones (`logsSecondColumn`, ...) by their name; a value never
  * set is the page's default.
  */
@@ -46,12 +46,14 @@ final class Prefs
         return $out;
     }
 
-    /** Whether changing game preference `$id` reloads the page (gamepreferences.json `needReload`). */
+    /** Whether changing game preference `$id` reloads the page (gamepreferences.jsonc `needReload`). */
     public static function needsReload(string $gameDir, int $id): bool
     {
-        $file = "{$gameDir}/gamepreferences.json";
+        if (!glob("{$gameDir}/gamepreferences.json{,c}", GLOB_BRACE)) {
+            return false;
+        }
 
-        return is_file($file) && (bool) (Jsonc::decodeFile($file)[(string) $id]['needReload'] ?? false);
+        return (bool) (Jsonc::gameFile($gameDir, 'gamepreferences')[$id]['needReload'] ?? false);
     }
 
     private function all(): array

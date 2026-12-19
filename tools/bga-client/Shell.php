@@ -271,7 +271,7 @@ final class Shell
     }
 
     /**
-     * The game's preferences, from its own gamepreferences.json, not the
+     * The game's preferences, from its own gamepreferences.jsonc, not the
      * capture's (a capture of another game's table works too), each at the
      * player's saved value, else its default, as for a new BGA user. BGA's
      * global ones (`globalPreferences`) are the capture's, at the saved value.
@@ -305,7 +305,7 @@ final class Shell
     /**
      * `gameui.prefs`, the older copy of the preferences: what
      * `bga.userPreferences.get()` answers while the game's `setup()` runs,
-     * before `bgaGameData`'s copy takes over. gamepreferences.json as it is,
+     * before `bgaGameData`'s copy takes over. gamepreferences.jsonc as it is,
      * each with the value {@see applyPrefs()} gives it.
      */
     private function replaceGuiPrefs(string $html, int $playerId): string
@@ -328,10 +328,10 @@ final class Shell
         return substr($html, 0, $start) . json_encode($prefs, JSON_UNESCAPED_SLASHES) . substr($html, $end);
     }
 
-    /** @return array<string, array> gamepreferences.json, by id */
+    /** @return array<string, array> gamepreferences.jsonc, by id */
     private function gamePrefs(): array
     {
-        return Jsonc::decodeFile($this->h->gameDir . '/gamepreferences.json');
+        return Jsonc::gameFile($this->h->gameDir, 'gamepreferences');
     }
 
     /** @return array<int, array> a preference's values by value: a list (BGA's generic ones) is numbered from 0 */

@@ -5,6 +5,7 @@
  * server you play on.
  *
  *     cd tools/bga-client && npm test [-- --grep Smoke]
+ *     npm run test:slow                          the specs tagged @slow
  *     BGA_CLIENT_SLOW=1 npm test -- --headed     real animation speed, to watch
  *
  * Needs the test database (tools/harness/start-db.sh) and a capture.

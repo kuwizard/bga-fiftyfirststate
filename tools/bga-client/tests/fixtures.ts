@@ -16,7 +16,7 @@ import { test as base, expect, type BrowserContext, type Frame, type FrameLocato
 /** `BGA_CLIENT_SLOW=1`: animations and notification pauses as a player has them, to watch a run with `--headed`. */
 const SLOW = process.env.BGA_CLIENT_SLOW === '1';
 
-/** gamepreferences.json 401, End turn confirmation: 0 is a 10 s timer that clicks by itself, 1 waits. */
+/** gamepreferences.jsonc 401, End turn confirmation: 0 is a 10 s timer that clicks by itself, 1 waits. */
 const END_TURN_CONFIRMATION = 401;
 
 export interface NewTable {

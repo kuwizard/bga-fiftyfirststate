@@ -46,7 +46,7 @@ options, seed, preferences) is snapshotted and the next one restored from it
 | `arrange()` | any game code as a committed request |
 | `debug($pId, 'debug_x', [...])` | a Studio debug function |
 | `queueRand()` | fixes the next `bga_rand()` results; `shuffle()` follows the table's seed |
-| `setPreference()` | a user preference, else its default from `gamepreferences.json` |
+| `setPreference()` | a user preference, else its default from `gamepreferences.jsonc` |
 
 Running PHPUnit directly (`vendor/bin/phpunit -c tools/tests/phpunit.xml`) prints each request: the action, the states
 entered, the notifications sent, and any rollback (`HARNESS_TRACE=0` turns it off). Each test
@@ -185,7 +185,9 @@ or takes the last action back. A check failure (`Validate`, `Payloads`) is print
 server's output and kept in `cache/failures.json`.
 
 
-**Tests.** `npm test` runs `tests/*.spec.ts` in headless Chrome against a server of its own
+**Tests.** `npm test` runs the quick specs in `tests/`; `npm run test:slow` runs those tagged
+`@slow`, the random whole games and the reload checks, which take many minutes. Run both
+before a release or a client rewrite. Both use headless Chrome against a server of its own
 (port 8097, its own database schema and `cache/test/`), so the table you play on is left
 alone. A test fails on a console error or uncaught exception, BGA's own script error report,
 a server error that is not a player's mistake, a request off localhost, or a `Validate` /

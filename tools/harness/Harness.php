@@ -81,7 +81,7 @@ final class Harness
     public bool $cacheSetups = true;
 
     /**
-     * What {@see userPreference()} answers over `gamepreferences.json`'s
+     * What {@see userPreference()} answers over `gamepreferences.jsonc`'s
      * defaults, `[playerId => [prefId => value]]` ({@see setPreference()}).
      * The local BGA client (tools/bga-client/) fills it with its players'
      * saved ones.
@@ -915,15 +915,16 @@ final class Harness
 
     public function gameinfos(): array
     {
-        return $this->gameinfos ??= (static function (string $file): array {
-            // Set by the file
-            $gameinfos = [];
-            require $file;
+        // The fixture games still have the legacy PHP file
+        return $this->gameinfos ??= is_file("{$this->gameDir}/gameinfos.jsonc")
+            ? Jsonc::gameFile($this->gameDir, 'gameinfos')
+            : (static function (string $file): array {
+                // Set by the file
+                $gameinfos = [];
+                require $file;
 
-            return $gameinfos;
-        })(
-            $this->gameDir . '/gameinfos.inc.php'
-        );
+                return $gameinfos;
+            })("{$this->gameDir}/gameinfos.inc.php");
     }
 
     public function statId(string $kind, string $name): int

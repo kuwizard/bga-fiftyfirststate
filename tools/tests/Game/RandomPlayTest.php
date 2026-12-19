@@ -53,9 +53,8 @@ final class RandomPlayTest extends TestCase
     {
         $root = dirname(__DIR__, 3);
         // Read without a Harness, which the list of tests is built without
-        $options = Jsonc::decodeFile("{$root}/gameoptions.json")['101']['values'];
-        $gameinfos = [];
-        require "{$root}/gameinfos.inc.php";
+        $options = Jsonc::gameFile($root, 'gameoptions')['101']['values'];
+        $gameinfos = Jsonc::gameFile($root, 'gameinfos');
 
         foreach (BotRuns::parseSeeds(getenv('BOT_SEEDS') ?: '1') as $seed) {
             foreach ($options as $option => $value) {
