@@ -24,8 +24,12 @@ final class BotRuns
         return getenv('BOT_RUNS_DIR') ?: dirname(__DIR__, 3) . '/tools/bot-runs';
     }
 
+    /** `BOT_CODE` names it where the working tree arrived as a commit of its own (BotRemote). */
     public static function code(): string
     {
+        if (self::$code === null && getenv('BOT_CODE')) {
+            self::$code = getenv('BOT_CODE');
+        }
         if (self::$code === null) {
             $root   = escapeshellarg(dirname(__DIR__, 3));
             $commit = trim((string) shell_exec("git -C {$root} rev-parse --short=10 HEAD"));

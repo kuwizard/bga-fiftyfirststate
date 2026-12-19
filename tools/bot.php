@@ -9,11 +9,18 @@ declare(strict_types=1);
  *   BOT_SEEDS=new:20 composer bot             20 seeds no game in the log has used yet
  *   composer bot -- --filter 'New Era, 3p,'   extra arguments go to ParaTest
  *   composer bot-report                       every game in the log, by code
+ *   composer bot-remote set user@host         remember another computer to play on
+ *   composer bot-remote status / forget       which one / none any more
+ *   BOT_FORCE_REMOTE=1 composer bot           play there
+ *   BOT_DETACH=1 BOT_FORCE_REMOTE=1 composer bot   leave it playing there
+ *   composer bot-remote sync                  bring back the games played there
+ *   composer bot-remote stop                  stop the run playing there (detached too)
  *
  * `new:N` is resolved here, once: each ParaTest worker builds the test list again, while the log grows.
  */
 
 use BgaTools\Harness\Jsonc;
+use BgaTools\Tests\Game\BotRemote;
 use BgaTools\Tests\Game\BotRuns;
 
 $root = dirname(__DIR__);
@@ -23,6 +30,22 @@ $args = array_slice($argv, 1);
 if (($args[0] ?? null) === '--report') {
     report(iterator_to_array(BotRuns::each(), false));
     exit(0);
+}
+if (($args[0] ?? null) === '--remote' && ($args[1] ?? null) === 'sync') {
+    try {
+        $games = BotRemote::sync();
+    } catch (\RuntimeException $e) {
+        fwrite(STDERR, $e->getMessage() . "\n");
+        exit(1);
+    }
+    if ($games !== []) {
+        echo "\n";
+        report($games);
+    }
+    exit(0);
+}
+if (($args[0] ?? null) === '--remote') {
+    exit(BotRemote::command(array_slice($args, 1)));
 }
 
 $seeds = getenv('BOT_SEEDS') ?: '1';
@@ -35,7 +58,16 @@ try {
     fwrite(STDERR, $e->getMessage() . "\n");
     exit(1);
 }
-$run = getenv('BOT_RUN') ?: date('Ymd-His');
+$run = getenv('BOT_RUN') ?: date('Ymd-His'); // named already when played on another computer (BotRemote)
+if (BotRemote::enabled()) {
+    $status = BotRemote::run($seeds, $run, $args, $stopped);
+    if ($stopped) {
+        // The report there never ran
+        echo "\n";
+        report(iterator_to_array(BotRuns::each($run), false));
+    }
+    exit($status);
+}
 putenv("BOT_SEEDS={$seeds}");
 putenv("BOT_RUN={$run}");
 putenv('XDEBUG_MODE=off');
@@ -44,6 +76,12 @@ foreach (['HARNESS_TRACE' => '0', 'HARNESS_DB_SCHEMA' => 'bga_harness_fs_bot'] a
     if (getenv($name) === false) {
         putenv("{$name}={$default}");
     }
+}
+
+// A new worker every 20 games, unless asked otherwise: a worker's memory only grows, which
+// fills a small computer over a long run
+if (preg_grep('/^(-m|--max-batch-size)(=|$)/', $args) === []) {
+    $args = ['--max-batch-size=20', ...$args];
 }
 
 printf("Run %s on code %s, seeds %s\n\n", $run, BotRuns::code(), compactSeeds($parsed));

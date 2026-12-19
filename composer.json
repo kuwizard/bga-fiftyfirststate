@@ -34,6 +34,10 @@
             "Composer\\Config::disableProcessTimeout",
             "@php tools/bot.php"
         ],
-        "bot-report": "@php tools/bot.php --report"
+        "bot-report": "@php tools/bot.php --report",
+        "bot-remote": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tools/bot.php --remote"
+        ]
     }
 }

@@ -9,6 +9,7 @@ composer test                 # every test under tools/tests/ (ParaTest)
 composer test-fast            # without the `slow` suite
 composer test -- --filter HarnessTest
 composer bot                  # whole random games, see "The bot"
+composer bot-remote           # the computer the bot can play on
 composer phpstan
 ```
 
@@ -72,8 +73,9 @@ composer bot-report                          # every game in the log, by code
 tools/replay-failures.sh <pattern> [code]    # replays the failures whose file matches (--print only lists)
 ```
 
-In PhpStorm, the run configuration "Bot (local)" is `tools/bot.php` with `BOT_SEEDS=new:10` (it
-lives in `.idea/`, so it is not in git).
+In PhpStorm, the run configuration "Bot (local)" is `tools/bot.php` with `BOT_SEEDS=new:10`;
+"Bot (remote)" (detached, 150 new seeds), "Bot sync (remote)" and "Bot stop (remote)" drive the
+other computer. They live in `.idea/`, so they are not in git.
 
 **Moves** are what the client offers: `RandomPlayer` ports `modules/js/States/*.js` onto the same
 state args and gamedatas a browser gets. So a move the server refuses is a game finding, and a move
@@ -95,6 +97,27 @@ regression test's job.
 
 A run uses the schema prefix `bga_harness_fs_bot`, so it can go beside `composer test`.
 `BOT_FULL_DIFF=1` compares rows rather than checksums around page loads, to name what one wrote.
+
+### The bot on another computer
+
+`composer bot-remote set user@host` remembers a computer reachable over SSH (by its host key: when
+its address changes, the local network is scanned for it). Then `BOT_FORCE_REMOTE=1 composer bot`
+plays there: the working tree goes there as a commit, into `~/bga-fiftyfirststate`, and the games
+and failure files come back into `tools/bot-runs/` as if played here.
+
+```bash
+composer bot-remote set user@host                                  # once
+BOT_DETACH=1 BOT_FORCE_REMOTE=1 BOT_SEEDS=1-150 composer bot       # leave it playing there
+composer bot-remote sync                                           # bring back what it has played; safe to repeat
+composer bot-remote stop                                           # stop it
+```
+
+Without `BOT_DETACH=1` the run is followed here, and Ctrl-C stops it there. Starting a run there
+stops this project's previous one. The other computer needs git, PHP, Composer and a MySQL 8.4
+server; `tools/harness/start-db.sh` there uses one already up, whoever started it. An Ubuntu
+computer is set up by one script, safe to run again:
+`ssh user@host 'bash -s' < tools/harness/setup-bot-linux.sh`. Bots of other projects on the same
+computer are left alone: each has its own clone, log and schema prefix.
 
 ## The tests (`tools/tests/`)
 
