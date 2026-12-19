@@ -145,3 +145,29 @@ arrangers (`giveGoods`, `toHand`, `toDeal`, `build`, `deckTop`, `setFaction`), `
   faction boards, no negative Goods, stored Goods, shields, Ruins, activations, the Stack, passes).
 - `Checks/Payloads`, on every notification and page load: nobody is sent a card from the deck or from
   another player's hand, a notification stays under 8 KB and a request under 128 KB.
+
+## The BGA client in a browser (`tools/bga-client/`)
+
+BGA's own client code, run against the harness by a small local server: the game page is
+the frame BGA serves a Studio table, its BGA files from a local capture, the game's from
+this repository (the `.tpl` included), and every action and notification goes through the
+harness. Nothing is fetched from BGA while it runs.
+
+```bash
+tools/harness/start-db.sh            # once per boot
+cd tools/bga-client
+npm install                          # once (Playwright, uses the installed Chrome)
+npm run capture                      # once per BGA release, see below
+npm run serve                        # then http://127.0.0.1:8096/
+```
+
+**Capture.** `npm run capture` opens Chrome with a profile of its own (`.profile/`): sign in
+to Studio there (only the first time), open a 51st State table, let it load fully, then press
+Enter in the terminal. The files land in `cache/<release>/` (gitignored: BGA's code, never
+committed).
+
+**Play.** The start page makes a table (2–4 players, New Era or Base) and opens it as the
+first player. The bar under the game opens another player's tab, runs a `debug_*` function
+or takes the last action back. A check failure (`Validate`, `Payloads`) is printed in the
+server's output and kept in `cache/failures.json`.
+

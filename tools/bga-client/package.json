@@ -1,0 +1,15 @@
+{
+  "name": "bga-client",
+  "version": "1.0.0",
+  "description": "BGA's own client on the local harness (doc/plans/R2.md)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "serve": "PHP_CLI_SERVER_WORKERS=8 php -S 127.0.0.1:8096 server.php"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4"
+  }
+}
