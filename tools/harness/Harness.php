@@ -727,8 +727,7 @@ final class Harness
             throw new \LogicException("undoSavepoint() in multiactive state {$state['name']}: BGA does not support it");
         }
         foreach ($this->savepointTables() as $table) {
-            Db::query('DELETE FROM `' . self::SAVEPOINT_PREFIX . "{$table}`");
-            Db::query('INSERT INTO `' . self::SAVEPOINT_PREFIX . "{$table}` SELECT * FROM `{$table}`");
+            $this->syncRows($table, self::SAVEPOINT_PREFIX . $table);
         }
     }
 
@@ -747,10 +746,26 @@ final class Harness
             throw new \BgaVisibleSystemException("undoRestorePoint(): the savepoint belongs to player {$saved}");
         }
         foreach ($this->savepointTables() as $table) {
-            $where = $table === 'global' ? ' WHERE `global_id` <> 3' : '';
-            Db::query("DELETE FROM `{$table}`{$where}");
-            Db::query("INSERT INTO `{$table}` SELECT * FROM `" . self::SAVEPOINT_PREFIX . "{$table}`{$where}");
+            $this->syncRows(self::SAVEPOINT_PREFIX . $table, $table, $table === 'global' ? '`global_id` <> 3' : 'TRUE');
         }
+    }
+
+    /**
+     * Makes the rows of `$to` those of `$from`, among the ones matching `$where`. Not by emptying
+     * and refilling: MySQL logs nothing for a row left as it was, and most are (the game's undo
+     * history alone runs to megabytes, and was written again at every savepoint).
+     */
+    private function syncRows(string $from, string $to, string $where = 'TRUE'): void
+    {
+        $columns = Db::rows("SHOW COLUMNS FROM `{$from}`");
+        $keys = array_column(array_filter($columns, fn(array $c) => $c['Key'] === 'PRI'), 'Field');
+        $match = implode(' AND ', array_map(fn(string $k) => "`f`.`{$k}` = `t`.`{$k}`", $keys));
+        // Unqualified in WHERE would be ambiguous between the two, hence the subqueries
+        Db::query("DELETE `t` FROM `{$to}` AS `t` LEFT JOIN (SELECT * FROM `{$from}` WHERE {$where}) AS `f`
+            ON {$match} WHERE `f`.`{$keys[0]}` IS NULL AND " . str_replace('`global_id`', '`t`.`global_id`', $where));
+        $set = implode(', ', array_map(fn(array $c) => "`{$c['Field']}` = `f`.`{$c['Field']}`", $columns));
+        Db::query("INSERT INTO `{$to}` SELECT * FROM (SELECT * FROM `{$from}` WHERE {$where}) AS `f`
+            ON DUPLICATE KEY UPDATE {$set}");
     }
 
     /** @return list<string> the tables a savepoint covers */
