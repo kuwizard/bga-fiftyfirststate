@@ -171,3 +171,10 @@ first player. The bar under the game opens another player's tab, runs a `debug_*
 or takes the last action back. A check failure (`Validate`, `Payloads`) is printed in the
 server's output and kept in `cache/failures.json`.
 
+
+**Tests.** `npm test` runs `tests/*.spec.ts` in headless Chrome against a server of its own
+(port 8097, its own database schema and `cache/test/`), so the table you play on is left
+alone. A test fails on a console error or uncaught exception, BGA's own script error report,
+a server error that is not a player's mistake, a request off localhost, or a `Validate` /
+`Payloads` failure. `BGA_CLIENT_SLOW=1 npm test -- --headed` shows a run at a player's speed.
+A failed test leaves its screenshot and trace in `test-results/`.

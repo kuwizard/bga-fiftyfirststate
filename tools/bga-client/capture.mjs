@@ -44,6 +44,8 @@ const ALWAYS = [
     ...['chatmessage', 'move', 'yourturn'].flatMap(s => [`theme/sound/${s}.mp3`, `theme/sound/${s}.ogg`]),
     // The sprite of the burger menu's icons, loaded when the menu first opens
     'theme/img/common/icons64.png',
+    // The status bar's "replay the last move" icon, loaded once a table has a move to replay
+    'theme/img/mainsite/archive_history.png',
     // A tooltip's arrow, loaded when the first tooltip opens
     ...['Left', 'Right', 'Up', 'Down'].map(side => `theme/js/dojoroot/dijit/themes/tundra/images/tooltipConnector${side}.png`),
 ];
