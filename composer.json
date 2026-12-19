@@ -32,10 +32,8 @@
         ],
         "bot": [
             "Composer\\Config::disableProcessTimeout",
-            "@putenv XDEBUG_MODE=off",
-            "@putenv HARNESS_DB_SCHEMA=bga_harness_fs_bot",
-            "@putenv HARNESS_TRACE=0",
-            "paratest -c tools/tests/phpunit.xml --functional --group bot"
-        ]
+            "@php tools/bot.php"
+        ],
+        "bot-report": "@php tools/bot.php --report"
     }
 }

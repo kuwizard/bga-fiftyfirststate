@@ -20,8 +20,9 @@ use PHPUnit\Framework\TestCase;
  * sent or the state changed, a page load writes nothing, somebody is to move; and the game ends
  * within its move bound.
  *
- * Not in the default run: `composer bot`. `BOT_SEEDS` picks the seeds (`7`, `1-20`, `3,9`; default
- * `1`). A seed replays the same game on the same code.
+ * Not in the default run: `composer bot` (tools/bot.php). Every game is logged ({@see BotRuns}).
+ * `BOT_SEEDS` picks the seeds (`7`, `1-20`, `3,9`; default `1`). A seed replays the same game on the
+ * same code.
  */
 #[Group('bot')]
 final class RandomPlayTest extends TestCase
@@ -36,6 +37,8 @@ final class RandomPlayTest extends TestCase
 
     /** @var list<string> every move sent, the failing one included */
     private array $moves = [];
+    private int $rounds = 0;
+    private bool $stuck = false;
 
     /** @return iterable<string, array{int, int, int}> */
     public static function games(): iterable
@@ -46,27 +49,13 @@ final class RandomPlayTest extends TestCase
         $gameinfos = [];
         require "{$root}/gameinfos.inc.php";
 
-        foreach (self::seeds(getenv('BOT_SEEDS') ?: '1') as $seed) {
+        foreach (BotRuns::parseSeeds(getenv('BOT_SEEDS') ?: '1') as $seed) {
             foreach ($options as $option => $value) {
                 foreach ($gameinfos['players'] as $count) {
                     yield "{$value['name']}, {$count}p, seed {$seed}" => [(int) $option, $count, $seed];
                 }
             }
         }
-    }
-
-    /** @return list<int> */
-    private static function seeds(string $list): array
-    {
-        $seeds = [];
-        foreach (explode(',', $list) as $part) {
-            if (preg_match('/^\s*(\d+)(?:-(\d+))?\s*$/', $part, $m) !== 1) {
-                throw new \InvalidArgumentException("BOT_SEEDS: '{$part}' is not a seed or a range");
-            }
-            array_push($seeds, ...range((int) $m[1], (int) ($m[2] ?? $m[1])));
-        }
-
-        return $seeds;
     }
 
     #[DataProvider('games')]
@@ -82,21 +71,28 @@ final class RandomPlayTest extends TestCase
         try {
             $this->play($option, $players, $seed);
         } catch (\Throwable $e) {
-            $this->fail(implode("\n", [
-                sprintf('Option %d, %d players, seed %d, move %d:', $option, $count, $seed, count($this->moves)),
-                match (true) {
-                    $e instanceof ExpectationFailedException => $e->getMessage() . "\n" . $e->getComparisonFailure()?->getDiff(),
-                    $e instanceof AssertionFailedError => $e->getMessage(),
-                    default => (string) $e,
-                },
+            // The data set is named `<variant>, <n>p, seed <s>`
+            $variant = explode(', ', (string) $this->dataName())[0];
+            $what = sprintf('Option %d, %d players, seed %d, move %d: %s', $option, $count, $seed, count($this->moves), match (true) {
+                $e instanceof ExpectationFailedException => $e->getMessage() . "\n" . $e->getComparisonFailure()?->getDiff(),
+                $e instanceof AssertionFailedError => $e->getMessage(),
+                default => (string) $e,
+            });
+            $report = fn(array $moves) => implode("\n", [
+                $what,
                 '',
-                "Replay: BOT_SEEDS={$seed} composer bot -- --filter '" . $this->dataName() . "'",
+                'Replay: ' . BotRuns::replayCommand($variant, $count, $seed),
+                'Code: ' . BotRuns::code() . ', run: ' . (getenv('BOT_RUN') ?: 'none'),
                 '',
-                'Last moves (player, state, action, args):',
-                ...array_slice($this->moves, -self::MOVES_SHOWN),
+                'Moves (player, state, action, args):',
+                ...$moves,
                 ...$this->h->recentTrace(),
-            ]));
+            ]);
+            $end = $this->stuck ? BotRuns::END_STUCK : BotRuns::END_FAILED;
+            $file = BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, $end, $report($this->moves));
+            $this->fail($report(array_slice($this->moves, -self::MOVES_SHOWN)) . "\n\nEvery move: {$file}");
         }
+        BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, BotRuns::END_WON, null);
     }
 
     /** @param list<int> $players */
@@ -107,7 +103,8 @@ final class RandomPlayTest extends TestCase
         $maxMoves = self::MAX_MOVES_PER_PLAYER * count($players);
 
         while ($this->h->stateId() !== ST_END_GAME) {
-            $this->assertLessThan($maxMoves, count($this->moves), 'the game never ends');
+            $this->stuck = count($this->moves) >= $maxMoves;
+            $this->assertFalse($this->stuck, "the game never ends: {$maxMoves} moves played");
             $this->playOneMove($bot, $players);
         }
     }
@@ -128,6 +125,8 @@ final class RandomPlayTest extends TestCase
         $this->assertContains($move['action'], RandomPlayer::PLAYED, 'list it in RandomPlayer::PLAYED');
 
         $notifications = $this->h->act($move['player'], $move['action'], $move['args']);
+        // Each round starts with one Lookout setup
+        $this->rounds += count(array_keys($this->h->transitions(), ST_PHASE_ONE_LOOKOUT_SETUP, true));
         $this->assertTrue($notifications !== [] || $this->h->transitions() !== [], "{$line}: no notification and no state change");
 
         if ($this->h->stateId() === ST_END_GAME) {

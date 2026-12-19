@@ -1,0 +1,136 @@
+<?php
+declare(strict_types=1);
+
+namespace BgaTools\Tests\Game;
+
+/**
+ * What the random-play bot keeps between runs, in `tools/bot-runs/` (gitignored): `runs.jsonl`, one
+ * line per game, and `failures/`, one file per failed game.
+ *
+ * A seed replays the same game only on the same code, so every game is filed under the code it ran
+ * on: the commit, plus a hash of the uncommitted changes to tracked files when there are any.
+ */
+final class BotRuns
+{
+    public const END_WON    = 'won';
+    public const END_STUCK  = 'stuck';
+    public const END_FAILED = 'failed';
+
+    private static ?string $code = null;
+
+    /** `BOT_RUNS_DIR` moves it, for the tests of this class. */
+    public static function dir(): string
+    {
+        return getenv('BOT_RUNS_DIR') ?: dirname(__DIR__, 3) . '/tools/bot-runs';
+    }
+
+    public static function code(): string
+    {
+        if (self::$code === null) {
+            $root   = escapeshellarg(dirname(__DIR__, 3));
+            $commit = trim((string) shell_exec("git -C {$root} rev-parse --short=10 HEAD"));
+            $diff   = (string) shell_exec("git -C {$root} diff HEAD");
+            self::$code = $diff === '' ? $commit : $commit . '+' . substr(sha1($diff), 0, 8);
+        }
+
+        return self::$code;
+    }
+
+    /**
+     * `$failure` is the full text for the failure's own file; the log keeps its first line.
+     *
+     * @return ?string the failure's file
+     */
+    public static function record(int $option, int $players, int $seed, int $moves, int $rounds, string $end, ?string $failure): ?string
+    {
+        self::ensureDir(self::dir());
+        $entry = [
+            'time'    => date('c'),
+            'run'     => getenv('BOT_RUN') ?: null,
+            'code'    => self::code(),
+            'option'  => $option,
+            'players' => $players,
+            'seed'    => $seed,
+            'moves'   => $moves,
+            'rounds'  => $rounds,
+            'end'     => $end,
+            'result'  => $failure === null ? 'pass' : 'fail',
+            'failure' => $failure === null ? null : strtok($failure, "\n"),
+            'file'    => $failure === null ? null : self::writeFailure($option, $players, $seed, $failure),
+        ];
+        file_put_contents(self::dir() . '/runs.jsonl', json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n", FILE_APPEND | LOCK_EX);
+
+        return $entry['file'];
+    }
+
+    /** @return \Generator<int, array<string, mixed>> every game played (of one run, when named), oldest first */
+    public static function each(?string $run = null): \Generator
+    {
+        $file = self::dir() . '/runs.jsonl';
+        if (!is_file($file)) {
+            return;
+        }
+        $handle = fopen($file, 'rb');
+        while (($line = fgets($handle)) !== false) {
+            $entry = json_decode($line, true);
+            if (is_array($entry) && ($run === null || $entry['run'] === $run)) {
+                yield $entry;
+            }
+        }
+        fclose($handle);
+    }
+
+    /** @return list<int> `7`, `3,9`, `1-20`, or a mix (`1-3,7`) */
+    public static function parseSeeds(string $spec): array
+    {
+        $seeds = [];
+        foreach (explode(',', $spec) as $part) {
+            if (preg_match('/^\s*(\d+)(?:-(\d+))?\s*$/', $part, $m) !== 1 || (int) ($m[2] ?? $m[1]) < (int) $m[1]) {
+                throw new \InvalidArgumentException("BOT_SEEDS='{$spec}': write 7, 1-20, 3,9 or new:20");
+            }
+            array_push($seeds, ...range((int) $m[1], (int) ($m[2] ?? $m[1])));
+        }
+
+        return $seeds;
+    }
+
+    /** @return list<int> the `$count` lowest seeds no game in the log has used, on any code */
+    public static function newSeeds(int $count): array
+    {
+        $played = [];
+        foreach (self::each() as $entry) {
+            $played[$entry['seed']] = true;
+        }
+        $seeds = [];
+        for ($seed = 1; count($seeds) < $count; $seed++) {
+            if (!isset($played[$seed])) {
+                $seeds[] = $seed;
+            }
+        }
+
+        return $seeds;
+    }
+
+    /** The filter has no seed: `tools/replay-failures.sh` merges the seeds of one variant. */
+    public static function replayCommand(string $variant, int $players, int $seed): string
+    {
+        return sprintf("BOT_SEEDS=%d composer bot -- --filter '%s, %dp,'", $seed, $variant, $players);
+    }
+
+    private static function writeFailure(int $option, int $players, int $seed, string $failure): string
+    {
+        $path = sprintf('%s/failures/o%d-%dp-seed%d-%s.txt', self::dir(), $option, $players, $seed, self::code());
+        self::ensureDir(dirname($path));
+        file_put_contents($path, $failure);
+
+        return str_replace(dirname(__DIR__, 3) . '/', '', $path);
+    }
+
+    /** Parallel workers may race to create it. */
+    private static function ensureDir(string $dir): void
+    {
+        if (!is_dir($dir) && !@mkdir($dir, 0777, true) && !is_dir($dir)) {
+            throw new \RuntimeException("Cannot create {$dir}");
+        }
+    }
+}
