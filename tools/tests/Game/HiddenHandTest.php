@@ -101,6 +101,23 @@ final class HiddenHandTest extends TestCase
         });
     }
 
+    public function testTheLocationDevelopedOverMayBeReshuffledIntoAHand(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $held = $this->hand(self::B)[0];
+        $this->h->read(function () use ($held): void {
+            $card = Locations::get($held);
+            $built = fn(string $key) => ['player' => null, 'type' => 'locationBuilt', 'log' => '', 'args' => [$key => $card]];
+            $reshuffle = ['player' => null, 'type' => 'locationsReshuffle', 'log' => '', 'args' => []];
+            $failures = fn(array $notifications) => Payloads::notificationFailures($notifications, [self::A]);
+
+            $this->assertSame([], $failures([$built('location2'), $reshuffle]));
+            $this->assertCount(1, $failures([$built('location2')]));
+            $this->assertCount(1, $failures([$reshuffle, $built('location2')]));
+            $this->assertCount(1, $failures([$built('location'), $reshuffle]));
+        });
+    }
+
     public function testAnOversizedRequestIsCaught(): void
     {
         $this->startGame(2, BASE_GAME);

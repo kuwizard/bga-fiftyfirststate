@@ -49,11 +49,16 @@ final class Payloads
             if (strlen($json) > self::NOTIFICATION_LIMIT) {
                 $failures[] = sprintf('notification %d (%s): %.1f KB', $i, $n['type'], strlen($json) / 1024);
             }
+            $args = json_decode($json, true)['args'];
+            // The Location developed over was on the board, and may have been reshuffled and drawn since
+            if ($n['type'] === 'locationBuilt' && $i < $lastReshuffle) {
+                unset($args['location2']);
+            }
             // Everybody has seen a Lookout pick, and a discard that the same request went on to reshuffle
             $cards = ($n['type'] === 'locationPicked' && $n['args']['source'] === 'lookout')
             || ($n['type'] === 'locationDiscarded' && $i < $lastReshuffle)
                 ? []
-                : self::cardsNamed(json_decode($json, true)['args'], 'args');
+                : self::cardsNamed($args, 'args');
             foreach ($n['player'] === null ? $viewers : [$n['player']] as $viewer) {
                 foreach (self::leaks($cards, $hidden, $viewer) as $leak) {
                     $failures[] = "notification {$i} ({$n['type']}): {$leak}";
