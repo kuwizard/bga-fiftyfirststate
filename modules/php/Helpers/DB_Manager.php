@@ -3,6 +3,7 @@
 namespace Bga\Games\Fiftyfirststate\Helpers;
 
 use Bga\GameFramework\SystemException;
+use Bga\Games\Fiftyfirststate\Game;
 
 class DB_Manager
 {
@@ -13,6 +14,21 @@ class DB_Manager
     protected static function cast($row)
     {
         return $row;
+    }
+
+    /** Every row as stored. */
+    public static function rawRows(): array
+    {
+        return Game::get()->getObjectListFromDB('SELECT * FROM `' . static::$table . '`');
+    }
+
+    /** @param list<array<string, mixed>> $rows rows as rawRows() returned them */
+    public static function replaceRows(array $rows): void
+    {
+        static::DB()->delete()->run();
+        if ($rows !== []) {
+            static::DB()->multipleInsert(array_keys($rows[0]))->values(array_map('array_values', $rows));
+        }
     }
 
     public static function DB($table = null)

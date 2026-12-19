@@ -635,6 +635,12 @@ namespace Bga\GameFramework {
             return $rows === [] ? null : reset($rows[0]);
         }
 
+        /** One database here: BGA also runs it on the replay copies, whose tables carry a prefix. */
+        final public function applyDbUpgradeToAllDB(string $sql): void
+        {
+            Db::query(str_replace('DBPREFIX_', '', $sql));
+        }
+
         // ── Players ──────────────────────────────────────────────────────────
 
         private ?array $playersBasicInfos = null;

@@ -174,6 +174,13 @@ class Game extends Table
      */
     public function upgradeTableDb($from_version)
     {
+        $this->applyDbUpgradeToAllDB(
+            'CREATE TABLE IF NOT EXISTS `DBPREFIX_fs_snapshot` (
+                `snapshot_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `data`        MEDIUMTEXT   NOT NULL,
+                PRIMARY KEY (`snapshot_id`)
+            ) ENGINE = InnoDB DEFAULT CHARSET = utf8'
+        );
     }
 
     function updateDBTableCustom()

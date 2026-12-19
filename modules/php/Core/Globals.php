@@ -63,6 +63,29 @@ class Globals extends DB_Manager
         self::$log = $tmp;
     }
 
+    /** @return array<string, mixed> every global in the DB, decoded */
+    public static function getAllRaw(): array
+    {
+        $globals = [];
+        foreach (self::rawRows() as $row) {
+            $globals[$row['name']] = json_decode($row['value'], true);
+        }
+
+        return $globals;
+    }
+
+    /** @param array<string, mixed> $globals what getAllRaw() returned */
+    public static function replaceAll(array $globals): void
+    {
+        $rows = [];
+        foreach ($globals as $name => $value) {
+            $rows[] = ['name' => $name, 'value' => json_encode($value)];
+        }
+        self::replaceRows($rows);
+        self::$data = [];
+        self::$initialized = false;
+    }
+
     /*
      * Create and store a global variable declared in this file but not present in DB yet
      *  (only happens when adding globals while a game is running)
