@@ -8,6 +8,7 @@ tools/harness/start-db.sh     # once per boot: MySQL 8.4 running natively, port 
 composer test                 # every test under tools/tests/ (ParaTest)
 composer test-fast            # without the `slow` suite
 composer test -- --filter HarnessTest
+composer bot                  # whole random games, see "The bot"
 composer phpstan
 ```
 
@@ -54,6 +55,46 @@ drops its schema when it ends; `HARNESS_KEEP_DB=1` keeps the last test's table t
 `undoSavepoint()` / `undoRestorePoint()` work as on BGA: the copy is taken when the saving request
 ends, into `zz_savepoint_*` tables of the same schema, and covers every table but `gamelog` (the move
 number goes on). One savepoint; multiactive states are refused.
+
+## The bot (random-play, `composer bot`)
+
+Whole games of random client-legal moves (`Game/RandomPlayTest.php`, moves in
+`Game/RandomPlayer.php`): Base Set and New Era at 2–4 players, so one seed is 6 games. It is not
+part of `composer test`.
+
+```bash
+tools/harness/start-db.sh                    # once per boot
+composer bot                                 # seed 1
+BOT_SEEDS=1-20 composer bot                  # also `7`, `3,9`, `1-3,7`
+BOT_SEEDS=new:20 composer bot                # the 20 lowest seeds not in the log
+composer bot -- --filter 'New Era, 3p,'      # one variant; extra arguments go to ParaTest
+composer bot-report                          # every game in the log, by code
+tools/replay-failures.sh <pattern> [code]    # replays the failures whose file matches (--print only lists)
+```
+
+In PhpStorm, the run configuration "Bot (local)" is `tools/bot.php` with `BOT_SEEDS=new:10` (it
+lives in `.idea/`, so it is not in git).
+
+**Moves** are what the client offers: `RandomPlayer` ports `modules/js/States/*.js` onto the same
+state args and gamedatas a browser gets. So a move the server refuses is a game finding, and a move
+the client would never offer is a bot bug. Now and then it takes Undo / Reset turn, or clicks as a
+player who is not to move. A new action needs a move source in `RandomPlayer`, listed in `PLAYED`,
+or a `NOT_PLAYED` entry with its reason (`Game/BotCompletenessTest`, in `composer test`, fails
+otherwise).
+
+**Checks** after every move: no exception, `Validate` and `Payloads` hold, something was sent or the
+state changed, somebody is to move, the table does not rest in a `game` state, and the game ends
+within its move bound. The page load of the player about to move must write nothing.
+
+**The log** is `tools/bot-runs/` (gitignored): `runs.jsonl`, a line per game, and `failures/`, a
+file per failed game with its `Replay:` command, every move and the last requests' trace. A game
+ends `won`, `stuck` (move bound) or `failed`. A seed replays the same game only on the same code,
+so each game is filed under the commit, plus a hash of the uncommitted changes to tracked files.
+After a fix the bot may take another path, so a passing replay is no proof of the fix: that is the
+regression test's job.
+
+A run uses the schema prefix `bga_harness_fs_bot`, so it can go beside `composer test`.
+`BOT_FULL_DIFF=1` compares rows rather than checksums around page loads, to name what one wrote.
 
 ## The tests (`tools/tests/`)
 
