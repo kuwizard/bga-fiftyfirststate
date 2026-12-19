@@ -112,19 +112,19 @@ final class RandomPlayTest extends TestCase
     /** @param list<int> $players */
     private function playOneMove(RandomPlayer $bot, array $players): void
     {
-        $pages = [];
-        foreach ($players as $playerId) {
-            $pages[$playerId] = $this->h->loadPage($playerId);
-            $this->assertSame([], $this->pageLoadWrites($playerId), "{$playerId}'s page load wrote to the database");
-        }
         [$state, $active] = $this->toMove();
 
-        $move = $bot->next($state, $active, $pages);
-        $line = sprintf('%d %s %s %s', $move['player'], $state, $move['action'], json_encode($move['args']));
+        $pId = $bot->actor($active, $players);
+        $move = $bot->next($state, $pId, in_array($pId, $active, true), $this->loadPageWritingNothing($pId));
+        if ($move === null) {
+            $pId = $active[0];
+            $move = $bot->next($state, $pId, true, $this->loadPageWritingNothing($pId));
+        }
+        $line = sprintf('%d %s %s %s', $pId, $state, $move['action'], json_encode($move['args']));
         $this->moves[] = $line;
         $this->assertContains($move['action'], RandomPlayer::PLAYED, 'list it in RandomPlayer::PLAYED');
 
-        $notifications = $this->h->act($move['player'], $move['action'], $move['args']);
+        $notifications = $this->h->act($pId, $move['action'], $move['args']);
         // Each round starts with one Lookout setup
         $this->rounds += count(array_keys($this->h->transitions(), ST_PHASE_ONE_LOOKOUT_SETUP, true));
         $this->assertTrue($notifications !== [] || $this->h->transitions() !== [], "{$line}: no notification and no state change");
@@ -148,23 +148,36 @@ final class RandomPlayTest extends TestCase
     }
 
     /**
-     * What `getAllDatas()` and the state args write. They run in a rolled-back read, so the writes
-     * only show from inside it.
+     * One player's page load, which must write nothing: it runs in a rolled-back read, so a write
+     * only shows from inside it. MySQL's checksums stand in for row copies (the undo snapshots are
+     * megabytes late in a game); `BOT_FULL_DIFF=1` replays a failure with the rows.
      *
-     * @return list<string>
+     * @return array{gamedatas: array, args: ?array}
      */
-    private function pageLoadWrites(int $playerId): array
+    private function loadPageWritingNothing(int $playerId): array
     {
-        return $this->h->read(function (Game $game): array {
-            $before = DbState::capture(['gamelog']);
-            (new \ReflectionMethod($game, 'getAllDatas'))->invoke($game);
-            $game->gamestate->argsOf($game->gamestate->current());
-
-            // A global's row is created with its default the first time it is read
-            return array_values(array_filter(
-                DbState::diff($before, DbState::capture(['gamelog'])),
+        $writes = [];
+        $page = $this->h->loadPage($playerId, function (\Closure $load) use (&$writes): array {
+            $full = getenv('BOT_FULL_DIFF') === '1';
+            // Compared by row: a global's row is created with its default the first time it is read
+            $sums = DbState::checksums(['gamelog', 'global_variables']);
+            $rowTables = fn() => DbState::capture($full ? ['gamelog'] : ['gamelog', ...array_keys($sums)]);
+            $before = $rowTables();
+            $page = $load();
+            $writes = array_values(array_filter(
+                DbState::diff($before, $rowTables()),
                 fn(string $write) => preg_match('/^global_variables \[\w+\] added: /', $write) !== 1,
             ));
-        }, $playerId);
+            foreach (DbState::checksums(['gamelog', 'global_variables']) as $table => $sum) {
+                if ($sum !== $sums[$table]) {
+                    $writes[] = "{$table}: changed by the page load (BOT_FULL_DIFF=1 shows the rows)";
+                }
+            }
+
+            return $page;
+        });
+        $this->assertSame([], $writes, "{$playerId}'s page load wrote to the database");
+
+        return $page;
     }
 }

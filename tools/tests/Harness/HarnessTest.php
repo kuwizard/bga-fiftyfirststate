@@ -9,6 +9,7 @@ use Bga\GameFramework\UserException;
 use Bga\GameFramework\VisibleSystemException;
 use BgaTools\FixtureGame\Game;
 use BgaTools\Harness\Db;
+use BgaTools\Harness\DbState;
 use BgaTools\Harness\Harness;
 use PHPUnit\Framework\TestCase;
 
@@ -33,6 +34,23 @@ final class HarnessTest extends TestCase
     protected function tearDown(): void
     {
         $this->h->dropTable();
+    }
+
+    public function testChecksumsShowAnUncommittedWriteAndLeaveItToBeRolledBack(): void
+    {
+        $score = fn() => Db::value('SELECT `player_score` FROM `player` WHERE `player_id` = ' . self::A);
+        $saved = $score();
+
+        $this->h->read(function (): void {
+            $before = DbState::checksums();
+            $this->assertSame($before, DbState::checksums());
+
+            Db::query('UPDATE `player` SET `player_score` = `player_score` + 1 WHERE `player_id` = ' . self::A);
+
+            $this->assertSame(['player'], array_keys(array_diff_assoc(DbState::checksums(), $before)));
+        });
+
+        $this->assertSame($saved, $score());
     }
 
     private function value(string $name): mixed

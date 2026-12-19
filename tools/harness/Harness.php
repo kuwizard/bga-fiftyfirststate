@@ -280,6 +280,7 @@ final class Harness
         Db::query("DROP DATABASE IF EXISTS `{$this->schema}`");
         Db::query("CREATE DATABASE `{$this->schema}` CHARACTER SET utf8mb4");
         Db::query("USE `{$this->schema}`");
+        DbState::forgetSchema();
         Db::multiQuery(file_get_contents(__DIR__ . '/bga_tables.sql'));
         Db::multiQuery(file_get_contents($this->gameDir . '/dbmodel.sql'));
         foreach (Db::column('SHOW TABLES') as $table) {
@@ -1085,11 +1086,14 @@ final class Harness
      * `getAllDatas()` for them and the current state's args, both through
      * JSON as BGA sends them, so a value JSON cannot carry fails here.
      *
+     * `$around` runs the page's computation inside the same rolled-back read, to watch what it does.
+     *
+     * @param ?\Closure(\Closure(): array): array $around
      * @return array{gamedatas: array, args: ?array}
      */
-    public function loadPage(int $playerId): array
+    public function loadPage(int $playerId, ?\Closure $around = null): array
     {
-        $page = $this->read(function (Table $game) use ($playerId): array {
+        $load = function (Table $game) use ($playerId): array {
             $state = $game->gamestate->current();
 
             return [
@@ -1100,7 +1104,11 @@ final class Harness
                     $game->gamestate->isPlayerActive($playerId)
                 ),
             ];
-        }, $playerId);
+        };
+        $page = $this->read(
+            fn(Table $game) => $around === null ? $load($game) : $around(fn() => $load($game)),
+            $playerId,
+        );
 
         $page = json_decode(json_encode($page, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
         if ($this->afterPageLoad !== null) {

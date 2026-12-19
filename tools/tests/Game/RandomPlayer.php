@@ -80,26 +80,35 @@ final class RandomPlayer
     }
 
     /**
-     * Who moves next and how.
+     * Whose page the next move is picked from: now and then a player who is not to move.
      *
      * @param list<int> $active
-     * @param array<int, array{gamedatas: array, args: ?array}> $pages one per player
-     * @return array{player: int, action: string, args: array<string, mixed>}
+     * @param list<int> $players
      */
-    public function next(string $state, array $active, array $pages): array
+    public function actor(array $active, array $players): int
     {
-        $others = array_values(array_diff(array_keys($pages), $active));
+        $others = array_values(array_diff($players, $active));
         if ($others !== [] && $this->chance(self::OUT_OF_TURN_CHANCE)) {
-            $pId = $this->pick($others);
-            $offered = $this->outOfTurn($state, $pId, $pages[$pId]['args']);
-            if ($offered !== []) {
-                return ['player' => $pId, ...$this->pick($offered)];
-            }
+            return $this->pick($others);
         }
 
-        $pId = $this->pick($active);
+        return $this->pick($active);
+    }
 
-        return ['player' => $pId, ...$this->move($state, $pId, $pages[$pId]['gamedatas'], $pages[$pId]['args'])];
+    /**
+     * That player's move, from their own page.
+     *
+     * @param array{gamedatas: array, args: ?array} $page
+     * @return ?array{action: string, args: array<string, mixed>} null: not to move, and offered nothing
+     */
+    public function next(string $state, int $pId, bool $isActive, array $page): ?array
+    {
+        if ($isActive) {
+            return $this->move($state, $pId, $page['gamedatas'], $page['args']);
+        }
+        $offered = $this->outOfTurn($state, $pId, $page['args']);
+
+        return $offered === [] ? null : $this->pick($offered);
     }
 
     /** @return list<array{action: string, args: array<string, mixed>}> */

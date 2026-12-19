@@ -17,6 +17,9 @@ final class DbState
     /** Most JSON leaf differences a diff line lists for one column. */
     private const MAX_PATHS = 8;
 
+    /** @var ?array{db: string, tables: list<string>, keys: array<string, list<string>>} */
+    private static ?array $schema = null;
+
     /**
      * @param list<string> $skipTables tables left out entirely
      * @param array<string, list<string>> $skipRows table => primary key values left out
@@ -24,19 +27,11 @@ final class DbState
      */
     public static function capture(array $skipTables = [], array $skipRows = []): array
     {
-        $keys = [];
-        foreach (Db::rows(
-            "SELECT `TABLE_NAME` AS `t`, `COLUMN_NAME` AS `c` FROM information_schema.`KEY_COLUMN_USAGE`
-            WHERE `TABLE_SCHEMA` = DATABASE() AND `CONSTRAINT_NAME` = 'PRIMARY' ORDER BY `ORDINAL_POSITION`"
-        ) as $key) {
-            $keys[$key['t']][] = $key['c'];
-        }
+        ['tables' => $tables, 'keys' => $keys] = self::schema();
 
         $state = [];
-        foreach (Db::column(
-            'SELECT `TABLE_NAME` FROM information_schema.`TABLES` WHERE `TABLE_SCHEMA` = DATABASE() ORDER BY `TABLE_NAME`'
-        ) as $table) {
-            if (in_array($table, $skipTables, true) || str_starts_with($table, Harness::SAVEPOINT_PREFIX)) {
+        foreach ($tables as $table) {
+            if (in_array($table, $skipTables, true)) {
                 continue;
             }
             $primary = $keys[$table] ?? throw new \LogicException("{$table} has no primary key to compare its rows by");
@@ -52,6 +47,59 @@ final class DbState
         }
 
         return $state;
+    }
+
+    /**
+     * A checksum per table, taken by MySQL itself: two of them show a write without copying every
+     * row into PHP. Which rows changed is not known; take {@see capture()} for that.
+     *
+     * @param list<string> $skipTables tables left out
+     * @return array<string, ?string> table => checksum
+     */
+    public static function checksums(array $skipTables = []): array
+    {
+        $tables = array_diff(self::schema()['tables'], $skipTables);
+        $sums = [];
+        foreach (Db::rows('CHECKSUM TABLE `' . implode('`, `', $tables) . '`') as $row) {
+            $sums[substr((string) strrchr($row['Table'], '.'), 1)] = $row['Checksum'];
+        }
+
+        return $sums;
+    }
+
+    /** Forget the tables and keys read so far: call it when a schema is dropped or built again. */
+    public static function forgetSchema(): void
+    {
+        self::$schema = null;
+    }
+
+    /**
+     * The tables (the undo savepoint's copies left out) and their primary keys, read once per
+     * schema: asking information_schema twice per capture was a good part of its cost.
+     *
+     * @return array{db: string, tables: list<string>, keys: array<string, list<string>>}
+     */
+    private static function schema(): array
+    {
+        $db = (string) Db::value('SELECT DATABASE()');
+        if (self::$schema !== null && self::$schema['db'] === $db) {
+            return self::$schema;
+        }
+        $keys = [];
+        foreach (Db::rows(
+            "SELECT `TABLE_NAME` AS `t`, `COLUMN_NAME` AS `c` FROM information_schema.`KEY_COLUMN_USAGE`
+            WHERE `TABLE_SCHEMA` = DATABASE() AND `CONSTRAINT_NAME` = 'PRIMARY' ORDER BY `ORDINAL_POSITION`"
+        ) as $key) {
+            $keys[$key['t']][] = $key['c'];
+        }
+        $tables = array_values(array_filter(
+            Db::column(
+                'SELECT `TABLE_NAME` FROM information_schema.`TABLES` WHERE `TABLE_SCHEMA` = DATABASE() ORDER BY `TABLE_NAME`'
+            ),
+            fn(string $table) => !str_starts_with($table, Harness::SAVEPOINT_PREFIX),
+        ));
+
+        return self::$schema = ['db' => $db, 'tables' => $tables, 'keys' => $keys];
     }
 
     /**
