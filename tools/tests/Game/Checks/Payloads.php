@@ -38,6 +38,8 @@ final class Payloads
         $failures = [];
         $total = 0;
         $hidden = self::hiddenCards();
+        $reshuffles = array_keys(array_column($notifications, 'type'), 'locationsReshuffle', true);
+        $lastReshuffle = $reshuffles === [] ? -1 : max($reshuffles);
         foreach ($notifications as $i => $n) {
             $json = json_encode(
                 ['type' => $n['type'], 'log' => $n['log'], 'args' => array_diff_key($n['args'], ['datas' => 1])],
@@ -47,8 +49,9 @@ final class Payloads
             if (strlen($json) > self::NOTIFICATION_LIMIT) {
                 $failures[] = sprintf('notification %d (%s): %.1f KB', $i, $n['type'], strlen($json) / 1024);
             }
-            // A Lookout pick is made from face-up cards: everybody has seen it
-            $cards = $n['type'] === 'locationPicked' && $n['args']['source'] === 'lookout'
+            // Everybody has seen a Lookout pick, and a discard that the same request went on to reshuffle
+            $cards = ($n['type'] === 'locationPicked' && $n['args']['source'] === 'lookout')
+            || ($n['type'] === 'locationDiscarded' && $i < $lastReshuffle)
                 ? []
                 : self::cardsNamed(json_decode($json, true)['args'], 'args');
             foreach ($n['player'] === null ? $viewers : [$n['player']] as $viewer) {

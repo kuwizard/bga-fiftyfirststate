@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use Bga\Games\Fiftyfirststate\Core\Preferences;
+use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
@@ -32,6 +33,50 @@ final class RegressionTest extends TestCase
 
         $this->assertSame(0, $this->active());
         $this->assertNull($args['mayPlaceDefence']);
+    }
+
+    public function testLookoutIsSkippedWithNothingInTheDeckOrDiscardPile(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $notifications = $this->lookoutWithCards(deck: 0);
+
+        $this->assertSame('phaseThreeAction', $this->state());
+        $this->assertSame([], $this->lookout());
+        $this->assertContains(
+            'There are no Locations left to draw for the Lookout',
+            array_column($notifications, 'log'),
+        );
+        $this->assertNotContains('locationsReshuffle', array_column($notifications, 'type'));
+    }
+
+    public function testLookoutReshufflesTheDiscardPileIntoAnEmptyDeck(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $notifications = $this->lookoutWithCards(deck: 0, discard: 10);
+
+        $this->assertContains('locationsReshuffle', array_column($notifications, 'type'));
+        $this->assertCount(3, $this->lookout());
+        $this->assertSame(4, $this->chooseThroughTheLookout());
+    }
+
+    /** Two players draw three twice; a leftover of the first draw comes back with the second. */
+    #[DataProvider('shortDecks')]
+    public function testLookoutHandsOutTheCardsThereAreWhenTooFew(int $left): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->lookoutWithCards(deck: $left);
+
+        $this->assertSame($left, $this->chooseThroughTheLookout());
+        $this->assertSame('phaseThreeAction', $this->state());
+        $this->assertSame([], $this->lookout());
+    }
+
+    /** @return iterable<string, array{int}> */
+    public static function shortDecks(): iterable
+    {
+        foreach ([1, 2, 3, 4] as $left) {
+            yield "{$left} left" => [$left];
+        }
     }
 
     /** Faction action ids are not Location ids, but their notification still needs a faction label. */
@@ -475,6 +520,36 @@ final class RegressionTest extends TestCase
     private function emptyHand(int $pId): void
     {
         $this->arranged(fn() => Locations::moveAllInLocation([LOCATION_HAND, $pId], LOCATION_DISCARD));
+    }
+
+    /** A new Lookout with that many cards in the deck and the discard pile, the rest held by B. */
+    private function lookoutWithCards(int $deck, int $discard = 0): array
+    {
+        $this->h->arrange(function () use ($deck, $discard): void {
+            foreach ([LOCATION_LOOKOUT, LOCATION_DISCARD] as $place) {
+                Locations::moveAllInLocation($place, LOCATION_DECK);
+            }
+            $ids = array_values(Locations::getInLocation(LOCATION_DECK)->getIds());
+            if ($discard > 0) {
+                Locations::move(array_slice($ids, $deck, $discard), LOCATION_DISCARD);
+            }
+            Locations::move(array_slice($ids, $deck + $discard), [LOCATION_HAND, self::B]);
+            Stack::setup([ST_PHASE_ONE_LOOKOUT_SETUP, ST_PHASE_TWO_PRODUCTION, ST_PHASE_THREE_ACTION, ST_PHASE_FOUR_CLEANUP, ST_NEXT_ROUND]);
+            Stack::finishState();
+        });
+
+        return $this->h->notifications();
+    }
+
+    /** @return int how many cards were chosen */
+    private function chooseThroughTheLookout(): int
+    {
+        for ($chosen = 0; $this->state() === 'phaseOneLookoutChoose'; $chosen++) {
+            $this->actAs($this->active(), 'actChooseCardLookout', ['id' => $this->lookout()[0]]);
+            $this->actAs($this->active(), 'actConfirmTurnEnd');
+        }
+
+        return $chosen;
     }
 
     private function connectionToHand(int $pId, string $type): int
