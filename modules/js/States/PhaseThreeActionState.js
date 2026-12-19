@@ -215,7 +215,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             if (location) {
                 dojo.removeClass(location, 'selected');
             } else {
-                location = this.addLocation(n.args.location, $(`overall_player_board_${n.args.player_id}`), true);
+                location = this.addLocation(n.args.location, this.getPlayerBoard(n.args.player_id), true);
             }
             this.slide(location, rowElement, { phantomEnd: true });
         },
@@ -259,7 +259,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             if (n.args.player_id === this.player_id) {
                 this.slide(connectionCard, 'handConnections');
             } else {
-                this.slide(connectionCard, `overall_player_board_${n.args.player_id}`, { destroy: true });
+                this.slide(connectionCard, this.getPlayerBoard(n.args.player_id), { destroy: true });
             }
             dojo.place(clone, parent, position);
             dojo.removeClass(clone, 'selectable');

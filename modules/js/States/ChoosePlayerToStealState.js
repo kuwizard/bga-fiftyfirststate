@@ -28,7 +28,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
         },
 
         selectResourcesToSteal(playerId, resources, action) {
-            dojo.query(`#overall_player_board_${playerId} .resource`).forEach((resourceElement) => {
+            dojo.query('.resource', this.bga.playerPanels.getElement(playerId)).forEach((resourceElement) => {
                 const resource = [...resourceElement.classList].find((resource) => {
                     return resources.includes(resource);
                 });

@@ -43,7 +43,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
 
         notif_firstPlayerChanged(n) {
             debug('Notif: firstPlayerChanged', n);
-            this.slide('firstPlayer', this.querySingle(`#player_board_${n.args.player_id} .firstPlayerWrapper`));
+            this.slide('firstPlayer', this.bga.playerPanels.getElement(n.args.player_id).querySelector('.firstPlayerWrapper'));
         },
     });
 });

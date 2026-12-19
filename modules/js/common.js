@@ -227,7 +227,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
         async runDiscardLocationAnimation(location, newDiscardCount, playerId, reshuffles = this.reshuffles) {
             let locationElement = $(`location_${location.id}`);
             if (!locationElement) {
-                locationElement = this.addLocation(location, $(`overall_player_board_${playerId}`), true);
+                locationElement = this.addLocation(location, this.getPlayerBoard(playerId), true);
             }
             const discardIsCollapsed = this.querySingle('#deckConnectionsBlock.collapsed');
             if (discardIsCollapsed) {
@@ -256,7 +256,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             if (playerId === this.player_id && sticky) {
                 dojo.addClass(sticky, 'passed');
             } else {
-                dojo.addClass(`overall_player_board_${playerId}`, 'passed');
+                dojo.addClass(this.getPlayerBoard(playerId), 'passed');
             }
             this.gamedatas.players[playerId].passed = true;
         },
@@ -266,7 +266,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             if (playerId === this.player_id && sticky) {
                 dojo.removeClass(sticky, 'passed');
             } else {
-                dojo.removeClass(`overall_player_board_${playerId}`, 'passed');
+                dojo.removeClass(this.getPlayerBoard(playerId), 'passed');
             }
             this.gamedatas.players[playerId].passed = false;
         },
@@ -332,7 +332,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
                 } else {
                     this.slide(
                         `location_${n.args.location.id}`,
-                        `overall_player_board_${n.args.player_id}`,
+                        this.getPlayerBoard(n.args.player_id),
                         { destroy: true }
                     );
                 }
@@ -363,7 +363,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
                     }).replace('Icon', '');
                     this.slide(
                         element,
-                        this.querySingle(`#overall_player_board_${n.args.player_id} .${resourceType}`),
+                        this.bga.playerPanels.getElement(n.args.player_id).querySelector(`.${resourceType}`),
                         { delay: index * 70, destroy: true }
                     );
                 } else {
@@ -398,7 +398,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
 
         notif_endOfGameVPGained(n) {
             debug('Notif: endOfGameVPGained', n);
-            this.scoreCtrl[n.args.player_id].toValue(n.args.total);
+            this.bga.playerPanels.getScoreCounter(n.args.player_id).toValue(n.args.total);
         },
 
         notif_removeLastRound(n) {

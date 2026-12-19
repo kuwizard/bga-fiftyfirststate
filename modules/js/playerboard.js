@@ -14,15 +14,16 @@ define(['dojo', 'dojo/_base/declare', 'ebg/counter'], (dojo, declare) => {
                     this.setPlayerUnpass(player.id);
                 }
                 const boardData = { ...player.resources, pId: player.id }
-                dojo.place(this.format_block('jstpl_player_board', boardData), 'player_board_' + player.id);
+                const panel = this.bga.playerPanels.getElement(player.id);
+                dojo.place(this.format_block('jstpl_player_board', boardData), panel);
                 this.resourceCounters[player.id] = {};
                 Object.keys(player.resources).forEach((resource) => {
                     this.resourceCounters[player.id][resource] = new ebg.counter();
-                    this.resourceCounters[player.id][resource].create(this.querySingle(`#overall_player_board_${player.id} .${resource}Value`));
+                    this.resourceCounters[player.id][resource].create(panel.querySelector(`.${resource}Value`));
                     this.resourceCounters[player.id][resource].setValue(player.resources[resource]);
                     if (player.resources[resource] === 0) {
                         dojo.addClass(
-                            this.querySingle(`#overall_player_board_${player.id} .${resource}Icon`),
+                            panel.querySelector(`.${resource}Icon`),
                             'blurred'
                         );
                     }
@@ -42,7 +43,7 @@ define(['dojo', 'dojo/_base/declare', 'ebg/counter'], (dojo, declare) => {
                         }
                     );
                 } else {
-                    const stuffBlock = this.querySingle(`#player_board_${player.id} .cardsAndStuff`);
+                    const stuffBlock = panel.querySelector('.cardsAndStuff');
                     const keyhole = dojo.place(this.format_block('jstpl_keyhole', { pId: player.id }), stuffBlock);
                     dojo.connect(keyhole, 'click', () => {
                         this.scrollToPlayerFaction(player.id);
@@ -51,30 +52,30 @@ define(['dojo', 'dojo/_base/declare', 'ebg/counter'], (dojo, declare) => {
                 if (player.isFirst) {
                     dojo.place(
                         this.format_block('jstpl_first_player', {}),
-                        this.querySingle(`#player_board_${player.id} .firstPlayerWrapper`)
+                        panel.querySelector('.firstPlayerWrapper')
                     );
                 }
                 if (Object.keys(this.gamedatas.players).length === 4) {
-                    const element = this.querySingle(`#overall_player_board_${player.id} .playerResourcesWrapper`);
+                    const element = panel.querySelector('.playerResourcesWrapper');
                     dojo.addClass(element, 'fourplayers');
                 }
             });
         },
 
         pinOrUnpinPlayerBoard() {
-            const playerResources = this.querySingle(`#overall_player_board_${this.player_id} .playerResourcesWrapper .playerResources`);
+            const playerResources = this.bga.playerPanels.getElement(this.player_id).querySelector('.playerResourcesWrapper .playerResources');
             const isPassed = this.gamedatas.players[this.player_id].passed;
             if (playerResources.getBoundingClientRect().y < 0) {
                 if (!this.querySingle('#sticky')) {
                     let newBoard = dojo.clone(playerResources);
                     dojo.attr(newBoard, 'id', 'sticky');
-                    newBoard = dojo.place(newBoard, this.querySingle(`#overall_player_board_${this.player_id}`));
+                    newBoard = dojo.place(newBoard, this.getPlayerBoard(this.player_id));
                     // const width = playerResources.getBoundingClientRect().width;
                     // dojo.style(newBoard, 'width', `${width}px`);
                     if (isPassed) {
                         dojo.addClass('sticky', 'passed');
                     }
-                    dojo.removeClass(this.querySingle(`#overall_player_board_${this.player_id}`), 'passed');
+                    dojo.removeClass(this.getPlayerBoard(this.player_id), 'passed');
                     this.resourceCounters.sticky = {};
                     Object.keys(this.resourceCounters[this.player_id]).forEach((resource) => {
                         if (resource !== 'card') {
@@ -88,7 +89,7 @@ define(['dojo', 'dojo/_base/declare', 'ebg/counter'], (dojo, declare) => {
             } else {
                 if (this.resourceCounters.sticky) {
                     if (isPassed) {
-                        dojo.addClass(this.querySingle(`#overall_player_board_${this.player_id}`), 'passed');
+                        dojo.addClass(this.getPlayerBoard(this.player_id), 'passed');
                     }
                     // Sometimes ebg counters are visually not updated if they were not on screen, updating them again
                     Object.keys(this.resourceCounters.sticky).forEach((resource) => {
@@ -130,11 +131,11 @@ define(['dojo', 'dojo/_base/declare', 'ebg/counter'], (dojo, declare) => {
             const data = n.args.resources;
             Object.keys(data).forEach((resource) => {
                 if (resource === 'score') {
-                    this.scoreCtrl[n.args.player_id].toValue(data[resource]);
+                    this.bga.playerPanels.getScoreCounter(n.args.player_id).toValue(data[resource]);
                 } else {
                     this.resourceCounters[n.args.player_id][resource].toValue(data[resource]);
                     this.changeBlurState(
-                        this.querySingle(`#player_board_${n.args.player_id} .${resource}Icon`),
+                        this.bga.playerPanels.getElement(n.args.player_id).querySelector(`.${resource}Icon`),
                         data[resource]
                     );
                     if (n.args.player_id === this.player_id && this.querySingle(`#sticky .${resource}Value`)) {

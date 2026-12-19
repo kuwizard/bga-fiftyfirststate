@@ -580,16 +580,15 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
         },
 
         removePrefsFromBurgerMenu() {
-            dojo.query('.preference_choice').forEach((element) => {
-                const ids =
-                    '#preference_control_201,#preference_control_202,#preference_control_203,#preference_control_204' +
-                    ',#preference_fontrol_201,#preference_fontrol_202,#preference_fontrol_203,#preference_fontrol_204' +
-                    ',#preference_control_301,#preference_control_302,#preference_control_303,#preference_control_304' +
-                    ',#preference_fontrol_301,#preference_fontrol_302,#preference_fontrol_303,#preference_fontrol_304';
-                if (element.querySelector(ids)) {
-                    dojo.style(element, 'display', 'none');
-                }
+            // Faction priorities and sides are only edited through the faction chooser
+            [201, 202, 203, 204, 301, 302, 303, 304].forEach((prefId) => {
+                this.bga.userPreferences.toggleVisibility(prefId, false);
             });
+        },
+
+        // The whole panel of a player; playerPanels.getElement() is only the game's own block inside it
+        getPlayerBoard(playerId) {
+            return this.bga.playerPanels.getElement(playerId).closest('.player-board');
         },
 
         forEachPlayer(callback) {

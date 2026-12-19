@@ -35,7 +35,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             for (const resource of Object.keys(n.args.resources)) {
                 for (let i = 0; i < n.args.resources[resource]; i++) {
                     const resourceElement = this.querySingle(`#location_${n.args.location.id} .${resource}Icon`);
-                    const playerBoardIcon = this.querySingle(`#overall_player_board_${n.args.player_id} .${resource}Icon`);
+                    const playerBoardIcon = this.bga.playerPanels.getElement(n.args.player_id).querySelector(`.${resource}Icon`);
                     this.slide(resourceElement, playerBoardIcon, { destroy: true });
                     await new Promise(resolve => setTimeout(resolve, 200));
                 }
