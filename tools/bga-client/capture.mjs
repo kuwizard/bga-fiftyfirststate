@@ -48,6 +48,8 @@ const ALWAYS = [
     'theme/img/mainsite/archive_history.png',
     // A tooltip's arrow, loaded when the first tooltip opens
     ...['Left', 'Right', 'Up', 'Down'].map(side => `theme/js/dojoroot/dijit/themes/tundra/images/tooltipConnector${side}.png`),
+    // The tundra theme's menu background, under some tooltips
+    'theme/js/dojoroot/dijit/themes/tundra/images/popupMenuBg.gif',
 ];
 
 /** Where a BGA URL goes in a capture, or null when it is not part of one. */

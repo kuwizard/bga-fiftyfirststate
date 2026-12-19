@@ -1,0 +1,59 @@
+/*
+ * Whole games by random clicks on what the client offers (clicker.ts). A game
+ * passes if it reaches its end with every tab there and showing the server's
+ * scores, and none of the fixtures' failures.
+ */
+import { Clicker, END_STATE } from './clicker';
+import { expect, test, type NewTable, type Table } from './fixtures';
+
+const MAX_CLICKS = 4000;
+
+/** Plays a new table to its end and returns its clicks, in order. */
+async function play(table: Table, options: Required<Pick<NewTable, 'variant' | 'players' | 'seed'>>): Promise<string[]> {
+    const players = await table.create(options);
+    for (const playerId of players) {
+        await table.open(playerId);
+    }
+    const clicker = new Clicker(table, options.seed);
+
+    while ((await table.page(players[0]!)).stateId !== END_STATE) {
+        expect(clicker.clicks.length, `still playing, the last: ${clicker.tail}`).toBeLessThan(MAX_CLICKS);
+        await clicker.click();
+    }
+
+    const { gamedatas } = await table.page(players[0]!);
+    for (const tab of table.tabs) {
+        await expect.poll(() => tab.frame.evaluate(() => Number((window as any).gameui.gamedatas.gamestate.id))).toBe(END_STATE);
+        for (const playerId of players) {
+            await expect(tab.game.locator(`#player_score_${playerId}`)).toHaveText(String(gamedatas.players[playerId].score));
+        }
+    }
+
+    return clicker.clicks;
+}
+
+test.setTimeout(1_200_000);
+// A trace of this many clicks takes hundreds of MB
+test.use({ trace: 'off' });
+
+for (const variant of ['base', 'new'] as const) {
+    for (const players of [2, 4]) {
+        for (const seed of [1, 2, 3]) {
+            test(`${variant}, ${players} players, seed ${seed}`, async ({ table }, testInfo) => {
+                const clicks = await play(table, { variant, players, seed });
+                await testInfo.attach('clicks', { body: clicks.join('\n'), contentType: 'text/plain' });
+                testInfo.annotations.push({ type: 'clicks', description: String(clicks.length) });
+            });
+        }
+    }
+}
+
+test('the same seed plays the same game twice', async ({ table }) => {
+    const options = { variant: 'new', players: 2, seed: 1 } as const;
+    const first = await play(table, options);
+    // The next table starts its failures anew
+    expect(await table.serverFailures(), 'Validate / Payloads on the server, first game').toEqual([]);
+    await table.closeTabs();
+
+    expect(await play(table, options)).toEqual(first);
+});

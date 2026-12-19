@@ -111,6 +111,8 @@ export class PlayerTab {
             if (q.waiting_from_notifend !== null) return `notification ${q.waiting_from_notifend?.type ?? '?'} to end`;
             if ((q.prevpacketBuffer?.length ?? 0) > 0) return `${q.prevpacketBuffer.length} buffered packet(s)`;
             if (gameui.isInterfaceLocked()) return 'the interface to unlock';
+            // Dojo's slides run on timers, not as CSS animations
+            if (document.querySelector('.moving, .turnAround')) return 'a card to stop moving';
             if (running.length > 0) return `${running.length} animation(s)`;
 
             return null;
@@ -167,6 +169,11 @@ export class Table {
         await this.idle();
 
         return tab;
+    }
+
+    /** Closes every tab, before another table is made in the same test. */
+    async closeTabs(): Promise<void> {
+        await Promise.all(this.tabs.splice(0).map((tab) => tab.page.close()));
     }
 
     /** Every open tab settled: no call waiting, no packet missing or queued, no animation running. */

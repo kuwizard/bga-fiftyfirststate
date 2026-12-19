@@ -573,7 +573,8 @@ define(['dojo', 'dojo/_base/declare', 'ebg/core/gamegui'], (dojo, declare) => {
             dojo.addClass(element, clazz);
             if (removeAfter) {
                 setTimeout(() => {
-                    dojo.removeClass(element, clazz);
+                    // The card may be gone by now, discarded right after it was drawn
+                    if ($(element)) dojo.removeClass(element, clazz);
                 }, delay);
             }
         },

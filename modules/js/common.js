@@ -12,6 +12,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             this._notifications.push(['message', 1]);
             this._notifications.push(['passStatusChanged', 1]);
             this._notifications.push(['studioReload', 1]);
+            this.reshuffles = 0;
         },
 
         forEachFactionRow(callback) {
@@ -223,7 +224,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             }
         },
 
-        async runDiscardLocationAnimation(location, newDiscardCount, playerId) {
+        async runDiscardLocationAnimation(location, newDiscardCount, playerId, reshuffles = this.reshuffles) {
             let locationElement = $(`location_${location.id}`);
             if (!locationElement) {
                 locationElement = this.addLocation(location, $(`overall_player_board_${playerId}`), true);
@@ -235,6 +236,11 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             } else {
                 await this.slide(locationElement, 'discard');
                 dojo.removeClass(locationElement, 'back');
+            }
+            // The discard pile went back into the deck while the card was on its way there
+            if (reshuffles !== this.reshuffles) {
+                dojo.destroy(locationElement);
+                return;
             }
             this.destroyAll(`#discard .location:not(#location_${location.id})`);
             this.querySingle(`#discardHeader .headerValue`).innerText = newDiscardCount;
@@ -281,8 +287,13 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             this.querySingle(`#topbar`).scrollIntoView({ behavior: "smooth" })
         },
 
-        async notif_locationsDrawn(n) {
+        notif_locationsDrawn(n) {
             debug('Notif: locationsDrawn', n);
+            // Kept for states that mark the hand: they have to wait until the cards are in it
+            this.drawing = this.addDrawnLocations(n);
+        },
+
+        async addDrawnLocations(n) {
             await this.waitForDisappearance('.moving, .turnAround');
             for (const position of Object.keys(n.args.new)) {
                 if (n.args.disableAnimation) {
@@ -332,11 +343,15 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             debug('Notif: reshuffle', n);
             this.querySingle(`#deckHeader .headerValue`).innerText = n.args.deckCount;
             this.querySingle(`#discardHeader .headerValue`).innerText = n.args.discardCount;
-            dojo.addClass(this.querySingle(`#discard .location`), 'placeholder');
+            // Not the old top card: it comes back from the deck, and its id has to be free by then
+            this.reshuffles++;
+            this.destroyAll('#discard .location');
+            dojo.addClass(this.addLocation({}, $('discard')), 'placeholder');
         },
 
         async notif_locationDiscarded(n) {
             debug('Notif: locationDiscarded', n);
+            const reshuffles = this.reshuffles;
             dojo.addClass('board', 'discarding');
             await this.waitForDisappearance('.moving');
 
@@ -355,7 +370,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
                 }
             });
             await this.waitForDisappearance('.moving');
-            await this.runDiscardLocationAnimation(n.args.location, n.args.newDiscardCount, n.args.player_id);
+            await this.runDiscardLocationAnimation(n.args.location, n.args.newDiscardCount, n.args.player_id, reshuffles);
             this.addTooltipToLogEntry(n.args.location);
             this.setCorrectClassToOverlapCards();
             dojo.removeClass('board', 'discarding');

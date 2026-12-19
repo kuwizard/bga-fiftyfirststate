@@ -14,6 +14,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             const args = { ...publicArgs, ...publicArgs._private };
             debug('Phase Three Action state', args);
             if (this.isCurrentPlayerActive()) {
+                await this.drawing;
                 await this.waitForDisappearance('.moving');
                 if (args.spendWorkers) {
                     this.makeAreaSelectable('spendWorkersArea', 'actSpendWorkers');
