@@ -97,7 +97,9 @@ trait PlaysTheGame
     /** Lookout skipped, Production run, `$activePId` first player and on their Action turn. */
     private function toActionPhase(int $activePId): void
     {
-        $this->assertSame('phaseOneLookoutChoose', $this->state(), 'toActionPhase() starts from the Lookout');
+        if ($this->state() !== 'phaseOneLookoutChoose') {
+            throw new \LogicException("toActionPhase() starts from the Lookout, not {$this->state()}");
+        }
         $this->h->arrange(function () use ($activePId): void {
             Locations::moveAllInLocation(LOCATION_LOOKOUT, LOCATION_DISCARD);
             Globals::setFirstPlayerId($activePId);

@@ -141,6 +141,11 @@ export class Table {
         await this.post('debug', { pid: playerId, function: fn, args });
     }
 
+    /** A PHP test arranger (tools/tests/Game/Arranger.php); tabs opened before it do not see the change. */
+    async arrange<T = null>(call: string, ...args: unknown[]): Promise<T> {
+        return (await this.post('arrange', { call, args })).result;
+    }
+
     /** The next `bga_rand()` calls return these, as the PHP tests' `$h->queueRand()`. */
     async queueRand(...values: number[]): Promise<void> {
         await this.post('queueRand', { values });

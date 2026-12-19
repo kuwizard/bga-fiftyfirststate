@@ -38,6 +38,7 @@ use BgaTools\Client\Prefs;
 use BgaTools\Client\Shell;
 use BgaTools\Client\Tableview;
 use BgaTools\Harness\Harness;
+use BgaTools\Tests\Game\Arranger;
 use BgaTools\Tests\Game\Checks\Payloads;
 use BgaTools\Tests\Game\Checks\Validate;
 use BgaTools\Tests\Game\Checks\Watch;
@@ -328,6 +329,12 @@ if (str_starts_with($path, '/harness/')) {
                 $h->attachTable();
                 $h->debug((int) $body['pid'], (string) $body['function'], array_map('strval', $body['args'] ?? []));
                 json(['ok' => true]);
+                break;
+            case 'arrange':
+                // The PHP tests' arrangers, `toActionPhase()` and `build()` among them
+                $h = harness($root, $stateDir);
+                $h->attachTable();
+                json(['result' => (new Arranger($h))->call((string) $body['call'], $body['args'] ?? [])]);
                 break;
             case 'queueRand':
                 $file = "{$stateDir}/rand.json";
