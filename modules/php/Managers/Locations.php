@@ -348,7 +348,10 @@ class Locations extends Pieces
 
     public static function reshuffle()
     {
-        Notifications::locationsReshuffle();
+        // An empty discard pile leaves the deck as empty as it was
+        if (self::countInLocation(LOCATION_DECK) > 0) {
+            Notifications::locationsReshuffle();
+        }
     }
 
     private static function updateWhereLocationId(array $update, int $locationId)

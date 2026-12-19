@@ -42,13 +42,20 @@ trait PhaseOneLookoutTrait
     public function stPhaseOneLookoutDraw()
     {
         $amount = Stack::getCtx()['amount'];
-        Locations::pickForLocation($amount, LOCATION_DECK, LOCATION_LOOKOUT);
+        if (Locations::pickForLocation($amount, LOCATION_DECK, LOCATION_LOOKOUT)->empty()) {
+            Notifications::message(clienttranslate('There are no Locations left to draw for the Lookout'));
+        }
         Stack::finishState();
     }
 
     public function stPhaseOneLookoutDiscard()
     {
         $leftoverLocations = Locations::getInLocation(LOCATION_LOOKOUT);
+        // With the deck and the discard pile run out, every card drawn may have been chosen
+        if ($leftoverLocations->empty()) {
+            Stack::finishState();
+            return;
+        }
         if ($leftoverLocations->count() !== 1) {
             throw new VisibleSystemException('Incorrect leftover locations amount: ' . $leftoverLocations->count());
         }
@@ -59,6 +66,10 @@ trait PhaseOneLookoutTrait
 
     public function stPhaseOneLookoutChoose(): void
     {
+        if (Locations::countInLocation(LOCATION_LOOKOUT) === 0) {
+            Stack::finishState();
+            return;
+        }
         $this->undoSavepoint();
     }
 
