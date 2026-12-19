@@ -9,17 +9,19 @@ declare(strict_types=1);
  *   BOT_SEEDS=new:20 composer bot             20 seeds no game in the log has used yet
  *   composer bot -- --filter 'New Era, 3p,'   extra arguments go to ParaTest
  *   composer bot-report                       every game in the log, by code
+ *   BOT_SEEDS=1-5 composer bot-coverage       the same run, with code coverage (BotCoverage)
  *   composer bot-remote set user@host         remember another computer to play on
  *   composer bot-remote status / forget       which one / none any more
- *   BOT_FORCE_REMOTE=1 composer bot           play there
+ *   BOT_FORCE_REMOTE=1 composer bot           play there (also with bot-coverage)
  *   BOT_DETACH=1 BOT_FORCE_REMOTE=1 composer bot   leave it playing there
- *   composer bot-remote sync                  bring back the games played there
+ *   composer bot-remote sync                  bring back the games played there, and their coverage
  *   composer bot-remote stop                  stop the run playing there (detached too)
  *
  * `new:N` is resolved here, once: each ParaTest worker builds the test list again, while the log grows.
  */
 
 use BgaTools\Harness\Jsonc;
+use BgaTools\Tests\Game\BotCoverage;
 use BgaTools\Tests\Game\BotRemote;
 use BgaTools\Tests\Game\BotRuns;
 
@@ -48,6 +50,16 @@ if (($args[0] ?? null) === '--remote') {
     exit(BotRemote::command(array_slice($args, 1)));
 }
 
+$coverage = ($args[0] ?? null) === '--coverage';
+if ($coverage) {
+    $args = array_slice($args, 1);
+    // There, the bot checks its own
+    if (!BotRemote::enabled() && BotCoverage::driver() === null) {
+        fwrite(STDERR, "No coverage driver: load pcov or Xdebug\n");
+        exit(1);
+    }
+}
+
 $seeds = getenv('BOT_SEEDS') ?: '1';
 if (preg_match('/^new:(\d+)$/', $seeds, $m) === 1) {
     $seeds = implode(',', BotRuns::newSeeds((int) $m[1]));
@@ -60,7 +72,7 @@ try {
 }
 $run = getenv('BOT_RUN') ?: date('Ymd-His'); // named already when played on another computer (BotRemote)
 if (BotRemote::enabled()) {
-    $status = BotRemote::run($seeds, $run, $args, $stopped);
+    $status = BotRemote::run($seeds, $run, $args, $coverage, $stopped);
     if ($stopped) {
         // The report there never ran
         echo "\n";
@@ -70,7 +82,10 @@ if (BotRemote::enabled()) {
 }
 putenv("BOT_SEEDS={$seeds}");
 putenv("BOT_RUN={$run}");
-putenv('XDEBUG_MODE=off');
+putenv('XDEBUG_MODE=' . ($coverage && BotCoverage::driver() === 'xdebug' ? 'coverage' : 'off'));
+if ($coverage) {
+    $args = [...BotCoverage::paratestArgs($run), ...$args];
+}
 // A schema apart from the tests', so a bot run and `composer test` can share the server
 foreach (['HARNESS_TRACE' => '0', 'HARNESS_DB_SCHEMA' => 'bga_harness_fs_bot'] as $name => $default) {
     if (getenv($name) === false) {
@@ -84,7 +99,7 @@ if (preg_grep('/^(-m|--max-batch-size)(=|$)/', $args) === []) {
     $args = ['--max-batch-size=20', ...$args];
 }
 
-printf("Run %s on code %s, seeds %s\n\n", $run, BotRuns::code(), compactSeeds($parsed));
+printf("Run %s on code %s, seeds %s%s\n\n", $run, BotRuns::code(), compactSeeds($parsed), $coverage ? ', coverage with ' . BotCoverage::driver() : '');
 passthru(sprintf(
     'cd %s && %s vendor/bin/paratest -c tools/tests/phpunit.xml --functional --group bot %s',
     escapeshellarg($root),
@@ -94,6 +109,12 @@ passthru(sprintf(
 
 echo "\n";
 report(iterator_to_array(BotRuns::each($run), false));
+if ($coverage) {
+    $never = BotCoverage::writeNeverRun($run);
+    echo $never === null
+        ? "\nNo coverage written: the run stopped before the end\n"
+        : sprintf("\nCoverage: %s/html/index.html\n%d methods never ran, %d cards went unused: %s/never-run.txt\n", BotCoverage::dir($run), $never['methods'], $never['cards'], BotCoverage::dir($run));
+}
 exit($status);
 
 /**

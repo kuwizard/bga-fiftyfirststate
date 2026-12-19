@@ -43,9 +43,11 @@ final class BotRuns
     /**
      * `$failure` is the full text for the failure's own file; the log keeps its first line.
      *
+     * @param array<string, string> $cards card type => its uses, {@see BotCoverage}
+     * @param list<string> $activatable
      * @return ?string the failure's file
      */
-    public static function record(int $option, int $players, int $seed, int $moves, int $rounds, string $end, ?string $failure): ?string
+    public static function record(int $option, int $players, int $seed, int $moves, int $rounds, string $end, ?string $failure, array $cards = [], array $activatable = []): ?string
     {
         self::ensureDir(self::dir());
         $entry = [
@@ -61,6 +63,8 @@ final class BotRuns
             'result'  => $failure === null ? 'pass' : 'fail',
             'failure' => $failure === null ? null : strtok($failure, "\n"),
             'file'    => $failure === null ? null : self::writeFailure($option, $players, $seed, $failure),
+            'cards'   => $cards,
+            'activatable' => $activatable,
         ];
         file_put_contents(self::dir() . '/runs.jsonl', json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n", FILE_APPEND | LOCK_EX);
 

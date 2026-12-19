@@ -15,7 +15,8 @@ namespace BgaTools\Tests\Game;
  * A run sends the working tree there as a commit (tracked and untracked
  * files, not the ignored ones), plays the games with the seeds, run name and
  * code picked here, and brings the run's log lines and failure files back
- * into tools/bot-runs/, as if it had played here. Detached (`BOT_DETACH=1`),
+ * into tools/bot-runs/, as if it had played here, with its coverage report
+ * when it collected one ({@see BotCoverage}). Detached (`BOT_DETACH=1`),
  * it returns once the games have started there, and `sync` brings them back
  * later.
  */
@@ -52,9 +53,9 @@ final class BotRemote
 
     /**
      * `composer bot-remote sync`: brings back every game in the log there that
-     * the log here lacks, with its failure file: a run left playing there, or
-     * one whose end this computer missed. Safe to repeat, also while a run
-     * still plays there.
+     * the log here lacks, with its failure file, and every finished coverage
+     * report this computer lacks: a run left playing there, or one whose end
+     * this computer missed. Safe to repeat, also while a run still plays there.
      *
      * @return list<array<string, mixed>> the games brought back
      */
@@ -62,6 +63,7 @@ final class BotRemote
     {
         $config  = self::locate(self::ready());
         $games   = self::pull($config);
+        self::broughtBackCoverage(self::pullCoverage($config));
         $playing = self::capture(self::ssh($config, '[ -n "$(' . self::ownRuns($config['dir']) . ')" ] && echo yes || true'));
         self::broughtBack($games);
         if ($playing === 'yes') {
@@ -105,10 +107,11 @@ final class BotRemote
      * the run there too and still brings back every game finished so far.
      *
      * @param list<string> $args ParaTest's
+     * @param bool $coverage whether it collects coverage there (`composer bot-coverage`)
      * @param-out bool $stopped whether it was stopped here
      * @return int the bot's exit status there, 130 when stopped
      */
-    public static function run(string $seeds, string $run, array $args, ?bool &$stopped = null): int
+    public static function run(string $seeds, string $run, array $args, bool $coverage = false, ?bool &$stopped = null): int
     {
         $stopped = self::$stopRequested = false;
         try {
@@ -140,14 +143,15 @@ final class BotRemote
         // Twice its threads unless asked otherwise: a game waits on MySQL between requests,
         // so ParaTest's one per thread leaves the CPU a fifth idle (16 games: 222 s, at twice 173 s)
         $processes = preg_grep('/^(-p|--processes)(=|$)/', $args) === [] ? '--processes=$(( $(nproc) * 2 )) ' : '';
-        $bot       = 'php tools/bot.php ' . $processes . implode(' ', array_map('escapeshellarg', $args));
+        $bot       = 'php tools/bot.php ' . ($coverage ? '--coverage ' : '') . $processes . implode(' ', array_map('escapeshellarg', $args));
         $output    = escapeshellarg("tools/bot-runs/{$run}.log");
         // The header bot.php prints there only reaches the log when detached
         printf(
-            "Run %s on code %s, seeds %s: playing on %s (%s)\n",
+            "Run %s on code %s, seeds %s%s: playing on %s (%s)\n",
             $run,
             BotRuns::code(),
             compactSeeds(BotRuns::parseSeeds($seeds)),
+            $coverage ? ', coverage' : '',
             $config['target'],
             $config['address'],
         );
@@ -163,6 +167,11 @@ final class BotRemote
             'git clean -fdq',
             'composer install --no-interaction --no-progress 2>&1 | grep -v -e "^Installing dependencies" -e "^Nothing to install" -e "^Generating autoload" -e "looking for funding" -e "composer fund" || true',
             'test -f vendor/bin/paratest',
+            // Checked before a detached run starts, not in its log afterwards
+            ...($coverage ? [
+                'php -r \'exit(extension_loaded("pcov") || extension_loaded("xdebug") ? 0 : 1);\''
+                . ' || { echo "No coverage driver there: run tools/harness/setup-bot-linux.sh" >&2; exit 1; }',
+            ] : []),
             'sh tools/harness/start-db.sh',
             "export {$exports}",
             ...(self::detached() ? [
@@ -422,6 +431,11 @@ final class BotRemote
     private static function bringBack(array $config, int $status): void
     {
         try {
+            self::broughtBackCoverage(self::pullCoverage($config));
+        } catch (\RuntimeException $e) {
+            fwrite(STDERR, $e->getMessage() . ": composer bot-remote sync tries again\n");
+        }
+        try {
             $games = self::pull($config);
         } catch (\RuntimeException $e) {
             fwrite(STDERR, $e->getMessage() . ": composer bot-remote sync tries again\n");
@@ -529,6 +543,50 @@ final class BotRemote
         }
 
         return array_values(array_filter($files, fn(string $file) => !is_file(self::root() . '/' . $file)));
+    }
+
+    /**
+     * Each coverage report finished there (its `never-run.txt` written) that
+     * this computer lacks, without its raw `coverage.php`: large, and its
+     * paths are the ones there. `never-run.txt` comes last, so that a failed
+     * fetch leaves the report for the next sync.
+     *
+     * @param array<string, mixed> $config
+     * @return list<string> their runs
+     */
+    private static function pullCoverage(array $config): array
+    {
+        $there = self::capture(self::ssh($config, 'cd ' . escapeshellarg($config['dir'] . '/tools/bot-runs/coverage') . ' 2>/dev/null && ls -d */never-run.txt 2>/dev/null || true'))
+            ?? throw new \RuntimeException("Cannot list the coverage reports on {$config['target']}");
+        $runs = $paths = [];
+        foreach (array_filter(explode("\n", $there)) as $line) {
+            $run = dirname($line);
+            if (!is_file(BotCoverage::dir($run) . '/never-run.txt')) {
+                $runs[] = $run;
+                array_push($paths, escapeshellarg("{$run}/html"), escapeshellarg("{$run}/never-run.txt"));
+            }
+        }
+        if ($runs === []) {
+            return [];
+        }
+
+        if (!is_dir(BotCoverage::dir())) {
+            mkdir(BotCoverage::dir(), 0777, true);
+        }
+        self::mustRun(
+            self::ssh($config, 'cd ' . escapeshellarg($config['dir'] . '/tools/bot-runs/coverage') . ' && tar czf - ' . implode(' ', $paths)) . ' | tar xzf - -C ' . escapeshellarg(BotCoverage::dir()),
+            'Cannot bring the coverage reports back',
+        );
+
+        return $runs;
+    }
+
+    /** @param list<string> $runs */
+    private static function broughtBackCoverage(array $runs): void
+    {
+        foreach ($runs as $run) {
+            printf("Brought back the coverage of run %s: %s/html/index.html, %s/never-run.txt\n", $run, BotCoverage::dir($run), BotCoverage::dir($run));
+        }
     }
 
     /** @param list<array<string, mixed>> $games */

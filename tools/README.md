@@ -70,6 +70,7 @@ BOT_SEEDS=1-20 composer bot                  # also `7`, `3,9`, `1-3,7`
 BOT_SEEDS=new:20 composer bot                # the 20 lowest seeds not in the log
 composer bot -- --filter 'New Era, 3p,'      # one variant; extra arguments go to ParaTest
 composer bot-report                          # every game in the log, by code
+BOT_SEEDS=1-5 composer bot-coverage          # the same run, with code coverage
 tools/replay-failures.sh <pattern> [code]    # replays the failures whose file matches (--print only lists)
 ```
 
@@ -98,12 +99,24 @@ regression test's job.
 A run uses the schema prefix `bga_harness_fs_bot`, so it can go beside `composer test`.
 `BOT_FULL_DIFF=1` compares rows rather than checksums around page loads, to name what one wrote.
 
+### Coverage
+
+`composer bot-coverage` plays the run with code coverage on `modules/php` (pcov, else Xdebug) into
+`tools/bot-runs/coverage/<run>/`: `html/index.html`, and `never-run.txt`, which lists
+
+- the cards never built, never dealt and never activated in any game of the run. Most card
+  classes are a constructor alone, so line coverage cannot tell this; every game logs it
+  (`cards` in `runs.jsonl`). "Activated" covers Action cards and open Production;
+- the methods that ran no line, by file: a state's trait is named after its state.
+
+A report is only about the code named on its first line.
+
 ### The bot on another computer
 
 `composer bot-remote set user@host` remembers a computer reachable over SSH (by its host key: when
 its address changes, the local network is scanned for it). Then `BOT_FORCE_REMOTE=1 composer bot`
-plays there: the working tree goes there as a commit, into `~/bga-fiftyfirststate`, and the games
-and failure files come back into `tools/bot-runs/` as if played here.
+(or `bot-coverage`) plays there: the working tree goes there as a commit, into
+`~/bga-fiftyfirststate`, and the games, failure files and coverage reports come back into `tools/bot-runs/` as if played here.
 
 ```bash
 composer bot-remote set user@host                                  # once

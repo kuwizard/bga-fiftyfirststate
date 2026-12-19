@@ -52,6 +52,17 @@ final class BotRunsTest extends TestCase
         $this->assertSame(['Boom', 'fail', $file], [$entry['failure'], $entry['result'], $entry['file']]);
     }
 
+    public function testCardsUnusedInEveryGameAreListed(): void
+    {
+        BotRuns::record(1011, 2, 1, 40, 3, BotRuns::END_WON, null, ['camp' => 'b', 'pub' => '', 'school' => 'd'], ['pub']);
+        BotRuns::record(1011, 2, 2, 40, 3, BotRuns::END_WON, null, ['camp' => 'ad', 'pub' => 'b', 'school' => ''], ['pub']);
+
+        $this->assertSame(
+            ['built' => ['school'], 'dealt' => ['pub'], 'activated' => ['pub']],
+            BotCoverage::unusedCards(BotRuns::each()),
+        );
+    }
+
     public function testNewSeedsSkipThoseAlreadyPlayed(): void
     {
         BotRuns::record(1011, 2, 1, 40, 3, BotRuns::END_WON, null);

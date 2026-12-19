@@ -4,6 +4,10 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use Bga\Games\Fiftyfirststate\Game;
+use Bga\Games\Fiftyfirststate\Managers\Locations;
+use Bga\Games\Fiftyfirststate\Models\Action;
+use Bga\Games\Fiftyfirststate\Models\Production;
+use BgaTools\Harness\Db;
 use BgaTools\Harness\DbState;
 use BgaTools\Harness\Harness;
 use BgaTools\Harness\Jsonc;
@@ -39,6 +43,10 @@ final class RandomPlayTest extends TestCase
     private array $moves = [];
     private int $rounds = 0;
     private bool $stuck = false;
+    /** @var array<string, string> card type => how the game used it, {@see BotCoverage} */
+    private array $cards = [];
+    /** @var list<string> the card types that can be activated */
+    private array $activatable = [];
 
     /** @return iterable<string, array{int, int, int}> */
     public static function games(): iterable
@@ -89,16 +97,17 @@ final class RandomPlayTest extends TestCase
                 ...$this->h->recentTrace(),
             ]);
             $end = $this->stuck ? BotRuns::END_STUCK : BotRuns::END_FAILED;
-            $file = BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, $end, $report($this->moves));
+            $file = BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, $end, $report($this->moves), $this->cards, $this->activatable);
             $this->fail($report(array_slice($this->moves, -self::MOVES_SHOWN)) . "\n\nEvery move: {$file}");
         }
-        BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, BotRuns::END_WON, null);
+        BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, BotRuns::END_WON, null, $this->cards, $this->activatable);
     }
 
     /** @param list<int> $players */
     private function play(int $option, array $players, int $seed): void
     {
         $this->h->createTable($players, [OPT_EXPANSION => $option], $seed);
+        $this->listCards();
         $bot = new RandomPlayer($seed);
         $maxMoves = self::MAX_MOVES_PER_PLAYER * count($players);
 
@@ -125,6 +134,7 @@ final class RandomPlayTest extends TestCase
         $this->assertContains($move['action'], RandomPlayer::PLAYED, 'list it in RandomPlayer::PLAYED');
 
         $notifications = $this->h->act($pId, $move['action'], $move['args']);
+        $this->noteCardUses();
         // Each round starts with one Lookout setup
         $this->rounds += count(array_keys($this->h->transitions(), ST_PHASE_ONE_LOOKOUT_SETUP, true));
         $this->assertTrue($notifications !== [] || $this->h->transitions() !== [], "{$line}: no notification and no state change");
@@ -135,6 +145,41 @@ final class RandomPlayTest extends TestCase
         [$state, $active, $type] = $this->toMove();
         $this->assertNotSame('game', $type, "{$line}: the table rests in game state {$state}");
         $this->assertNotEmpty(array_intersect($active, $players), "{$line}: nobody is to move in {$state}");
+    }
+
+    /** Every card of this game is in the table from setup on. */
+    private function listCards(): void
+    {
+        [$types, $activatable] = $this->h->read(function (): array {
+            $types = $activatable = [];
+            foreach (Locations::getAll()->toArray() as $card) {
+                $types[$card->getType()] = '';
+                if ($card instanceof Action || ($card instanceof Production && $card->isOpen())) {
+                    $activatable[$card->getType()] = $card->getType();
+                }
+            }
+
+            return [$types, array_values($activatable)];
+        });
+        $this->cards = $types;
+        $this->activatable = $activatable;
+    }
+
+    /** Read after every move: activations are reset each round, and a card leaves a board. */
+    private function noteCardUses(): void
+    {
+        $used = Db::rows("SELECT `type`, `location_location`, `activated_times` FROM `locations` WHERE `location_location` REGEXP '^(board|deals)_'");
+        foreach ($used as $card) {
+            $flags = [str_starts_with($card['location_location'], 'board') ? BotCoverage::BUILT : BotCoverage::DEALT];
+            if ((int) $card['activated_times'] > 0) {
+                $flags[] = BotCoverage::ACTIVATED;
+            }
+            foreach ($flags as $flag) {
+                if (!str_contains($this->cards[$card['type']], $flag)) {
+                    $this->cards[$card['type']] .= $flag;
+                }
+            }
+        }
     }
 
     /** @return array{string, list<int>, string} the state's name, who is active, the state's type */
