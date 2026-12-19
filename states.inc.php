@@ -313,5 +313,15 @@ $machinestates = [
         'action' => 'stConfirmTurnEnd',
         'possibleactions' => ['actConfirmTurnEnd', 'actResetTurn', 'actEnablePlaceDefenceState'],
     ],
+
+    // Studio only: a finished game stops here, so the table stays alive for debug_undo
+    ST_STUDIO_GAME_OVER => [
+        'name' => 'studioGameOver',
+        'description' => 'The game is over (Studio only)',
+        'descriptionmyturn' => 'The game is over (Studio only)',
+        'type' => 'activeplayer',
+        'possibleactions' => [],
+        'transitions' => [],
+    ],
 ];
 

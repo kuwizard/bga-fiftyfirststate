@@ -299,6 +299,12 @@ class Notifications
         self::message(clienttranslate('Connections decks have been reshuffled'));
     }
 
+    /** Studio only: debug_undo rewrote the table */
+    public static function studioReload(): void
+    {
+        self::notifyAll('studioReload', '');
+    }
+
     public static function message(string $message, array $data = [])
     {
         self::notifyAll('message', $message, $data);

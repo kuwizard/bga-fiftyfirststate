@@ -11,6 +11,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             this._notifications.push(['removeLastRound', 1]);
             this._notifications.push(['message', 1]);
             this._notifications.push(['passStatusChanged', 1]);
+            this._notifications.push(['studioReload', 1]);
         },
 
         forEachFactionRow(callback) {
@@ -387,6 +388,11 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
         notif_removeLastRound(n) {
             debug('Notif: removeLastRound', n);
             dojo.destroy('lastRound');
+        },
+
+        // Studio only: debug_undo rewrote the table
+        notif_studioReload() {
+            window.location.reload();
         },
     });
 });

@@ -43,8 +43,9 @@ trait PlaysTheGame
         int $option = NEW_ERA,
         int $seed = 1,
         string $stopAt = 'phaseOneLookoutChoose',
+        string $environment = 'prod',
     ): Harness {
-        $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Fiftyfirststate');
+        $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Fiftyfirststate', $environment);
         Watch::over($this->h, $this->playerIds($players));
         $this->h->createTable($this->playerIds($players), [OPT_EXPANSION => $option], $seed);
         $this->answerUntil($stopAt);

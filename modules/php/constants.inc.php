@@ -34,6 +34,7 @@ define('ST_ACTIVATE_PRODUCTION', 48);
 define('ST_PLACE_DEFENCE', 49);
 define('ST_PHASE_FOUR_CLEANUP', 95);
 define('ST_CONFIRM_TURN_END', 96);
+define('ST_STUDIO_GAME_OVER', 97);
 
 define('ST_END_GAME', 99);
 define('ST_RESOLVE_STACK', 100);

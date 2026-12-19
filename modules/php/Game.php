@@ -30,6 +30,7 @@ class Game extends Table
     use States\ConfirmTurnEndTrait;
     use States\ChooseFactionTrait;
     use States\PlaceDefenceTrait;
+    use Core\DebugTrait;
 
     public static $instance = null;
 
@@ -123,10 +124,6 @@ class Game extends Table
 //        Preferences::set($this->getCurrentPlayerId(), $pref, $value);
     }
 
-    ///////////////////////////
-    //// DEBUG FUNCTIONS //////
-    ///////////////////////////
-
     ////////////////////////////////////
     ////////////   Zombie   ////////////
     ////////////////////////////////////
@@ -152,6 +149,9 @@ class Game extends Table
                 break;
             case 'phaseThreeAction':
                 $this->actActionPass();
+                break;
+            case 'studioGameOver':
+                $this->gamestate->jumpToState(ST_END_GAME);
                 break;
             default:
                 Stack::finishState();

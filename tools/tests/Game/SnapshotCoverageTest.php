@@ -12,7 +12,8 @@ final class SnapshotCoverageTest extends TestCase
 {
     use PlaysTheGame;
 
-    private const WRITES_NOTHING = ['actChangePreference'];
+    /** `actConfirmTurnEnd`: not a step worth returning to, undo goes to before the action it confirms */
+    private const NO_SNAPSHOT = ['actChangePreference', 'actConfirmTurnEnd'];
 
     /** @return array<string, \ReflectionMethod> */
     private function actions(): array
@@ -39,7 +40,7 @@ final class SnapshotCoverageTest extends TestCase
 
     public function testEveryActionTakesASnapshotFirst(): void
     {
-        $actions = array_diff_key($this->actions(), array_flip(self::WRITES_NOTHING));
+        $actions = array_diff_key($this->actions(), array_flip(self::NO_SNAPSHOT));
         $this->assertNotEmpty($actions);
 
         $missing = [];

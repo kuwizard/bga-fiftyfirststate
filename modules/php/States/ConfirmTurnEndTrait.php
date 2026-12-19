@@ -27,7 +27,6 @@ trait ConfirmTurnEndTrait
 
     public function actConfirmTurnEnd()
     {
-        Snapshots::take();
         Globals::setActionDone(false);
         Stack::finishState();
     }

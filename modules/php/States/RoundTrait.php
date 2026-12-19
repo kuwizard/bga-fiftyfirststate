@@ -49,7 +49,7 @@ trait RoundTrait
             $this->setTieBreakersAndVPForLocations();
             Globals::setLastRound(false);
             Notifications::removeLastRound();
-            $stack = [ST_END_GAME];
+            $stack = [$this->getBgaEnvironment() === 'studio' ? ST_STUDIO_GAME_OVER : ST_END_GAME];
         } else {
             $this->gamestate->changeActivePlayer($nextPlayerId);
             self::giveExtraTime($nextPlayerId);
