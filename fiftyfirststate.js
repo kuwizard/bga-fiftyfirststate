@@ -21,6 +21,7 @@ define([
     'dojo/_base/declare',
     'ebg/counter',
     g_gamethemeurl + 'modules/js/Core/game.js',
+    g_gamethemeurl + 'modules/js/tpls.js',
     g_gamethemeurl + 'modules/js/States/DiscardCardsGameStartState.js',
     g_gamethemeurl + 'modules/js/States/PhaseOneLookoutChooseState.js',
     g_gamethemeurl + 'modules/js/States/PhaseThreeActionState.js',
