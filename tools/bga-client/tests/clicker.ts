@@ -116,7 +116,7 @@ export class Clicker {
         expect(recent.length === STUCK && new Set(recent).size === 1, `the same click ${STUCK} times in a row: ${this.tail}`).toBe(false);
         const target = chosen.tab.game.locator(chosen.selector).first();
         // As a player scrolls to it: the pinned resources board covers what is under it
-        await target.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'nearest' }));
+        await target.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
         await chosen.tab.click(target);
         // A dialog fades out after its click, and must not be offered again
         if (chosen.label === 'I confirm') await target.waitFor({ state: 'hidden' });

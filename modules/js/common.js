@@ -322,6 +322,7 @@ define(['dojo', 'dojo/_base/declare'], (dojo, declare) => {
             debug('Notif: locationPicked', n);
             await this.waitForDisappearance('.moving');
             if (n.args.source === 'lookout') {
+                await this.lookoutShown;
                 if (n.args.player_id === this.player_id) {
                     await this.slide(
                         `location_${n.args.location.id}`,
