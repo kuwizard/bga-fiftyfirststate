@@ -266,23 +266,26 @@ $icons: (
     mask-position: left, right;
     mask-repeat: no-repeat;
     scrollbar-width: none;
-    margin: 0;
-    padding: 7px 0 9px 0;
+    /* Top room for the picked card's jump (-15px), which the scroll container would clip; the negative margin keeps the layout */
+    --jump-room: 16px;
+    margin: calc(7px - var(--jump-room)) 0 0 0;
+    padding: var(--jump-room) 0 9px 0;
 
     &.mask-hide-right {
       mask-image: var(--mask-fade-left);
       mask-size: 100% 100%;
-      padding: 7px 15px 9px 0;
+      padding: var(--jump-room) 15px 9px 0;
     }
 
     /* Hide left fade when scrolled all the way left */
     &.mask-hide-left {
       mask-image: var(--mask-fade-right);
       mask-size: 100% 100%;
-      padding: 12px 0 12px 15px;
+      margin-top: calc(12px - var(--jump-room));
+      padding: var(--jump-room) 0 12px 15px;
     }
 
-    transition: padding calc(0.5s * var(--am)) ease;
+    transition: padding calc(0.5s * var(--am)) ease, margin calc(0.5s * var(--am)) ease;
   }
 
   .factionBoard .cardsBlock:not(.cardsBlock.notTooManyChildren) .locationWrapper, #handLocations:not(#handLocations.notTooManyChildren) .locationWrapper {
