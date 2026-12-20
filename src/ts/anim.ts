@@ -137,16 +137,10 @@ export function slide(
     if (from !== null) bga.gameui.placeOnObject(mobile, from);
 
     return new Promise((resolve) => {
-        const duration = animDur(config.duration);
+        const duration = bga.gameui.bgaAnimationsActive() ? animDur(config.duration) : 0;
         const delay = animDur(config.delay);
-        const animation =
-            config.pos === null
-                ? bga.gameui.slideToObject(mobile, target, duration, delay)
-                : bga.gameui.slideToObjectPos(mobile, target, config.pos.x, config.pos.y, duration, delay);
-        const previousOnEnd = animation.onEnd;
 
-        animation.onEnd = (...args: unknown[]) => {
-            previousOnEnd?.apply(animation, args);
+        const finish = (): void => {
             mobile.style.zIndex = '';
             mobile.classList.remove(config.className);
             if (phantomStart) {
@@ -162,6 +156,31 @@ export function slide(
             if (config.clearPos && !config.destroy) clearPosition(mobile);
             resolve();
         };
-        animation.play();
+
+        // A transform runs on the compositor, unlike left/top which relayout the page on every frame
+        const mobileRect = mobile.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        // Centre on the centre, plus the requested offset
+        const offset = config.pos ?? { x: 0, y: 0 };
+        const dx = targetRect.left + targetRect.width / 2 - (mobileRect.left + mobileRect.width / 2) + offset.x;
+        const dy = targetRect.top + targetRect.height / 2 - (mobileRect.top + mobileRect.height / 2) + offset.y;
+        // Rendered size over layout size: left/top are in the unscaled units
+        const scale = mobile.offsetWidth > 0 ? mobileRect.width / mobile.offsetWidth : 1;
+        const animation = mobile.animate(
+            [{ transform: 'translate(0, 0)' }, { transform: `translate(${dx}px, ${dy}px)` }],
+            { duration, delay, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'both' },
+        );
+        mobile.style.willChange = 'transform';
+        const land = (): void => {
+            const style = getComputedStyle(mobile);
+            const left = (parseFloat(style.left) || 0) + dx / scale;
+            const top = (parseFloat(style.top) || 0) + dy / scale;
+            animation.cancel();
+            mobile.style.willChange = '';
+            mobile.style.left = `${left}px`;
+            mobile.style.top = `${top}px`;
+            finish();
+        };
+        animation.finished.then(land, () => undefined);
     });
 }
