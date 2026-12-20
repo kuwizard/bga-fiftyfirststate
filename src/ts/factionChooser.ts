@@ -81,7 +81,10 @@ export class FactionChooser {
             byId('board'),
         );
         this.model.orderedPlayers().forEach((player) => {
-            single(`#player_name_${player.id} a`).style.color = '#000';
+            const name = single(`#player_name_${player.id} a`);
+            name.style.color = '#000';
+            // BGA's inline glow was picked for the original colour; on black text it only smudges
+            name.style.textShadow = 'none';
             player.color = '000';
         });
         args.prodActions.forEach((faction, index) => {
