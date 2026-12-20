@@ -117,7 +117,16 @@ export class Clicker {
         const target = chosen.tab.game.locator(chosen.selector).first();
         // As a player scrolls to it: the pinned resources board covers what is under it
         await target.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
-        await chosen.tab.click(target);
+        // An element wider than what is left of the page next to the pinned player panel (a location row
+        // runs under it) has its centre under the panel: click the middle of the part that shows
+        const position = await target.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            const panel = document.getElementById('right-side')?.getBoundingClientRect();
+            if (!panel || r.left + r.width / 2 < panel.left || r.top + r.height / 2 < panel.top || r.top + r.height / 2 > panel.bottom) return undefined;
+            const shown = Math.min(r.right, panel.left) - r.left;
+            return shown >= 2 ? { x: shown / 2, y: r.height / 2 } : undefined;
+        });
+        await chosen.tab.click(target, position);
         // A dialog fades out after its click, and must not be offered again
         if (chosen.label === 'I confirm') await target.waitFor({ state: 'hidden' });
     }

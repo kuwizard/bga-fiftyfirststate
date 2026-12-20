@@ -83,9 +83,9 @@ export class PlayerTab {
     }
 
     /** Clicks, then waits for every tab to settle. */
-    async click(target: Locator | string | RegExp): Promise<void> {
+    async click(target: Locator | string | RegExp, position?: { x: number; y: number }): Promise<void> {
         const locator = typeof target === 'object' && !(target instanceof RegExp) ? target : this.button(target);
-        await locator.click();
+        await locator.click({ position });
         await this.table.idle();
     }
 
