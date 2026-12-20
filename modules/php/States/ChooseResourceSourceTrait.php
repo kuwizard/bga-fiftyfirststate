@@ -359,6 +359,11 @@ trait ChooseResourceSourceTrait
                 case LOCATION_ACTION_RAZE_OTHER:
                     $owner = Players::getOwner($location->getId());
                     $ownerResourcesChanged = ResourcesHelper::increaseResourcesAfterAction($owner, $location->getDeals());
+                    if (in_array(RESOURCE_CARD, $location->getDeals())) {
+                        // Victim got a card: show it to them, otherwise it is invisible until reload
+                        Notifications::locationsDrawn($owner);
+                        Notifications::deckChanged();
+                    }
                     Notifications::resourcesChanged($owner, $owner->getResourcesWithNames($ownerResourcesChanged));
                     $location->ruin();
                     Locations::resetActivatedTimes([$location->getId()]);

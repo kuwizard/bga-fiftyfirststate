@@ -121,7 +121,13 @@ class Player extends DB_Manager implements JsonSerializable
 
     public function getRecentlyDrawnLocations(): array
     {
-        return $this->recentlyDrawnLocations;
+        // Positions are resolved now, not at draw time: the hand is sorted, so a later draw
+        // in the same action (e.g. Pub production + building bonus) shifts earlier cards
+        $result = [];
+        foreach ($this->recentlyDrawnLocations as $location) {
+            $result[$this->getPositionOfLocationInHand($location)] = $location;
+        }
+        return $result;
     }
 
     public function getFactionSide()
@@ -430,7 +436,7 @@ class Player extends DB_Manager implements JsonSerializable
         if ($type === RESOURCE_CARD) {
             $newLocations = $this->drawCards($amount);
             foreach ($newLocations->toArray() as $location) {
-                $this->recentlyDrawnLocations[$this->getPositionOfLocationInHand($location)] = $location;
+                $this->recentlyDrawnLocations[$location->getId()] = $location;
             }
             return 0; // We don't need it actually
         } else {
