@@ -29,7 +29,7 @@ export class Actions {
         }
     }
 
-    private iconButton(id: string, label: string, callback: () => void): void {
+    iconButton(id: string, label: string, callback: () => void): void {
         this.button(id, label, callback);
         byId(id).classList.add('resourceButton');
     }

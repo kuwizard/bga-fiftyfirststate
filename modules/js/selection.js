@@ -86,6 +86,20 @@ export class Selection {
             }
         });
     }
+    ownLocation(action, allowed) {
+        this.unselectableLocations('.location');
+        this.unselectableLocations('.connection');
+        this.locations(`#faction_${this.model.currentPlayerId} .location`, action, allowed);
+    }
+    panelResources(panel, playerId, resources, action) {
+        all('.resource', panel).forEach((element) => {
+            const resource = Array.from(element.classList).find((name) => resources.includes(name));
+            if (resource) {
+                this.selectable(element);
+                this.onClick(element, () => this.actions.perform(action, { pId: playerId, resource }));
+            }
+        });
+    }
     area(className, action, args = {}) {
         const area = single(`#faction_${this.model.currentPlayerId} .${className}`);
         this.selectable(area);

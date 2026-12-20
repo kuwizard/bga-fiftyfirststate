@@ -14,6 +14,7 @@ use BgaTools\Harness\Jsonc;
  * (`frame.html` of a capture, see capture.mjs; never committed) with the
  * harness's table in it instead of Studio's:
  * - BGA's files load from the local cache, the game's from the repository;
+ * - the frame loads the client as the ES module `modules/js/Game.js`;
  * - `#game_play_area` is emptied of what BGA rendered there for Studio: the
  *   game's client builds it ({@see emptyGameArea()});
  * - analytics and the cookie banner go;
@@ -47,6 +48,7 @@ final class Shell
         $html = $this->rewriteUrls($html);
         $html = $this->dropScripts($html);
         $html = $this->neutralizeConfig($html);
+        $html = $this->useEsModule($html);
         $html = $this->emptyGameArea($html);
         $html = $this->replaceSetup($html, $playerId);
         $html = $this->hideMainSiteButtons($html);
@@ -141,6 +143,19 @@ final class Shell
 
             return $m[1] . json_encode($sounds, JSON_UNESCAPED_SLASHES);
         }, $html, 1);
+    }
+
+    /**
+     * BGA's server writes into the frame how to load the game's client. A capture
+     * made while the game was still a dojo one says the old way.
+     */
+    private function useEsModule(string $html): string
+    {
+        if (!str_contains($html, 'const esModule = ')) {
+            throw new \RuntimeException('No esModule flag in the captured frame: BGA changed its page');
+        }
+
+        return str_replace('const esModule = false;', 'const esModule = true;', $html);
     }
 
     /**

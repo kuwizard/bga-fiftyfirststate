@@ -7,7 +7,7 @@ use Random\Engine\Mt19937;
 use Random\Randomizer;
 
 /**
- * Picks one of the moves the client offers: what `modules/js/legacy/States/*.js` makes clickable or puts a
+ * Picks one of the moves the client offers: what `src/ts/States/*.ts` makes clickable or puts a
  * button for, read from the same state args and gamedatas the browser gets. A move offered here and
  * refused by the server is a game finding.
  */

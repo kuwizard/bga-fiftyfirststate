@@ -113,6 +113,24 @@ export class Selection {
         });
     }
 
+    /** One of the viewer's own Locations, everything else greyed out */
+    ownLocation(action: string, allowed: FsAllowedLocations): void {
+        this.unselectableLocations('.location');
+        this.unselectableLocations('.connection');
+        this.locations(`#faction_${this.model.currentPlayerId} .location`, action, allowed);
+    }
+
+    /** The resource icons on another player's panel */
+    panelResources(panel: HTMLElement, playerId: number, resources: FsResourceName[], action: string): void {
+        all('.resource', panel).forEach((element) => {
+            const resource = Array.from(element.classList).find((name) => resources.includes(name as FsResourceName));
+            if (resource) {
+                this.selectable(element);
+                this.onClick(element, () => this.actions.perform(action, { pId: playerId, resource }));
+            }
+        });
+    }
+
     /** An area of the viewer's own faction board */
     area(className: string, action: string, args: object = {}): void {
         const area = single(`#faction_${this.model.currentPlayerId} .${className}`);

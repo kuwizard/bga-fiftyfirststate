@@ -60,9 +60,11 @@ export class Tooltips {
         this.html(`connection_${connection.id}`, card + text);
     }
 
-    /** For the Location named in the newest log line */
+    /** For the Location named in the newest log line. A silent notification adds none */
     logEntry(location: FsLocation): void {
-        const name = single('.log .locationName');
+        const name = single('.log .locationName') as HTMLElement | null;
+        if (name === null) return;
+
         if (!name.id) name.id = `fs_log_location_${++this.logEntries}`;
         this.html(name.id, locationCard(location));
     }

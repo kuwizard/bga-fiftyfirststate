@@ -250,8 +250,7 @@ if ($path === '/local/shim.js') {
     return;
 }
 if (preg_match('#^/game/+(.+)$#', $path, $m)) {
-    // The legacy dojo module (fiftyfirststate.js) loads by its own name, beside the stylesheet
-    $allowed = preg_match('#^(modules/(js|css)/|img/|' . $game . '\.(css|js)$)#', $m[1]) === 1;
+    $allowed = preg_match('#^(modules/(js|css)/|img/|' . $game . '\.css$)#', $m[1]) === 1;
     serveFile($allowed ? (under($root, $m[1]) ?? '') : '');
 
     return;
@@ -454,8 +453,9 @@ if (str_ends_with($path, '/notificationHistory.html')) {
 
 if ($path === '/local/events') {
     // Server-sent events: every packet for `pid` after `after` (or after the
-    // last one sent, when the browser reconnects), for 20 s; then the browser
-    // reconnects by itself, so no worker is held by a closed tab for long.
+    // last one sent, when the browser reconnects), for 1 s; then the browser
+    // reconnects by itself. Short, because a `php -S` worker may have accepted
+    // another request before this one, which then waits for the stream to end.
     $h = harness($root, $stateDir);
     $h->attachTable();
     $playerId = (int) $_GET['pid'];
@@ -469,7 +469,7 @@ if ($path === '/local/events') {
     header('Cache-Control: no-store');
     echo "retry: 100\n\n";
     flush();
-    $until = microtime(true) + 20;
+    $until = microtime(true) + 1;
     while (microtime(true) < $until && !connection_aborted()) {
         foreach ($packets->after($playerId, $after) as $packet) {
             $after = max($after, $packet['packet_id']); // a move's private packets come first, its public one may be older

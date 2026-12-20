@@ -53,6 +53,8 @@ export class Tooltips {
     }
     logEntry(location) {
         const name = single('.log .locationName');
+        if (name === null)
+            return;
         if (!name.id)
             name.id = `fs_log_location_${++this.logEntries}`;
         this.html(name.id, locationCard(location));
