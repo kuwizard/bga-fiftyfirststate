@@ -81,13 +81,14 @@ other computer. They live in `.idea/`, so they are not in git.
 **Moves** are what the client offers: `RandomPlayer` ports `src/ts/States/*.ts` onto the same
 state args and gamedatas a browser gets. So a move the server refuses is a game finding, and a move
 the client would never offer is a bot bug. Now and then it takes Undo / Reset turn, or clicks as a
-player who is not to move. A new action needs a move source in `RandomPlayer`, listed in `PLAYED`,
+player who is not to move. In one game of four a player quits, early or in mid-game, and
+`zombieTurn` plays for them, with no player logged in, as on BGA. A new action needs a move source in `RandomPlayer`, listed in `PLAYED`,
 or a `NOT_PLAYED` entry with its reason (`Game/BotCompletenessTest`, in `composer test`, fails
 otherwise).
 
 **Checks** after every move: no exception, `Validate` and `Payloads` hold, something was sent or the
 state changed, somebody is to move, the table does not rest in a `game` state, and the game ends
-within its move bound. The page load of the player about to move must write nothing.
+within its move bound. The game progression stays within 0 to 100 and ends at 100. The page load of the player about to move must write nothing.
 
 **The log** is `tools/bot-runs/` (gitignored): `runs.jsonl`, a line per game, and `failures/`, a
 file per failed game with its `Replay:` command, every move and the last requests' trace. A game

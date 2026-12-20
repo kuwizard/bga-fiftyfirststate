@@ -120,7 +120,7 @@ final class ZombieTest extends TestCase
             $game->DbQuery("UPDATE player SET player_zombie = 1 WHERE player_id = {$pId}");
             $game->reloadPlayersBasicInfos();
             $game->zombieTurn($game->gamestate->state(), $pId);
-        }, $pId);
+        }); // no player is logged in during a zombie turn
     }
 
     /** @return list<int> */

@@ -11,6 +11,7 @@ use Bga\Games\Fiftyfirststate\Core\Stats;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 
 require_once __DIR__ . '/constants.inc.php';
 
@@ -136,10 +137,12 @@ class Game extends Table
     {
         switch ($state['name']) {
             case 'chooseFaction':
-                $this->actIDontCare();
+                // No player is logged in during a zombie turn: not actIDontCare()
+                Snapshots::take();
+                $this->savePreferencesAndMoveOn((int) $activePlayer, [0, 0, 0, 0], [0, 0, 0, 0]);
                 break;
             case 'discardCardsGameStart':
-                $this->gamestate->setPlayerNonMultiactive(Players::getCurrentId(), '');
+                $this->gamestate->setPlayerNonMultiactive((int) $activePlayer, '');
                 break;
             case 'phaseOneLookoutChoose':
                 $lookoutLocations = Locations::getInLocation(LOCATION_LOOKOUT)->toArray();

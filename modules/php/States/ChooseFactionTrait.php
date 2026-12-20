@@ -37,7 +37,7 @@ trait ChooseFactionTrait
             || array_diff($sidesList, ['1', '2']) !== []) {
             throw new VisibleSystemException('Incorrect faction preferences. Please report this as a bug');
         }
-        $this->savePreferencesAndMoveOn($priorities, $sidesList);
+        $this->savePreferencesAndMoveOn(Players::getCurrentId(), $priorities, $sidesList);
     }
 
     #[CheckAction(false)]
@@ -51,12 +51,11 @@ trait ChooseFactionTrait
     public function actIDontCare()
     {
         Snapshots::take();
-        $this->savePreferencesAndMoveOn([0, 0, 0, 0], [0, 0, 0, 0]);
+        $this->savePreferencesAndMoveOn(Players::getCurrentId(), [0, 0, 0, 0], [0, 0, 0, 0]);
     }
 
-    private function savePreferencesAndMoveOn(array $factions, array $sides): void
+    private function savePreferencesAndMoveOn(int $pId, array $factions, array $sides): void
     {
-        $pId = Players::getCurrentId();
         Preferences::setPreferences($pId, $factions, $sides);
         $thisPlayerIsTheLastOne = count($this->gamestate->getActivePlayerList()) === 1
             && (int) $this->gamestate->getActivePlayerList()[0] === $pId;
