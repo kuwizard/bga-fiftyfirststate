@@ -1,0 +1,14 @@
+{
+    "compilerOptions": {
+        "target": "ES2020",
+        "module": "ES2022",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "outDir": ".",
+        "rootDir": ".",
+        "removeComments": true,
+        "lib": ["DOM", "ESNext"]
+    },
+    "include": ["*.d.ts", "modules/js/**/*.ts"],
+    "exclude": ["node_modules"]
+}

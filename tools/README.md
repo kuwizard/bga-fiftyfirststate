@@ -78,7 +78,7 @@ In PhpStorm, the run configuration "Bot (local)" is `tools/bot.php` with `BOT_SE
 "Bot (remote)" (detached, 150 new seeds), "Bot sync (remote)" and "Bot stop (remote)" drive the
 other computer. They live in `.idea/`, so they are not in git.
 
-**Moves** are what the client offers: `RandomPlayer` ports `modules/js/States/*.js` onto the same
+**Moves** are what the client offers: `RandomPlayer` ports `modules/js/legacy/States/*.js` onto the same
 state args and gamedatas a browser gets. So a move the server refuses is a game finding, and a move
 the client would never offer is a bot bug. Now and then it takes Undo / Reset turn, or clicks as a
 player who is not to move. A new action needs a move source in `RandomPlayer`, listed in `PLAYED`,
