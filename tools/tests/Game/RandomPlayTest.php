@@ -68,6 +68,9 @@ final class RandomPlayTest extends TestCase
     #[DataProvider('games')]
     public function testARandomGameEndsClean(int $option, int $count, int $seed): void
     {
+        if (BotRuns::stopRequested()) {
+            $this->markTestSkipped('the run was stopped');
+        }
         $players = $this->playerIds($count);
         $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Fiftyfirststate');
         $this->h->traceKept = self::REQUESTS_TRACED;
@@ -99,6 +102,10 @@ final class RandomPlayTest extends TestCase
             $file = BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, $end, $report($this->moves), $this->cards, $this->activatable);
             $this->fail($report(array_slice($this->moves, -self::MOVES_SHOWN)) . "\n\nEvery move: {$file}");
         }
+        // Cut short: not a game to log, though what it ran still counts as covered
+        if ($this->h->stateId() !== ST_END_GAME) {
+            $this->markTestSkipped('the run was stopped');
+        }
         BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, BotRuns::END_WON, null, $this->cards, $this->activatable);
     }
 
@@ -110,7 +117,7 @@ final class RandomPlayTest extends TestCase
         $bot = new RandomPlayer($seed);
         $maxMoves = self::MAX_MOVES_PER_PLAYER * count($players);
 
-        while ($this->h->stateId() !== ST_END_GAME) {
+        while ($this->h->stateId() !== ST_END_GAME && !BotRuns::stopRequested()) {
             $this->stuck = count($this->moves) >= $maxMoves;
             $this->assertFalse($this->stuck, "the game never ends: {$maxMoves} moves played");
             $this->playOneMove($bot, $players);

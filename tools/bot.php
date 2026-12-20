@@ -15,7 +15,7 @@ declare(strict_types=1);
  *   BOT_FORCE_REMOTE=1 composer bot           play there (also with bot-coverage)
  *   BOT_DETACH=1 BOT_FORCE_REMOTE=1 composer bot   leave it playing there
  *   composer bot-remote sync                  bring back the games played there, and their coverage
- *   composer bot-remote stop                  stop the run playing there (detached too)
+ *   composer bot-remote stop                  stop the run playing there, keeping its coverage
  *
  * `new:N` is resolved here, once: each ParaTest worker builds the test list again, while the log grows.
  */
@@ -74,11 +74,14 @@ $run = getenv('BOT_RUN') ?: date('Ymd-His'); // named already when played on ano
 if (BotRemote::enabled()) {
     $status = BotRemote::run($seeds, $run, $args, $coverage, $stopped);
     if ($stopped) {
-        // The report there never ran
+        // The report there may not have reached this terminal
         echo "\n";
         report(iterator_to_array(BotRuns::each($run), false));
     }
     exit($status);
+}
+if (is_file(BotRuns::stopFile())) {
+    unlink(BotRuns::stopFile()); // left by the stop of an earlier run
 }
 putenv("BOT_SEEDS={$seeds}");
 putenv("BOT_RUN={$run}");

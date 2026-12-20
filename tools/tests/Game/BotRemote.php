@@ -205,7 +205,7 @@ final class BotRemote
         $stopSent = false;
         do {
             if (self::$stopRequested && !$stopSent) {
-                self::stopThere($config);
+                self::tryStopThere($config);
                 $stopSent = true;
             }
             $state = proc_get_status($process);
@@ -215,7 +215,7 @@ final class BotRemote
         // The same Ctrl-C may have ended ssh before the loop saw it
         $stopped = self::$stopRequested;
         if ($stopped && !$stopSent) {
-            self::stopThere($config);
+            self::tryStopThere($config);
         }
         if (self::detached() && !$stopped && $state['exitcode'] === 0) {
             echo "composer bot-remote sync brings its games back, whenever\n";
@@ -245,32 +245,53 @@ final class BotRemote
     }
 
     /**
-     * `composer bot-remote stop`: stops this project's run playing there,
-     * detached or one whose end this computer missed. Its finished games stay
-     * in the log there, for `sync`.
+     * `composer bot-remote stop`: ends this project's run playing there, detached or one whose end
+     * this computer missed, and brings back its games and coverage.
      */
     private static function stop(): void
     {
         $config = self::locate(self::ready());
-        $out    = self::capture(self::ssh($config, implode("\n", [
-            'pids=$(' . self::ownRuns($config['dir']) . ')',
-            'if [ -n "$pids" ]; then kill $pids; echo stopped; fi',
-        ]))) ?? throw new \RuntimeException("Cannot log in to {$config['target']}");
-        echo $out === 'stopped'
-            ? "Stopped the run on {$config['target']}: composer bot-remote sync brings back its finished games\n"
-            : "Nothing plays on {$config['target']}\n";
+        if (!self::stopThere($config)) {
+            echo "Nothing plays on {$config['target']}\n";
+
+            return;
+        }
+        self::sync();
+    }
+
+    /** @param array<string, mixed> $config */
+    private static function tryStopThere(array $config): void
+    {
+        echo "\n";
+        try {
+            self::stopThere($config);
+        } catch (\RuntimeException $e) {
+            fwrite(STDERR, $e->getMessage() . "\n");
+        }
     }
 
     /**
-     * Ends the run there: the games being played are lost, the finished ones
-     * are in its log already.
+     * Asks the run there to end ({@see BotRuns::stopFile()}) and waits until it has: the games
+     * being played are lost, the finished ones are in its log already, and its reports get written.
      *
      * @param array<string, mixed> $config
+     * @return bool whether anything was playing
      */
-    private static function stopThere(array $config): void
+    private static function stopThere(array $config): bool
     {
-        echo "\nStopping the run on {$config['target']}\n";
-        exec(self::ssh($config, 'pids=$(' . self::ownRuns($config['dir']) . '); [ -n "$pids" ] && kill $pids; sleep 1'));
+        $runs = self::ownRuns($config['dir']);
+        $out  = self::capture(self::ssh($config, implode("\n", [
+            '[ -n "$(' . $runs . ')" ] || exit 0',
+            'cd ' . escapeshellarg($config['dir']) . ' && mkdir -p tools/bot-runs && touch tools/bot-runs/stop && echo stopping',
+        ]))) ?? throw new \RuntimeException("Cannot log in to {$config['target']}");
+        if ($out !== 'stopping') {
+            return false;
+        }
+        echo "Stopping the run on {$config['target']}: waiting for it to write its reports\n";
+        self::capture(self::ssh($config, 'while [ -n "$(' . $runs . ')" ]; do sleep 2; done'))
+            ?? throw new \RuntimeException("Lost {$config['target']} while the run was ending: composer bot-remote sync brings it back");
+
+        return true;
     }
 
     private static function set(string $target): void

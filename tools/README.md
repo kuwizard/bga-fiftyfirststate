@@ -122,11 +122,13 @@ its address changes, the local network is scanned for it). Then `BOT_FORCE_REMOT
 composer bot-remote set user@host                                  # once
 BOT_DETACH=1 BOT_FORCE_REMOTE=1 BOT_SEEDS=1-150 composer bot       # leave it playing there
 composer bot-remote sync                                           # bring back what it has played; safe to repeat
-composer bot-remote stop                                           # stop it
+composer bot-remote stop                                           # stop it, keeping its coverage
 ```
 
-Without `BOT_DETACH=1` the run is followed here, and Ctrl-C stops it there. Starting a run there
-stops this project's previous one. The other computer needs git, PHP, Composer and a MySQL 8.4
+Without `BOT_DETACH=1` the run is followed here, and Ctrl-C stops it there. Stopping it either way
+leaves a file (`tools/bot-runs/stop`) that ends the games at their next move and skips the rest,
+so the run still writes its coverage report; `stop` then brings everything back. Starting a run
+there kills this project's previous one, whose coverage is lost. The other computer needs git, PHP, Composer and a MySQL 8.4
 server; `tools/harness/start-db.sh` there uses one already up, whoever started it. An Ubuntu
 computer is set up by one script, safe to run again:
 `ssh user@host 'bash -s' < tools/harness/setup-bot-linux.sh`. Bots of other projects on the same

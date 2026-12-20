@@ -24,6 +24,23 @@ final class BotRuns
         return getenv('BOT_RUNS_DIR') ?: dirname(__DIR__, 3) . '/tools/bot-runs';
     }
 
+    /**
+     * While this file is there, the run ends early: games being played stop at their next move and
+     * the rest are skipped, so ParaTest still finishes and writes its coverage. The next run
+     * removes it.
+     */
+    public static function stopFile(): string
+    {
+        return self::dir() . '/stop';
+    }
+
+    public static function stopRequested(): bool
+    {
+        clearstatcache(true, self::stopFile());
+
+        return is_file(self::stopFile());
+    }
+
     /** `BOT_CODE` names it where the working tree arrived as a commit of its own (BotRemote). */
     public static function code(): string
     {
