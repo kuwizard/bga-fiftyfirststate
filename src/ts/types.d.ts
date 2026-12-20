@@ -93,7 +93,7 @@ interface FsPlayer extends Player {
     locations: Record<FsFactionRow, FsLocation[]>;
     /** Faction action number => what was spent on it */
     usedFactionActions: FsIdMap<FsPhpArray<FsResourceName>>;
-    dealsResources: FsResourceAmounts;
+    dealsResources: FsResourceAmounts | never[];
     /** Empty for every player but the viewer */
     connections: FsConnection[];
     isFirst: boolean;
@@ -110,6 +110,9 @@ interface FsGamedatas extends Gamedatas<FsPlayer> {
 }
 
 // ---- State args ----
+
+/** A private key replaces the public one of the same name */
+type FsWithPrivate<T extends { _private?: object }> = Omit<T, keyof NonNullable<T['_private']>> & NonNullable<T['_private']>;
 
 /** Player id => whether they will play their next turn; only players who have not passed */
 type FsWillPlayNextTurn = FsIdMap<boolean>;

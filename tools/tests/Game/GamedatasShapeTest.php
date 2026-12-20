@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  * beside an object, and `[]` is an array that was always empty.
  *
  * `UPDATE_SNAPSHOTS=1` writes the snapshots afresh: review the diff before staging it.
+ * `PAYLOADS_DIR=<dir>` also writes each payload there, for tools/typecheck.mjs.
  */
 final class GamedatasShapeTest extends TestCase
 {
@@ -90,7 +91,9 @@ final class GamedatasShapeTest extends TestCase
         // A method with several ways in yields once at each
         foreach ($this->$method() as $pId) {
             $this->assertSame($state, $this->state());
-            $shapes[] = self::shape($this->h->loadPage($pId)['args']);
+            $args = $this->h->loadPage($pId)['args'];
+            self::dump("args-{$state}", $args);
+            $shapes[] = self::shape($args);
             $this->h->dropTable();
         }
 
@@ -103,9 +106,23 @@ final class GamedatasShapeTest extends TestCase
     private function everyonesPage(int $players): array
     {
         return array_map(
-            fn(int $viewer) => self::shape($this->h->loadPage($viewer)['gamedatas']),
+            function (int $viewer): string|array {
+                $gamedatas = $this->h->loadPage($viewer)['gamedatas'];
+                self::dump('gamedatas', $gamedatas);
+
+                return self::shape($gamedatas);
+            },
             [...$this->playerIds($players), Watch::SPECTATOR],
         );
+    }
+
+    private static function dump(string $name, array $payload): void
+    {
+        $dir = getenv('PAYLOADS_DIR');
+        if ($dir !== false) {
+            $number = count(glob("{$dir}/{$name}.*.json"));
+            file_put_contents("{$dir}/{$name}.{$number}.json", json_encode($payload, JSON_PRETTY_PRINT));
+        }
     }
 
     private function actionTurn(int $players = 2, int $seed = 1): void

@@ -162,6 +162,13 @@ arrangers (`giveGoods`, `toHand`, `toDeal`, `build`, `deckTop`, `setFaction`), `
 - `Checks/Payloads`, on every notification and page load: nobody is sent a card from the deck or from
   another player's hand, a notification stays under 8 KB and a request under 128 KB.
 
+## Type check (`tools/typecheck.mjs`)
+
+`composer typecheck`, also the last step of `composer test`: type-checks `src/ts/` and, against
+`src/ts/types.d.ts`, every `getAllDatas()` and state args payload `GamedatasShapeTest` builds, so a
+PHP payload change the client's types do not know fails here. Needs the test database, Node and the
+root `npm install`. Notification args are not checked.
+
 ## The BGA client in a browser (`tools/bga-client/`)
 
 BGA's own client code, run against the harness by a small local server: the game page is
@@ -180,7 +187,7 @@ npm run serve                        # then http://127.0.0.1:8096/
 **Capture.** `npm run capture` opens Chrome with a profile of its own (`.profile/`): sign in
 to Studio there (only the first time), open a 51st State table, let it load fully, then press
 Enter in the terminal. The files land in `cache/<release>/` (gitignored: BGA's code, never
-committed).
+committed). A capture taken while the client was still a dojo one is refused: take a new one.
 
 **Play.** The start page makes a table (2–4 players, New Era or Base) and opens it as the
 first player. The bar under the game opens another player's tab, runs a `debug_*` function

@@ -24,8 +24,10 @@
         "phpstan": "phpstan analyse --memory-limit=1G",
         "test": [
             "@putenv XDEBUG_MODE=off",
-            "paratest -c tools/tests/phpunit.xml --functional"
+            "paratest -c tools/tests/phpunit.xml --functional",
+            "@typecheck"
         ],
+        "typecheck": "node tools/typecheck.mjs",
         "test-fast": [
             "@putenv XDEBUG_MODE=off",
             "paratest -c tools/tests/phpunit.xml --functional --exclude-testsuite slow"

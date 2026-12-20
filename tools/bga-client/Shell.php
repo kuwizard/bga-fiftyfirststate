@@ -14,9 +14,6 @@ use BgaTools\Harness\Jsonc;
  * (`frame.html` of a capture, see capture.mjs; never committed) with the
  * harness's table in it instead of Studio's:
  * - BGA's files load from the local cache, the game's from the repository;
- * - the frame loads the client as the ES module `modules/js/Game.js`;
- * - `#game_play_area` is emptied of what BGA rendered there for Studio: the
- *   game's client builds it ({@see emptyGameArea()});
  * - analytics and the cookie banner go;
  * - the frame runs inside {@see Tableview}, as inside Studio's `/tableview`;
  * - `gameui.completesetup()` gets the harness's gamedatas for `$playerId`,
@@ -45,11 +42,10 @@ final class Shell
     public function page(int $playerId): string
     {
         $html = file_get_contents("{$this->capture->dir}/frame.html");
+        $this->requireEsModule($html);
         $html = $this->rewriteUrls($html);
         $html = $this->dropScripts($html);
         $html = $this->neutralizeConfig($html);
-        $html = $this->useEsModule($html);
-        $html = $this->emptyGameArea($html);
         $html = $this->replaceSetup($html, $playerId);
         $html = $this->hideMainSiteButtons($html);
 
@@ -145,34 +141,14 @@ final class Shell
         }, $html, 1);
     }
 
-    /**
-     * BGA's server writes into the frame how to load the game's client. A capture
-     * made while the game was still a dojo one says the old way.
-     */
-    private function useEsModule(string $html): string
+    /** BGA's server writes into the frame how to load the game's client. */
+    private function requireEsModule(string $html): void
     {
-        if (!str_contains($html, 'const esModule = ')) {
-            throw new \RuntimeException('No esModule flag in the captured frame: BGA changed its page');
+        if (!str_contains($html, 'const esModule = true;')) {
+            throw new \RuntimeException(
+                "Capture {$this->capture->release} is not of the ES-module client: run `npm run capture` in tools/bga-client",
+            );
         }
-
-        return str_replace('const esModule = false;', 'const esModule = true;', $html);
-    }
-
-    /**
-     * The captured frame may hold a `.tpl` as Studio rendered it then. The game
-     * has none: all that BGA itself puts here is the background.
-     */
-    private function emptyGameArea(string $html): string
-    {
-        $background = '<div id="game_play_area_background"></div>';
-        $start      = strpos($html, $background);
-        $end        = strpos($html, '</div><!-- game_play_area -->');
-        if ($start === false || $end === false || $end < $start) {
-            throw new \RuntimeException('No #game_play_area in the captured frame: BGA changed its page');
-        }
-        $start += strlen($background);
-
-        return substr($html, 0, $start) . "\n" . substr($html, $end);
     }
 
     private function replaceSetup(string $html, int $playerId): string

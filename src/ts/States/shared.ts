@@ -1,8 +1,8 @@
 import type { Game } from '../Game.js';
 
 /** The viewer's private args over the public ones */
-export function withPrivate<T extends { _private?: object }>(args: T): T & NonNullable<T['_private']> {
-    return { ...args, ...args._private } as T & NonNullable<T['_private']>;
+export function withPrivate<T extends { _private?: object }>(args: T): FsWithPrivate<T> {
+    return { ...args, ...args._private } as FsWithPrivate<T>;
 }
 
 export function askToActivateAgain(game: Game, locationId: number | null): void {
