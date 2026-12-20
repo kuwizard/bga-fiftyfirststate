@@ -17,22 +17,22 @@ require_once __DIR__ . '/constants.inc.php';
 
 class Game extends Table
 {
-    use States\RoundTrait;
-    use States\DiscardCardsGameStartTrait;
-    use States\PhaseOneLookoutTrait;
-    use States\PhaseTwoProductionTrait;
-    use States\PhaseThreeActionTrait;
-    use States\PhaseFourCleanupTrait;
-    use States\ChooseResourceSourceTrait;
-    use States\ChooseResourceToStoreTrait;
-    use States\DevelopTrait;
-    use States\ChoosePlayerToStealTrait;
-    use States\ActivateSecondTimeTrait;
-    use States\ActivateProductionTrait;
-    use States\SpecificLocationsActionsTrait;
-    use States\ConfirmTurnEndTrait;
-    use States\ChooseFactionTrait;
-    use States\PlaceDefenceTrait;
+    use StateTraits\RoundTrait;
+    use StateTraits\DiscardCardsGameStartTrait;
+    use StateTraits\PhaseOneLookoutTrait;
+    use StateTraits\PhaseTwoProductionTrait;
+    use StateTraits\PhaseThreeActionTrait;
+    use StateTraits\PhaseFourCleanupTrait;
+    use StateTraits\ChooseResourceSourceTrait;
+    use StateTraits\ChooseResourceToStoreTrait;
+    use StateTraits\DevelopTrait;
+    use StateTraits\ChoosePlayerToStealTrait;
+    use StateTraits\ActivateSecondTimeTrait;
+    use StateTraits\ActivateProductionTrait;
+    use StateTraits\SpecificLocationsActionsTrait;
+    use StateTraits\ConfirmTurnEndTrait;
+    use StateTraits\ChooseFactionTrait;
+    use StateTraits\PlaceDefenceTrait;
     use Core\DebugTrait;
 
     public static $instance = null;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Bga\Games\Fiftyfirststate\States;
+namespace Bga\Games\Fiftyfirststate\StateTraits;
 
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
