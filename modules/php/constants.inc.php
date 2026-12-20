@@ -255,7 +255,7 @@ define('MERCHANTS_SIDE', 304);
 define('END_TURN_CONFIRMATION_PREFERENCE', 401);
 define('SCROLLABLE_ROWS_PREFERENCE', 402);
 
-// Must match the keys in gamepreferences.jsonc
+// The keys of gamepreferences.jsonc that the server reads; 101, animation speed, is the client's only
 const PLAYER_PREFERENCES = [
     NEW_YORK_PREFERENCE, APPALACHIAN_PREFERENCE, MUTANTS_PREFERENCE, MERCHANTS_PREFERENCE,
     NEW_YORK_SIDE, APPALACHIAN_SIDE, MUTANTS_SIDE, MERCHANTS_SIDE,

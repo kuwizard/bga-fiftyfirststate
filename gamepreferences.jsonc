@@ -1,4 +1,15 @@
 {
+  "101": {
+    "name": "Animation speed",
+    "needReload": false,
+    "values": {
+      "1": { "name": "Slow" },
+      "2": { "name": "Normal" },
+      "3": { "name": "Fast" },
+      "4": { "name": "Very fast" }
+    },
+    "default": 2
+  },
   "201": {
     "name": "New York priority",
     "values": [

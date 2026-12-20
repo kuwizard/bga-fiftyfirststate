@@ -1,5 +1,5 @@
 import { Actions } from './actions.js';
-import { wait } from './anim.js';
+import { initAnimationSpeed, PREFERENCE_ANIMATION_SPEED, setAnimationSpeed, wait } from './anim.js';
 import { Board } from './board.js';
 import { debug } from './debug.js';
 import { FactionBoards } from './factionBoard.js';
@@ -66,6 +66,7 @@ export class Game {
     }
     setup(gamedatas) {
         debug('SETUP', gamedatas);
+        initAnimationSpeed(this.bga);
         this.model = new Model(this.bga, gamedatas);
         this.actions = new Actions(this.bga, this.model);
         this.selection = new Selection(this.model, this.actions);
@@ -84,7 +85,11 @@ export class Game {
         this.board.watchResize();
         if (gamedatas.lastRound)
             this.board.showLastRound();
-        this.bga.userPreferences.onChange = (prefId, value) => this.factions.preferenceChanged(prefId, value);
+        this.bga.userPreferences.onChange = (prefId, value) => {
+            if (prefId === PREFERENCE_ANIMATION_SPEED)
+                setAnimationSpeed(value);
+            this.factions.preferenceChanged(prefId, value);
+        };
         this.bga.notifications.setupPromiseNotifications({ minDuration: 1, minDurationNoText: 1, logger: debug });
     }
     bgaFormatText(log, args) {
