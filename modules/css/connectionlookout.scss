@@ -2,7 +2,7 @@
   display: flex;
   justify-content: flex-start;
   height: 275px;
-  transition: height 500ms;
+  transition: height calc(500ms * var(--am));
   align-items: center;
   font-weight: 700;
 
@@ -44,7 +44,7 @@
     box-shadow: rgba(0, 0, 0, 0.55) 0 0 2px;
     border-radius: 8px;
     margin: 0 5px;
-    transition: transform 0.5s;
+    transition: transform calc(0.5s * var(--am));
 
     svg {
       width: 31px;

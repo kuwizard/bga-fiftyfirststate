@@ -4,11 +4,11 @@
         "module": "ES2022",
         "moduleResolution": "bundler",
         "strict": true,
-        "outDir": ".",
-        "rootDir": ".",
+        "outDir": "modules/js",
+        "rootDir": "src/ts",
         "removeComments": true,
         "lib": ["DOM", "ESNext"]
     },
-    "include": ["*.d.ts", "modules/js/**/*.ts"],
+    "include": ["*.d.ts", "src/ts/**/*.ts"],
     "exclude": ["node_modules"]
 }

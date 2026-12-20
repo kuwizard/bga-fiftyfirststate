@@ -486,3 +486,34 @@ interface FsNotifications {
     locationDefended: FsLocationDefendedArgs;
     passStatusChanged: FsPassStatusChangedArgs;
 }
+
+// ---- Client ----
+
+type FsBga = Bga<FsPlayer, FsGamedatas>;
+
+// bga-framework.d.ts leaves out the hook dojo calls when an animation finishes
+interface DojoAnimation {
+    onEnd: (...args: unknown[]) => void;
+}
+
+interface FsSlideOptions {
+    duration?: number;
+    delay?: number;
+    destroy?: boolean;
+    attach?: boolean;
+    changeParent?: boolean;
+    pos?: { x: number; y: number } | null;
+    className?: string;
+    from?: HTMLElement | null;
+    clearPos?: boolean;
+    phantom?: boolean;
+    phantomStart?: boolean;
+    phantomEnd?: boolean;
+    targetPos?: number | 'first' | 'last';
+}
+
+/** A Location as drawn; a face-down or empty card has no id of its own */
+type FsLocationView = Partial<FsLocation>;
+
+/** Location id => whether choosing it draws a card; [] allows none */
+type FsAllowedLocations = FsIdMap<boolean> | never[];

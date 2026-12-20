@@ -353,7 +353,7 @@
 .locationWrapper {
   position: relative;
   border-radius: 8px;
-  transition: transform 0.5s;
+  transition: transform calc(0.5s * var(--am));
 }
 .locationWrapper.placeholder {
   background-color: gray;
@@ -867,12 +867,12 @@
   }
 }
 .justPicked:not(:hover) {
-  animation: justPicked 3s;
+  animation: justPicked calc(3s * var(--am));
   animation-iteration-count: 2;
 }
 
 .justPickedSlide:not(:hover) {
-  animation: justPickedSlide 1.5s;
+  animation: justPickedSlide calc(1.5s * var(--am));
   z-index: 2;
 }
 
@@ -967,7 +967,7 @@
   align-items: center;
   margin-bottom: 8px;
   width: 100%;
-  transition: max-height 500ms;
+  transition: max-height calc(500ms * var(--am));
   max-height: 235px;
 }
 #hand #handLocations.notTooManyChildren {
@@ -981,7 +981,7 @@
   display: flex;
   justify-content: center;
   width: 100%;
-  transition: max-height 500ms;
+  transition: max-height calc(500ms * var(--am));
   max-height: 180px;
   gap: 5px;
 }
@@ -996,7 +996,7 @@
   display: flex;
   justify-content: flex-start;
   height: 275px;
-  transition: height 500ms;
+  transition: height calc(500ms * var(--am));
   align-items: center;
   font-weight: 700;
 }
@@ -1029,7 +1029,7 @@
   box-shadow: rgba(0, 0, 0, 0.55) 0 0 2px;
   border-radius: 8px;
   margin: 0 5px;
-  transition: transform 0.5s;
+  transition: transform calc(0.5s * var(--am));
 }
 #deckConnectionsBlock #collapseButton svg {
   width: 31px;
@@ -1134,7 +1134,7 @@
   height: 15px;
   background: #fff;
   border-radius: 9px;
-  transition: 0.3s;
+  transition: calc(0.3s * var(--am));
 }
 #factionChooser input:checked + label:after {
   left: calc(100% - 2px);
@@ -1473,7 +1473,7 @@
 }
 
 .fadeout {
-  animation: fadeout 0.6s;
+  animation: fadeout calc(0.6s * var(--am));
   animation-fill-mode: forwards;
 }
 
@@ -1552,18 +1552,22 @@
   scrollbar-width: none;
   margin: 0;
   padding: 7px 0 9px 0;
-  /* Hide left fade when scrolled all the way left */
-  transition: padding 0.5s ease;
 }
 .scrollable #hand #handLocations.mask-hide-right {
   mask-image: var(--mask-fade-left);
   mask-size: 100% 100%;
   padding: 7px 15px 9px 0;
 }
+.scrollable #hand #handLocations {
+  /* Hide left fade when scrolled all the way left */
+}
 .scrollable #hand #handLocations.mask-hide-left {
   mask-image: var(--mask-fade-right);
   mask-size: 100% 100%;
   padding: 12px 0 12px 15px;
+}
+.scrollable #hand #handLocations {
+  transition: padding calc(0.5s * var(--am)) ease;
 }
 .scrollable .factionBoard .cardsBlock:not(.cardsBlock.notTooManyChildren) .locationWrapper, .scrollable #handLocations:not(#handLocations.notTooManyChildren) .locationWrapper {
   width: auto;
@@ -1575,6 +1579,11 @@
 .mobile_version #toTop {
   bottom: 70px;
   right: 40px;
+}
+
+/* Multiplier of every animation time, here and in the client */
+:root {
+  --am: 1;
 }
 
 /*# sourceMappingURL=fiftyfirststate.css.map */

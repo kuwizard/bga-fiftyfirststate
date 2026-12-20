@@ -32,7 +32,7 @@
     height: 15px;
     background: #fff;
     border-radius: 9px;
-    transition: 0.3s;
+    transition: calc(0.3s * var(--am));
   }
 
   input:checked + label:after {

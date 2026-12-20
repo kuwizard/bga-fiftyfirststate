@@ -1,7 +1,8 @@
 # Local only, never tracked
 doc/
 img/
-src/
+src/*
+!src/ts/
 
 # IDE and assistant config
 .idea/

@@ -5,7 +5,7 @@
 .locationWrapper {
   position: relative;
   border-radius: 8px;
-  transition: transform 0.5s;
+  transition: transform calc(0.5s * var(--am));
 
   &.placeholder {
     background-color: gray;
@@ -128,12 +128,12 @@
 }
 
 .justPicked:not(:hover) {
-  animation: justPicked 3s;
+  animation: justPicked calc(3s * var(--am));
   animation-iteration-count: 2;
 }
 
 .justPickedSlide:not(:hover) {
-  animation: justPickedSlide 1.5s;
+  animation: justPickedSlide calc(1.5s * var(--am));
   z-index: 2;
 }
 
