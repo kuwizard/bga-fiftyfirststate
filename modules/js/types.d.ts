@@ -1,0 +1,488 @@
+// What PHP sends to the client: getAllDatas(), state args and notification args.
+// An empty PHP map arrives as [], which reads like an empty object.
+
+/** '' is a Deal in spend requirements, 'multi' is "any main resource or a card". */
+type FsResourceName =
+    | 'fuel'
+    | 'gun'
+    | 'iron'
+    | 'brick'
+    | 'worker'
+    | 'arrowGrey'
+    | 'arrowRed'
+    | 'arrowBlue'
+    | 'arrowUni'
+    | 'ammo'
+    | 'defence'
+    | 'devel'
+    | 'card'
+    | 'score'
+    | 'multi'
+    | '';
+
+type FsFactionRow = 'production' | 'feature' | 'actions';
+
+type FsLocationAction = 'raze' | 'deal' | 'build';
+
+type FsDevelopResource = 'brick' | 'development' | 'ammo';
+
+/** A PHP array whose keys may have gaps: a list when they run 0..n, an object otherwise. */
+type FsPhpArray<T> = T[] | { [key: number]: T };
+
+type FsIdMap<T> = { [id: number]: T };
+
+type FsResourceAmounts = Partial<Record<FsResourceName, number>>;
+
+// ---- Models ----
+
+interface FsLocationText {
+    type: string;
+    description: string;
+    bbonus: string;
+    bonusDescription: string;
+    mayBeActivated: string;
+}
+
+interface FsLocation {
+    id: number;
+    sprite: number;
+    isRuined: boolean;
+    name: string;
+    text: FsLocationText;
+    expansion: number;
+    isDefended: boolean;
+    /** Goods on a storage Location, or what was spent on an activated one */
+    resources?: FsResourceName[];
+    /** Productions only */
+    isOpen?: boolean;
+}
+
+interface FsConnection {
+    id: number;
+    sprite: number;
+    name: string;
+    text: {
+        type: string;
+        description: string;
+    };
+}
+
+interface FsAct {
+    spendRequirements: FsResourceName[];
+    bonus: FsResourceName[];
+}
+
+interface FsFactionColor {
+    color: string;
+    /** 0-3 */
+    faction: number;
+    side: number;
+}
+
+// bga-framework.d.ts types score as string and PHP sends an int here: read it with Number()
+interface FsPlayer extends Player {
+    id: number;
+    no: number;
+    /** 0-3 */
+    faction: number;
+    factionSide: number;
+    resources: Record<Exclude<FsResourceName, 'score' | 'multi' | ''>, number>;
+    passed: boolean;
+    /** Empty for every player but the viewer */
+    hand: FsLocation[];
+    locations: Record<FsFactionRow, FsLocation[]>;
+    /** Faction action number => what was spent on it */
+    usedFactionActions: FsIdMap<FsPhpArray<FsResourceName>>;
+    dealsResources: FsResourceAmounts;
+    /** Empty for every player but the viewer */
+    connections: FsConnection[];
+    isFirst: boolean;
+}
+
+interface FsGamedatas extends Gamedatas<FsPlayer> {
+    firstPlayerId: number;
+    deck: number;
+    discard: number;
+    discardLastLocation: FsLocation | null;
+    /** Red, then blue */
+    connections: [FsConnection | null, FsConnection | null];
+    lastRound: boolean;
+}
+
+// ---- State args ----
+
+/** Player id => whether they will play their next turn; only players who have not passed */
+type FsWillPlayNextTurn = FsIdMap<boolean>;
+
+interface FsTurnArgs {
+    willPlayNextTurn: FsWillPlayNextTurn;
+}
+
+interface FsChooseFactionArgs extends FsTurnArgs {
+    prodActions: {
+        production: FsResourceAmounts;
+        order: FsResourceName[];
+    }[];
+    /** The viewer's preference id => value; absent for a spectator */
+    _private?: { [prefId: number]: string };
+}
+
+/** Also sent in discardCardsGameStart */
+interface FsConfirmTurnEndArgs {
+    mayPlaceDefence: boolean | null;
+    /** Seconds */
+    forceTimer: number | false;
+    willPlayNextTurn: FsWillPlayNextTurn | null;
+}
+
+interface FsPhaseOneLookoutChooseArgs {
+    locations: FsLocation[];
+    deckCount: number;
+}
+
+interface FsPhaseThreeActionArgs extends FsTurnArgs {
+    spendWorkers: boolean;
+    factionActions: boolean;
+    /** Location id => whether using it draws a card; the active player's copy is in _private */
+    locations: FsIdMap<boolean>;
+    otherPlayersLocations: FsIdMap<boolean>;
+    /** Player id => what their open Productions give */
+    otherPlayersResources: FsIdMap<FsResourceName[]>;
+    develop: Record<FsDevelopResource, boolean>;
+    connectionsToTake: number[];
+    connectionsToPlay: number[];
+    placeDefence: boolean;
+    _private?: {
+        locations: FsIdMap<boolean>;
+        connectionsToPlay: number[];
+        develop: Record<FsDevelopResource, boolean>;
+    };
+}
+
+interface FsFactionActionsArgs extends FsTurnArgs {
+    /** Action number => action; 10 is "spend workers" */
+    actions: FsPhpArray<FsAct>;
+}
+
+interface FsLocationActionsArgs extends FsTurnArgs {
+    id: null;
+    actions: never[];
+    locationActionsLexemes: Record<FsLocationAction, string>;
+    _private?: {
+        id: number;
+        /** A key per possible action => whether it draws a card */
+        actions: Partial<Record<FsLocationAction, boolean>>;
+    };
+}
+
+interface FsChooseResourceSourceArgs extends FsTurnArgs {
+    resourceIcon: FsResourceName;
+    resourcesList: FsResourceName[];
+    spendText: string;
+    sources: {
+        faction?: true;
+        /** Resource type that may be spent instead */
+        joker?: number;
+        jokerIcon?: FsResourceName;
+        locations?: FsLocation[];
+        locationsWithJoker?: FsLocation[];
+    };
+}
+
+interface FsChooseResourceToStoreArgs extends FsTurnArgs {
+    /** The active player's only */
+    _private?: FsResourceName[];
+}
+
+interface FsDevelopChooseFromHandArgs extends FsTurnArgs {
+    possibleHandIds: never[];
+    _private?: {
+        possibleHandIds: FsIdMap<boolean>;
+    };
+}
+
+interface FsDevelopChooseDestinationArgs extends FsTurnArgs {
+    newLocationId: null;
+    possibleDestinations: never[];
+    _private?: {
+        newLocationId: number;
+        possibleDestinations: FsIdMap<boolean>;
+    };
+}
+
+interface FsOpenProductionOrRazeArgs extends FsTurnArgs {
+    locationId: number;
+    raze: boolean;
+    openProd: boolean;
+}
+
+/** PHP sends [] while the Stack has already moved on */
+interface FsChoosePlayerToStealArgs {
+    players?: {
+        playerId: number;
+        playerName: string;
+        resources: FsResourceName[];
+    }[];
+    willPlayNextTurn?: FsWillPlayNextTurn;
+}
+
+/** PHP sends [] while the Stack has already moved on */
+interface FsChooseResourceToStealArgs {
+    playerId?: number;
+    player_name?: string;
+    resources?: FsResourceName[];
+    willPlayNextTurn?: FsWillPlayNextTurn;
+}
+
+/** chooseResourceToSpend and chooseDealToLose */
+interface FsChooseResourceArgs extends FsTurnArgs {
+    resources: FsResourceName[];
+}
+
+/** activateSecondTime and activateSpendWorkersAgain */
+interface FsActivateSecondTimeArgs extends FsTurnArgs {
+    locationId: number | null;
+}
+
+/** activateProduction and placeDefence: Location id => whether choosing it draws a card */
+interface FsChooseLocationArgs extends FsTurnArgs {
+    locations: FsIdMap<boolean>;
+}
+
+interface FsStateArgs {
+    chooseFaction: FsChooseFactionArgs;
+    discardCardsGameStart: FsConfirmTurnEndArgs;
+    phaseOneLookoutChoose: FsPhaseOneLookoutChooseArgs;
+    phaseThreeAction: FsPhaseThreeActionArgs;
+    spendWorkers: null;
+    factionActions: FsFactionActionsArgs;
+    locationActions: FsLocationActionsArgs;
+    discardLocationForResources: null;
+    chooseResourceSource: FsChooseResourceSourceArgs;
+    chooseResourceToStore: FsChooseResourceToStoreArgs;
+    developChooseFromHand: FsDevelopChooseFromHandArgs;
+    developChooseDestination: FsDevelopChooseDestinationArgs;
+    openProductionOrRaze: FsOpenProductionOrRazeArgs;
+    choosePlayerToSteal: FsChoosePlayerToStealArgs;
+    chooseResourceToSteal: FsChooseResourceToStealArgs;
+    chooseResourceToSpend: FsChooseResourceArgs;
+    chooseDealToLose: FsChooseResourceArgs;
+    activateSecondTime: FsActivateSecondTimeArgs;
+    activateSpendWorkersAgain: FsActivateSecondTimeArgs;
+    activateProduction: FsChooseLocationArgs;
+    placeDefence: FsChooseLocationArgs;
+    confirmTurnEnd: FsConfirmTurnEndArgs;
+    studioGameOver: null;
+}
+
+// ---- Notification args ----
+
+interface FsPlayerNotifArgs {
+    player_id: number;
+    player_name: string;
+}
+
+interface FsVictimNotifArgs {
+    victim_id: number;
+    victim_name: string;
+}
+
+interface FsResourcesChangedArgs extends FsPlayerNotifArgs {
+    /** New totals of the resources that changed */
+    resources: FsResourceAmounts;
+}
+
+interface FsResourcesLocationChangedArgs extends FsPlayerNotifArgs {
+    locationId: number;
+    resourceName: FsResourceName;
+}
+
+/** Sent to the drawing player only */
+interface FsLocationsDrawnArgs extends FsPlayerNotifArgs {
+    /** Position in hand => Location */
+    new: FsPhpArray<FsLocation>;
+    disableAnimation: boolean;
+}
+
+interface FsDeckChangedArgs {
+    deckCount: number;
+}
+
+interface FsLocationPickedArgs extends FsPlayerNotifArgs {
+    newPosition: number;
+    source: string;
+    location: FsLocation;
+    locationName: string;
+}
+
+interface FsResourcesSpentFactionArgs extends FsPlayerNotifArgs {
+    /** Faction action number */
+    order: number;
+    resources: FsResourceName[];
+}
+
+interface FsLocationBuiltArgs extends FsPlayerNotifArgs {
+    location: FsLocation;
+    locationName: string;
+    /** The Location developed over */
+    location2: FsLocation | null;
+    locationName2?: string;
+    factionRow: FsFactionRow;
+    factionRowName: string;
+    spendList: FsResourceName[];
+    resourcesList: FsResourceName[] | null;
+}
+
+interface FsLocationDealMadeArgs extends FsPlayerNotifArgs {
+    location: FsLocation;
+    locationName: string;
+    spendList: FsResourceName[];
+    resource: FsResourceName;
+    resourcesList: FsResourceName[];
+}
+
+/** A discard, or a raze from hand */
+interface FsLocationDiscardedArgs extends FsPlayerNotifArgs {
+    location: FsLocation;
+    locationName: string;
+    newDiscardCount: number;
+    /** Discard only */
+    discardResources?: boolean;
+    /** Raze only */
+    spendList?: FsResourceName[];
+    /** Raze only */
+    resourcesList?: FsResourceName[];
+}
+
+interface FsResourcesPlacedOnLocationArgs extends FsPlayerNotifArgs {
+    id: number;
+    resources: FsResourceName[];
+    resourcesList: FsResourceName[];
+    /** Set for a building bonus only */
+    location: FsLocation | null;
+    locationName: string | null;
+}
+
+interface FsLocationRuinedArgs extends FsPlayerNotifArgs, FsVictimNotifArgs {
+    location: FsLocation;
+    locationName: string;
+    spendList: FsResourceName[];
+    resourcesList: FsResourceName[];
+    /** The owner's bonus */
+    resourcesList2: FsResourceName[];
+}
+
+interface FsConnectionTakenArgs extends FsPlayerNotifArgs {
+    id: number;
+    deckName: string;
+    spendList: FsResourceName[];
+}
+
+interface FsConnectionPlayedArgs extends FsPlayerNotifArgs {
+    id: number;
+    spendList: FsResourceName[];
+    resourcesList: FsResourceName[];
+}
+
+interface FsConnectionDiscardedArgs extends FsPlayerNotifArgs {
+    id: number;
+}
+
+interface FsNewConnectionsArgs {
+    connections: FsConnection[];
+}
+
+interface FsPlayerGotResourcesFromStorageArgs extends FsPlayerNotifArgs {
+    location: FsLocation;
+    locationName: string;
+    /** Amounts gained, not totals */
+    resources: FsResourceAmounts;
+}
+
+interface FsLastRoundArgs extends FsPlayerNotifArgs {
+    scoreIcon: string;
+}
+
+interface FsDealDiscardedArgs extends FsPlayerNotifArgs {
+    discarded: FsLocation;
+    newDiscardCount: number;
+    resourceRemoved: FsResourceName;
+}
+
+interface FsLocationsReshuffleArgs {
+    deckCount: number;
+    discardCount: number;
+}
+
+/** Log line only: which fields come depends on the sentence */
+interface FsMessageArgs {
+    player_id?: number;
+    player_name?: string;
+    victim?: null;
+    victim_id?: number;
+    victim_name?: string;
+    location?: FsLocation;
+    locationName?: string;
+    from?: string;
+    spendList?: FsResourceName[];
+    resourcesList?: FsResourceName[];
+    dealResource?: FsResourceName[] | null;
+}
+
+interface FsEndOfGameVPGainedArgs extends FsPlayerNotifArgs {
+    amount: number;
+    total: number;
+    resourcesList: FsResourceName[];
+}
+
+interface FsPlayerPhaseTwoProductionArgs extends FsPlayerNotifArgs {
+    resourcesList: FsResourceName[];
+}
+
+/** Player id => their faction */
+type FsApplyFactionsArgs = FsIdMap<FsFactionColor>;
+
+interface FsLocationDefendedArgs extends FsPlayerNotifArgs {
+    location: FsLocation;
+    locationName: string;
+    spendList: FsResourceName[];
+}
+
+/** Sent to that player only */
+interface FsPassStatusChangedArgs {
+    status: boolean;
+}
+
+/** Notification name => args */
+interface FsNotifications {
+    resourcesChanged: FsResourcesChangedArgs;
+    resourcesLocationChanged: FsResourcesLocationChangedArgs;
+    locationsDrawn: FsLocationsDrawnArgs;
+    deckChanged: FsDeckChangedArgs;
+    locationPicked: FsLocationPickedArgs;
+    resourcesSpentFaction: FsResourcesSpentFactionArgs;
+    locationBuilt: FsLocationBuiltArgs;
+    locationDealMade: FsLocationDealMadeArgs;
+    locationDiscarded: FsLocationDiscardedArgs;
+    resourcesPlacedOnLocation: FsResourcesPlacedOnLocationArgs;
+    locationRuined: FsLocationRuinedArgs;
+    connectionTaken: FsConnectionTakenArgs;
+    connectionPlayed: FsConnectionPlayedArgs;
+    connectionDiscarded: FsConnectionDiscardedArgs;
+    newConnections: FsNewConnectionsArgs;
+    playerPassed: FsPlayerNotifArgs;
+    playerGotResourcesFromStorage: FsPlayerGotResourcesFromStorageArgs;
+    playersResetAllResources: never[];
+    lastRound: FsLastRoundArgs;
+    removeLastRound: never[];
+    dealDiscarded: FsDealDiscardedArgs;
+    locationsReshuffle: FsLocationsReshuffleArgs;
+    studioReload: never[];
+    message: FsMessageArgs;
+    endOfGameVPGained: FsEndOfGameVPGainedArgs;
+    playerPhaseTwoProduction: FsPlayerPhaseTwoProductionArgs;
+    firstPlayerChanged: FsPlayerNotifArgs;
+    applyFactions: FsApplyFactionsArgs;
+    locationDefended: FsLocationDefendedArgs;
+    passStatusChanged: FsPassStatusChangedArgs;
+}
