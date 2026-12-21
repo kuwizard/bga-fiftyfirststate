@@ -56,6 +56,45 @@ final class DebugUndoTest extends TestCase
         $this->h->debug(self::A, 'debug_undo');
     }
 
+    /** Placing a Shield, taking it back with debug_undo and playing on: Reset turn is still the turn's beginning. */
+    public function testResetTurnAfterADebugUndoGoesToTheStartOfTheTurn(): void
+    {
+        $this->startGame(2, BASE_GAME, environment: 'studio');
+        $this->setFaction(self::A, FACTION_NEW_YORK);
+        $this->toActionPhase(self::A);
+        $school = $this->build(self::A, CARD_SCHOOL);
+        $this->giveGoods(self::A, ['defence' => 2]);
+        $goods = $this->goods(self::A);
+
+        $this->actAs(self::A, 'actEnablePlaceDefenceState');
+        $this->actAs(self::A, 'actPlaceDefence', ['id' => $school]);
+        $this->h->debug(self::A, 'debug_undo');
+        $this->assertSame('placeDefence', $this->state());
+        $this->actAs(self::A, 'actPlaceDefence', ['id' => $school]);
+        $take = $this->h->loadPage(self::A)['args']['connectionsToTake'][0];
+        $this->actAs(self::A, 'actTakeConnection', ['id' => $take]);
+        $this->actAs(self::A, 'actResetTurn');
+
+        $this->assertSame('phaseThreeAction', $this->state());
+        $this->assertSame($goods, $this->goods(self::A));
+    }
+
+    /** Going back past the start of the turn moves the undo point there: Reset turn does not return to the later turn. */
+    public function testDebugUndoPastTheStartOfTheTurnMovesTheResetPoint(): void
+    {
+        $this->startGame(2, BASE_GAME, environment: 'studio');
+        $this->toActionPhase(self::A);
+        $this->actAs(self::A, 'actActionPass');
+        $this->assertSame(self::B, $this->active());
+
+        $this->h->debug(self::B, 'debug_undo');
+        $this->assertSame(self::A, $this->active());
+        $this->actAs(self::A, 'actResetTurn');
+
+        $this->assertSame('phaseThreeAction', $this->state());
+        $this->assertSame(self::A, $this->active());
+    }
+
     /** Two players, one of them at 25 VP, both pass: B's pass is the last action. */
     private function toLastPass(): void
     {

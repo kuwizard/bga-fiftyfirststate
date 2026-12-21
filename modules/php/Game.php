@@ -32,7 +32,6 @@ class Game extends Table
     use StateTraits\SpecificLocationsActionsTrait;
     use StateTraits\ConfirmTurnEndTrait;
     use StateTraits\ChooseFactionTrait;
-    use StateTraits\PlaceDefenceTrait;
     use Core\DebugTrait;
 
     public static $instance = null;

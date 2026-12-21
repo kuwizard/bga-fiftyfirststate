@@ -173,7 +173,7 @@ trait ChooseResourceSourceTrait
                 );
             }
             if ($gotNewLocations || $this->gotNewLocations($ctx)) {
-                $this->undoSavepoint();
+                Snapshots::savepoint();
             } else {
                 if (Stack::isSomeAtomsIn([ST_ACTIVATE_SECOND_TIME, ST_ACTIVATE_SPEND_WORKERS_AGAIN])) {
                     Globals::setAddConfirmTurnEnd(true);

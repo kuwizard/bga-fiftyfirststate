@@ -289,15 +289,6 @@ $machinestates = [
         'possibleactions' => ['actActivateProduction', 'actUndo'],
     ],
 
-    ST_PLACE_DEFENCE => [
-        'name' => 'placeDefence',
-        'description' => clienttranslate('${actplayer} must place a defence token'),
-        'descriptionmyturn' => clienttranslate('${you} must place a defence token'),
-        'args' => 'argPlaceDefence',
-        'type' => 'activeplayer',
-        'possibleactions' => ['actPlaceDefence', 'actUndo'],
-    ],
-
     ST_PHASE_FOUR_CLEANUP => [
         'name' => 'phaseFourCleanup',
         'args' => 'argNoNotify',

@@ -77,6 +77,17 @@ class Snapshots extends DB_Manager
         static::DB()->delete()->where(static::$primary, '<=', $id - self::KEPT)->run();
     }
 
+    /**
+     * BGA's undo point for "Reset turn". The id of the newest snapshot goes with it: actions after
+     * that one belong to this turn, so a debug undo of one of them leaves the point where it is.
+     */
+    public static function savepoint(): void
+    {
+        Game::get()->undoSavepoint();
+        $newest = static::DB()->orderBy(static::$primary, 'DESC')->getSingle();
+        Globals::setSavepointSnapshot($newest === null ? 0 : (int) $newest[static::$primary]);
+    }
+
     /** @return bool false when there is nothing to take back */
     public static function restoreLast(): bool
     {
@@ -90,6 +101,8 @@ class Snapshots extends DB_Manager
             $ids[self::SEAT . $player['player_no']] = (int) $player['player_id'];
         }
         $data = self::translate(json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR), $ids);
+        // The undo point now: still valid when the action taken back came after it
+        $insideTurn = (int) Globals::getSavepointSnapshot() > 0 && (int) $row[static::$primary] > (int) Globals::getSavepointSnapshot();
 
         Locations::replaceRows($data['locations']);
         Connections::replaceRows($data['connections']);
@@ -108,13 +121,13 @@ class Snapshots extends DB_Manager
         Globals::replaceAll($data['globals']);
         static::DB()->delete()->where((int) $row[static::$primary])->run();
 
-        self::restoreState($data['state'], $data['active'], $multiactive);
+        self::restoreState($data['state'], $data['active'], $multiactive, $insideTurn);
 
         return true;
     }
 
     /** @param int[] $multiactive */
-    private static function restoreState(int $state, int $active, array $multiactive): void
+    private static function restoreState(int $state, int $active, array $multiactive, bool $insideTurn): void
     {
         $gamestate = Game::get()->gamestate;
         if (in_array($state, self::MULTIACTIVE_STATES, true)) {
@@ -129,8 +142,11 @@ class Snapshots extends DB_Manager
         $gamestate->jumpToState(ST_RESOLVE_STACK);
         $gamestate->changeActivePlayer($active);
         $gamestate->jumpToState($state);
-        // "Reset turn" must not go back to a savepoint newer than what was restored
-        Game::get()->undoSavepoint();
+        // "Reset turn" must not go back to a savepoint newer than what was restored. One of this
+        // turn stays: Reset turn still goes to the turn's beginning.
+        if (!$insideTurn) {
+            self::savepoint();
+        }
     }
 
     /** Replaces every value and array key that `$map` names, however deep, `hand_<player>` locations included. */

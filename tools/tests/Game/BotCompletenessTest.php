@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use BgaTools\Tests\Game\Checks\StateList;
 use Bga\Games\Fiftyfirststate\Game;
 use BgaTools\Harness\Harness;
 use PHPUnit\Framework\TestCase;
@@ -10,13 +11,13 @@ use PHPUnit\Framework\TestCase;
 /** Every player action is one the bot sends, or says why not. */
 final class BotCompletenessTest extends TestCase
 {
+    use PlaysTheGame;
+
     public function testEveryActionHasAMoveSourceOrAReason(): void
     {
-        $root = dirname(__DIR__, 3);
-        // Registers the game's autoloader
-        new Harness($root, 'Bga\\Games\\Fiftyfirststate');
-        $machinestates = [];
-        require "{$root}/states.inc.php";
+        // Loads the game and builds its state classes
+        $this->startGame(2);
+        $machinestates = StateList::all();
 
         // The states' actions, and every act* of Game: the out-of-turn ones are in no state
         $actions = array_merge(...array_values(array_map(fn(array $state) => $state['possibleactions'] ?? [], $machinestates)));

@@ -101,7 +101,7 @@ final class UndoTurnTest extends TestCase
     /** Without `gamelog` and the move number, which an undo leaves alone. */
     private function table(): array
     {
-        return DbState::capture(['gamelog'], ['global' => ['3']]);
+        return DbState::capture(['gamelog'], ['global' => ['3'], 'global_variables' => ['savepointSnapshot']]);
     }
 
     /** @return list<int> */

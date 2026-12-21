@@ -748,6 +748,10 @@ final class Harness
         foreach ($this->savepointTables() as $table) {
             $this->syncRows(self::SAVEPOINT_PREFIX . $table, $table, $table === 'global' ? '`global_id` <> 3' : 'TRUE');
         }
+        // As BGA does: every client sets its interface up again from the restored table
+        $this->recordNotification(null, 'undoRestorePoint', '', [
+            'bgaPlayerScores' => array_map('intval', array_column(Db::rows('SELECT `player_id`, `player_score` FROM `player`'), 'player_score', 'player_id')),
+        ]);
     }
 
     /**

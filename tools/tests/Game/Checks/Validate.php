@@ -274,9 +274,6 @@ final class Validate
     /** @return list<int> */
     private static function stateIds(): array
     {
-        $machinestates = [];
-        require self::ROOT . '/states.inc.php';
-
-        return [...array_keys($machinestates), ST_END_GAME];
+        return [...array_keys(StateList::all()), ST_END_GAME];
     }
 }

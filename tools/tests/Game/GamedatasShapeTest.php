@@ -52,8 +52,8 @@ final class GamedatasShapeTest extends TestCase
 
     public function testEveryStateWithArgsHasASnapshot(): void
     {
-        $machinestates = [];
-        require dirname(__DIR__, 3) . '/states.inc.php';
+        $this->startGame(2);
+        $machinestates = Checks\StateList::all();
 
         $withArgs = array_filter($machinestates, fn(array $s) => ($s['args'] ?? 'argNoNotify') !== 'argNoNotify');
 

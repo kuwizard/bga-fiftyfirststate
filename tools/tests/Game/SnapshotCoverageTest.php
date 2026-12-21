@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\GameFramework\States\PossibleAction;
 use Bga\Games\Fiftyfirststate\Game;
 use BgaTools\Harness\Db;
 use PHPUnit\Framework\TestCase;
@@ -26,6 +27,16 @@ final class SnapshotCoverageTest extends TestCase
                 $actions[$method->getName()] = $method;
             }
         }
+        // State classes (M2): their #[PossibleAction] methods are actions too
+        $dir = dirname((new \ReflectionClass(Game::class))->getFileName()) . '/States/';
+        foreach (glob($dir . '*.php') as $file) {
+            $class = (new \ReflectionClass(Game::class))->getNamespaceName() . '\\States\\' . basename($file, '.php');
+            foreach ((new \ReflectionClass($class))->getMethods() as $method) {
+                if ($method->class === $class && $method->getAttributes(PossibleAction::class) !== []) {
+                    $actions[basename($file, '.php') . '::' . $method->getName()] = $method;
+                }
+            }
+        }
 
         return $actions;
     }
@@ -45,7 +56,8 @@ final class SnapshotCoverageTest extends TestCase
 
         $missing = [];
         foreach ($actions as $name => $method) {
-            if (!preg_match('/^[^{]*\{\s*Snapshots::take\(\);/', self::source($method))) {
+            // A class state's undo only hands over to Game::actUndo(), which takes the snapshot
+            if (!preg_match('/^[^{]*\{\s*(Snapshots::take\(\)|\$this->game->actUndo\(\));/', self::source($method))) {
                 $missing[] = $name;
             }
         }

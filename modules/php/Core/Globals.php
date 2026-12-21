@@ -27,6 +27,8 @@ class Globals extends DB_Manager
         'addConfirmTurnEnd' => 'bool',
         'actionDone' => 'bool',
         'passNextTurn' => 'obj',
+        // Id of the newest snapshot when the turn's undo point was set, see Snapshots::savepoint()
+        'savepointSnapshot' => 'int',
     ];
 
     protected static $table = 'global_variables';

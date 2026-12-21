@@ -10,6 +10,7 @@ use Bga\GameFramework\SystemException;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 
 class Stack
 {
@@ -54,7 +55,7 @@ class Stack
             $nextPId = Players::isAllPassed() ? Players::getFirstPlayerId() : Players::getNextId();
             Game::get()->gamestate->changeActivePlayer($nextPId);
             $activePlayerId = $nextPId;
-            Game::get()->undoSavepoint();
+            Snapshots::savepoint();
             if ($atom['state'] === ST_PHASE_THREE_ACTION) {
                 $playerId = $atom['pId'] ?? $activePlayerId;
                 Stats::incPlayer($playerId, STAT_TURNS_NUMBER);

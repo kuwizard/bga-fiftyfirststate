@@ -37,7 +37,7 @@ final class SnapshotsTest extends TestCase
 
     private function table(): array
     {
-        return DbState::capture(['gamelog', 'fs_snapshot'], ['global' => ['3']]);
+        return DbState::capture(['gamelog', 'fs_snapshot'], ['global' => ['3'], 'global_variables' => ['savepointSnapshot']]);
     }
 
     private function snapshots(): int
@@ -133,8 +133,7 @@ final class SnapshotsTest extends TestCase
     {
         // Loads the game's classes and constants
         $this->startGame(2);
-        $machinestates = [];
-        require dirname(__DIR__, 3) . '/states.inc.php';
+        $machinestates = Checks\StateList::all();
         $multiactive = array_keys(array_filter($machinestates, fn(array $s) => $s['type'] === 'multipleactiveplayer'));
 
         $this->assertEqualsCanonicalizing($multiactive, Snapshots::MULTIACTIVE_STATES);

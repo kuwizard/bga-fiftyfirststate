@@ -169,7 +169,7 @@ final class UndoSnapshotTest extends TestCase
     /** Without what an undo leaves alone: the log, the stats and the harness's move number. */
     private function table(): array
     {
-        return DbState::capture(['gamelog', 'stats'], ['global' => ['3']]);
+        return DbState::capture(['gamelog', 'stats'], ['global' => ['3'], 'global_variables' => ['savepointSnapshot']]);
     }
 
     /**

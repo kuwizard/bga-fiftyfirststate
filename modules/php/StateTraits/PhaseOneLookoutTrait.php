@@ -70,7 +70,7 @@ trait PhaseOneLookoutTrait
             Stack::finishState();
             return;
         }
-        $this->undoSavepoint();
+        Snapshots::savepoint();
     }
 
     public function actChooseCardLookout(int $id): void

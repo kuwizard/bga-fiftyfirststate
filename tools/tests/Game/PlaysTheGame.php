@@ -10,6 +10,7 @@ use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use BgaTools\Harness\Harness;
 use BgaTools\Tests\Game\Checks\Watch;
 
@@ -118,7 +119,7 @@ trait PlaysTheGame
         $this->h->arrange(function (Game $game) use ($arrange): void {
             $arrange();
             if ($game->gamestate->state()['name'] === 'phaseThreeAction') {
-                $game->undoSavepoint();
+                Snapshots::savepoint();
             }
         });
     }

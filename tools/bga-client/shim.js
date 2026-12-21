@@ -36,6 +36,12 @@
                 return;
             }
             delivered.add(key);
+            // BGA's undoRestorePoint(): its client fetches the restored gamedatas and builds the
+            // interface again. Here the page load is that: nothing of the old board stays.
+            if ((packet.data || []).some(n => n.type === 'undoRestorePoint')) {
+                window.location.reload();
+                return;
+            }
             local.lastPacketId = Math.max(local.lastPacketId, packet.packet_id);
             const handler = local.channels[packet.channel];
             handler ? handler(packet) : (waiting[packet.channel] = waiting[packet.channel] || []).push(packet);
