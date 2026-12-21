@@ -19,6 +19,10 @@ export function getDeckLexeme(): string {
     return _('Deck');
 }
 
+export function getRoundLexeme(): string {
+    return _('Round');
+}
+
 export function getDiscardLexeme(): string {
     return _('Discard');
 }

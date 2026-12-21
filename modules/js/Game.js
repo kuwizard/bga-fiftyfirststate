@@ -158,6 +158,9 @@ export class Game {
     notif_lastRound() {
         this.board.showLastRound();
     }
+    notif_roundChanged(args) {
+        this.board.setRound(args.round);
+    }
     notif_removeLastRound() {
         this.board.removeLastRound();
     }

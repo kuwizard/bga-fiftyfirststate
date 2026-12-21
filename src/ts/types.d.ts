@@ -101,6 +101,7 @@ interface FsPlayer extends Player {
 
 interface FsGamedatas extends Gamedatas<FsPlayer> {
     firstPlayerId: number;
+    round: number;
     deck: number;
     discard: number;
     discardLastLocation: FsLocation | null;
@@ -406,6 +407,10 @@ interface FsLastRoundArgs extends FsPlayerNotifArgs {
     scoreIcon: string;
 }
 
+interface FsRoundChangedArgs {
+    round: number;
+}
+
 interface FsDealDiscardedArgs extends FsPlayerNotifArgs {
     discarded: FsLocation;
     newDiscardCount: number;
@@ -478,6 +483,7 @@ interface FsNotifications {
     playersResetAllResources: never[];
     lastRound: FsLastRoundArgs;
     removeLastRound: never[];
+    roundChanged: FsRoundChangedArgs;
     dealDiscarded: FsDealDiscardedArgs;
     locationsReshuffle: FsLocationsReshuffleArgs;
     studioReload: never[];

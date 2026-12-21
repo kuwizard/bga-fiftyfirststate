@@ -22,6 +22,7 @@ class Globals extends DB_Manager
         'stackCtx' => 'obj', // USED BY STACK ENGINE
 
         'firstPlayerId' => 'int',
+        'roundNumber' => 'int',
         'lastRound' => 'bool',
         'lastRoundNotify' => 'bool',
         'addConfirmTurnEnd' => 'bool',

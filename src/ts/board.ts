@@ -4,6 +4,7 @@ import {
     getConnectionsSpendLexeme,
     getDeckLexeme,
     getDiscardLexeme,
+    getRoundLexeme,
     getExpandConnectionsLexeme,
     getExpandLocationsLexeme,
     withResourceIcons,
@@ -39,6 +40,7 @@ export class Board {
         this.addPeekConnections();
         place(tplHeader({ text: `${getDeckLexeme()}: `, value: data.deck }), byId('deckHeader'));
         place(tplHeader({ text: `${getDiscardLexeme()}: `, value: data.discard }), byId('discardHeader'));
+        place(tplHeader({ text: `${getRoundLexeme()}: `, value: data.round }), byId('roundHeader'));
         place(tplCollapsedText({ text: getExpandConnectionsLexeme() }), byId('connections'), 'first');
         place(tplCollapsedText({ text: getExpandLocationsLexeme() }), byId('lookout'));
         this.addLocation({ isRuined: true }, byId('deck'));
@@ -128,6 +130,10 @@ export class Board {
 
     setDeckCount(count: number): void {
         single('#deckHeader .headerValue').innerText = String(count);
+    }
+
+    setRound(round: number): void {
+        single('#roundHeader .headerValue').innerText = String(round);
     }
 
     setDiscardCount(count: number): void {

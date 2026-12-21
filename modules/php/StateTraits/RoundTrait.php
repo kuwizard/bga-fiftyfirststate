@@ -51,6 +51,8 @@ trait RoundTrait
             Notifications::removeLastRound();
             $stack = [$this->getBgaEnvironment() === 'studio' ? ST_STUDIO_GAME_OVER : ST_END_GAME];
         } else {
+            Globals::incRoundNumber();
+            Notifications::roundChanged(Globals::getRoundNumber());
             $this->gamestate->changeActivePlayer($nextPlayerId);
             self::giveExtraTime($nextPlayerId);
         }

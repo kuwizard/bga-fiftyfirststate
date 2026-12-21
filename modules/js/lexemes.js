@@ -15,6 +15,9 @@ export function withResourceIcons(lexeme, isLogIcon = false) {
 export function getDeckLexeme() {
     return _('Deck');
 }
+export function getRoundLexeme() {
+    return _('Round');
+}
 export function getDiscardLexeme() {
     return _('Discard');
 }

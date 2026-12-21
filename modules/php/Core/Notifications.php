@@ -271,6 +271,11 @@ class Notifications
         ]);
     }
 
+    public static function roundChanged(int $round): void
+    {
+        self::notifyAll('roundChanged', '', ['round' => $round]);
+    }
+
     public static function removeLastRound()
     {
         self::notifyAll('removeLastRound', '');

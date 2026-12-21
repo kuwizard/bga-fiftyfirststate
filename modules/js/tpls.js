@@ -117,6 +117,10 @@ export const tplDeckConnections = () => `<div id="deckConnectionsBlock">
                 <div id="discardHeader"></div>
                 <div id="discard"></div>
             </div>
+            <div id="roundBlock">
+                <div id="roundHeader"></div>
+                <div id="round"></div>
+            </div>
         </div>
         <div id="connections"><div id="connectionsCards"></div></div>
         <div id="lookout" class="hidden"></div>

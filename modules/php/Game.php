@@ -72,6 +72,7 @@ class Game extends Table
         return [
             'players' => Players::getUiData($currentPlayerId),
             'firstPlayerId' => Globals::getFirstPlayerId(),
+            'round' => Globals::getRoundNumber(),
             'deck' => Locations::countInLocation(LOCATION_DECK),
             'discard' => Locations::countInLocation(LOCATION_DISCARD),
             'discardLastLocation' => Locations::getTopOf(LOCATION_DISCARD),

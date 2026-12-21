@@ -16,8 +16,12 @@
   }
 
   &.collapsed {
-    #deck, #discard {
+    #deck, #discard, #round {
       display: none;
+    }
+
+    #roundBlock {
+      width: max-content;
     }
 
     .collapsedText {
@@ -57,8 +61,12 @@
       gap: 0;
     }
 
-    #deck, #discard {
+    #deck, #discard, #round {
       display: none;
+    }
+
+    #roundBlock {
+      width: max-content;
     }
   }
 
@@ -100,6 +108,22 @@
     align-items: center;
     gap: 5px;
     width: max-content;
+  }
+
+  // Header only. The block takes the slot of a third card, with the header centred over it. #round is
+  // an invisible, zero-width stand-in for the card, so that the block is as tall as the other two and
+  // its header lines up with theirs. The slot may shrink down to the header when the Lookout needs room
+  #roundBlock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: $locationWidth;
+
+    #round {
+      width: 0;
+      height: $locationWidth * $locationRatio;
+    }
   }
 }
 

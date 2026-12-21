@@ -1,6 +1,6 @@
 import { addTemporaryClass, changeParent, fadeOutAndDestroyAll, slide, animDur } from './anim.js';
 import { all, byId, destroyAll, place, single, waitForDisappearance } from './dom.js';
-import { getConnectionsSpendLexeme, getDeckLexeme, getDiscardLexeme, getExpandConnectionsLexeme, getExpandLocationsLexeme, withResourceIcons, } from './lexemes.js';
+import { getConnectionsSpendLexeme, getDeckLexeme, getDiscardLexeme, getRoundLexeme, getExpandConnectionsLexeme, getExpandLocationsLexeme, withResourceIcons, } from './lexemes.js';
 import { getPlayerBoard } from './playerPanels.js';
 import { locationCard } from './tooltips.js';
 import { tplArrowUp, tplBoard, tplCollapsedText, tplConnection, tplDeckConnections, tplEye, tplHeader } from './tpls.js';
@@ -25,6 +25,7 @@ export class Board {
         this.addPeekConnections();
         place(tplHeader({ text: `${getDeckLexeme()}: `, value: data.deck }), byId('deckHeader'));
         place(tplHeader({ text: `${getDiscardLexeme()}: `, value: data.discard }), byId('discardHeader'));
+        place(tplHeader({ text: `${getRoundLexeme()}: `, value: data.round }), byId('roundHeader'));
         place(tplCollapsedText({ text: getExpandConnectionsLexeme() }), byId('connections'), 'first');
         place(tplCollapsedText({ text: getExpandLocationsLexeme() }), byId('lookout'));
         this.addLocation({ isRuined: true }, byId('deck'));
@@ -102,6 +103,9 @@ export class Board {
     }
     setDeckCount(count) {
         single('#deckHeader .headerValue').innerText = String(count);
+    }
+    setRound(round) {
+        single('#roundHeader .headerValue').innerText = String(round);
     }
     setDiscardCount(count) {
         single('#discardHeader .headerValue').innerText = String(count);

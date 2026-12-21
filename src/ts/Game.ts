@@ -193,6 +193,10 @@ export class Game {
         this.board.showLastRound();
     }
 
+    notif_roundChanged(args: FsNotifications['roundChanged']): void {
+        this.board.setRound(args.round);
+    }
+
     notif_removeLastRound(): void {
         this.board.removeLastRound();
     }
