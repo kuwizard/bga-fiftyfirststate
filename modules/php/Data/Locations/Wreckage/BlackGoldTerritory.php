@@ -16,7 +16,7 @@ class BlackGoldTerritory extends RowVarietyProduction
         $this->spoils = [RESOURCE_CARD, RESOURCE_FUEL, RESOURCE_FUEL, RESOURCE_VP];
         $this->icons = [ICON_VP];
         $this->deals = [RESOURCE_VP];
-        $this->countedRow = 'feature';
+        $this->countedRow = FACTION_ROW_FEATURE;
         $this->text = [
             ...$this->getText(),
             TEXT_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} for each different Type in your Feature row'),

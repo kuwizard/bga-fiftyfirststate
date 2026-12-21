@@ -21,7 +21,7 @@ class BlackMarketContacts extends FeatureStorageMultiple
 
         $this->resourcesOptions = [new ResourceStorageOptionMulti([RESOURCE_ARROW_BLUE], 3)];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => clienttranslate(
                 'You may store up to 3 {arrowBlueIcon} during the Cleanup phase. Take them back during the next Production phase'
             ),

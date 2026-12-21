@@ -19,7 +19,7 @@ class ExplosivesStock extends Feature
         $this->deals = [RESOURCE_WORKER];
         $this->buildingWrecks = [Wreck::ANY, Wreck::ANY, Wreck::ANY];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate("Wreck 3 Locations in your and/or opponents' States"),
         ];

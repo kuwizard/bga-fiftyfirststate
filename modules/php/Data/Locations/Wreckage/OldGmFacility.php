@@ -16,7 +16,7 @@ class OldGmFacility extends RowVarietyProduction
         $this->spoils = [RESOURCE_CARD, RESOURCE_IRON, RESOURCE_IRON, RESOURCE_VP];
         $this->icons = [ICON_VP];
         $this->deals = [RESOURCE_VP];
-        $this->countedRow = 'actions';
+        $this->countedRow = FACTION_ROW_ACTIONS;
         $this->threshold = 2;
         $this->text = [
             ...$this->getText(),

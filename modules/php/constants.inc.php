@@ -281,6 +281,21 @@ define('ACTION_TYPE_STEAL_ANOTHER_PLAYER', 1);
 define('ACTION_TYPE_ACTIVATE_PRODUCTION', 2);
 
 /*
+ * Rows of a State, as Location::getFactionRow() and the client name them
+ */
+const FACTION_ROW_PRODUCTION = 'production';
+const FACTION_ROW_FEATURE = 'feature';
+const FACTION_ROW_ACTIONS = 'actions';
+
+/*
+ * Wreckage: how many of a Type the State holds before more of it pays
+ */
+/** "more than 2 of": each further Location pays (WR p.3) */
+const TYPE_THRESHOLD_PER_LOCATION = 2;
+/** "more than 4 of": the Type pays once (`[H5]`) */
+const TYPE_THRESHOLD_PER_TYPE = 4;
+
+/*
  * Location action types
  */
 define('LOCATION_ACTION_RAZE', 'raze');

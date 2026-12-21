@@ -23,7 +23,7 @@ class Action extends Location
         $this->activationsMax = 1;
     }
 
-    protected function getText(bool $isBuildingBonus = false): array
+    protected function getText(): array
     {
         return [
             ...parent::getText(),
@@ -33,7 +33,7 @@ class Action extends Location
 
     public function getFactionRow(): string
     {
-        return 'actions';
+        return FACTION_ROW_ACTIONS;
     }
 
     public function getFactionRowName(): string

@@ -18,14 +18,14 @@ class GatheringHub extends Feature
         $this->icons = [ICON_VP];
         $this->deals = [RESOURCE_VP];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} for each different Type you have in your State (max. 6)'),
         ];
     }
 
-    public function getBuildingBonus(?Player $player = null): array
+    public function getBuildingBonus(Player $player): array
     {
-        return $player === null ? [] : array_fill(0, min(6, count($player->countTypes())), RESOURCE_VP);
+        return array_fill(0, min(6, count($player->countTypes())), RESOURCE_VP);
     }
 }

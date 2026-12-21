@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use Bga\Games\Fiftyfirststate\Managers\Locations;
+use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Models\Production;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -178,6 +179,18 @@ final class BaseProductionTest extends TestCase
                     $goods[$name] += $amount;
                 }
             }
+        }
+    }
+
+    /** RB p.10: a Production that counts the State is as silent as any other once it is Ruins. */
+    public function testRuinsProduceNothing(): void
+    {
+        $this->startGame(2, WRECKAGE);
+        $this->build(self::A, CARD_GUN_SHOP);
+        // Each would produce 1 or more here if it did not check that it is Ruins
+        foreach ([CARD_DOCKS, CARD_ARENA, CARD_RUSTED_RIGS, CARD_RUIN_BROKERS] as $card) {
+            $id = $this->build(self::A, $card, true);
+            $this->assertSame([], $this->h->read(fn(): array => Locations::get($id)->getProduct(Players::get(self::A))), $card);
         }
     }
 }

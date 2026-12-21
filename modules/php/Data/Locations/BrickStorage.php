@@ -22,7 +22,7 @@ class BrickStorage extends FeatureStorageSingle
             new ResourceStorageOptionSingle(RESOURCE_BRICK, 3),
         ];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate(
                 'Place 3 {brickIcon} on this Location. You may spend them during your turn. Do not discard them during the Cleanup phase'

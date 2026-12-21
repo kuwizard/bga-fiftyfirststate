@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\Data\Locations;
 
+use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Models\Production;
 
 class ParkingLot extends Production
@@ -22,7 +23,7 @@ class ParkingLot extends Production
         ];
     }
 
-    public function getProduct($player): array
+    protected function product(Player $player): array
     {
         $icons = $player->getBoardIcons(ICON_IRON);
         $maxIcons = array_slice($icons, 0, 3);

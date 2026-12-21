@@ -8,7 +8,7 @@ class RowVarietyProduction extends Production
     protected string $countedRow;
     protected int $threshold = 0;
 
-    public function getProduct(Player $player): array
+    protected function product(Player $player): array
     {
         return array_fill(0, max(0, count($player->countTypes($this->countedRow)) - $this->threshold), RESOURCE_VP);
     }

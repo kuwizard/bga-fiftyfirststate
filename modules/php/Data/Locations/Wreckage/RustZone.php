@@ -16,7 +16,7 @@ class RustZone extends RowVarietyProduction
         $this->spoils = [RESOURCE_CARD, RESOURCE_BRICK, RESOURCE_BRICK, RESOURCE_VP];
         $this->icons = [ICON_VP];
         $this->deals = [RESOURCE_VP];
-        $this->countedRow = 'actions';
+        $this->countedRow = FACTION_ROW_ACTIONS;
         $this->threshold = 3;
         $this->text = [
             ...$this->getText(),

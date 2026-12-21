@@ -22,7 +22,7 @@ class ScrapMetal extends FeatureStorageSingle
             new ResourceStorageOptionSingle(RESOURCE_IRON, 3),
         ];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate(
                 'Place 3 {ironIcon} on this Location. You may spend them during your turn. Do not discard them during the Cleanup phase'

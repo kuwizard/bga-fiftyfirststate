@@ -26,6 +26,6 @@ class JunkPeddler extends CountingAction
     /** Per qualifying Type, not per Location (WR p.3) */
     protected function getGain(Player $player): array
     {
-        return array_fill(0, $player->countTypesAbove(4), RESOURCE_VP);
+        return array_fill(0, $player->countTypesAbove(TYPE_THRESHOLD_PER_TYPE), RESOURCE_VP);
     }
 }

@@ -18,7 +18,7 @@ class Pile extends Feature
         $this->deals = [RESOURCE_BRICK];
         $this->buildingBonus = [RESOURCE_BRICK, RESOURCE_BRICK];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate('2 {brickIcon}'),
         ];

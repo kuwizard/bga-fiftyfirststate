@@ -288,7 +288,7 @@ class Locations extends Pieces
         foreach ($all->filter(fn(Location $location) => $location->isHiddenRuin())->toArray() as $location) {
             $feature[] = $isOwner ? $location->getFullData() : $location;
         }
-        return ['production' => $production, 'feature' => $feature, 'actions' => $actions];
+        return [FACTION_ROW_PRODUCTION => $production, FACTION_ROW_FEATURE => $feature, FACTION_ROW_ACTIONS => $actions];
     }
 
     public static function getHand(int $id): Collection

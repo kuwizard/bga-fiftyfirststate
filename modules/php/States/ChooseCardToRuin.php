@@ -18,9 +18,6 @@ use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 /** Stack atom: `source`, Robert: a hand card goes face down into the State (WR p.3). */
 class ChooseCardToRuin extends GameState
 {
-    /** `[H5]`: 1 VP for each Type the State holds more than this many of */
-    private const TYPE_THRESHOLD = 4;
-
     public function __construct(protected Game $game)
     {
         parent::__construct(
@@ -55,7 +52,7 @@ class ChooseCardToRuin extends GameState
 
         $ruinsId = Locations::ruinFromHand($id, $player->getId());
         // Counted after the Ruins is placed (WR p.3)
-        $points = $player->countTypesAbove(self::TYPE_THRESHOLD);
+        $points = $player->countTypesAbove(TYPE_THRESHOLD_PER_TYPE);
         if ($points > 0) {
             $player->increaseResource(RESOURCE_VP, $points);
         }

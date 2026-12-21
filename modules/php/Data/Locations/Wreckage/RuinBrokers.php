@@ -23,7 +23,7 @@ class RuinBrokers extends Production
         ];
     }
 
-    public function getProduct(Player $player): array
+    protected function product(Player $player): array
     {
         return array_fill(0, $player->countTypelessLocations(), RESOURCE_VP);
     }

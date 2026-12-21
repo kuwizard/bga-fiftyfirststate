@@ -18,7 +18,7 @@ class TheCrater extends Feature
         $this->deals = [RESOURCE_WORKER];
         $this->buildingBonus = [RESOURCE_WORKER];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate('1 {workerIcon}'),
         ];

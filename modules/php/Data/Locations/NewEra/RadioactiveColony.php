@@ -25,7 +25,7 @@ class RadioactiveColony extends FeatureStorageSingle
             new ResourceStorageOptionSingle(RESOURCE_ARROW_RED, 1),
         ];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate(
                 'Place 1 {workerIcon}, 2 {ammoIcon}, 1 {arrowBlueIcon}, and 1 {arrowRedIcon} on this Location. You may spend them during your turn. Do not discard them during the Cleanup phase'

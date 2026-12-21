@@ -20,7 +20,7 @@ class CarGarage extends Production
         $this->buildingBonus = [RESOURCE_DEFENCE];
         $this->copies = 1;
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '1 {defenceIcon}',
             TEXT_BONUS_DESCRIPTION => '1 {defenceIcon}',
         ];

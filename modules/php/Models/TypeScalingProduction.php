@@ -8,7 +8,7 @@ class TypeScalingProduction extends Production
     protected int $scaledGood;
     protected int $scaledType;
 
-    public function getProduct(Player $player): array
+    protected function product(Player $player): array
     {
         return array_fill(0, 1 + intdiv(count($player->getBoardIcons($this->scaledType)), 2), $this->scaledGood);
     }

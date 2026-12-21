@@ -17,9 +17,15 @@ class Production extends Location
         $this->isOpen = false;
     }
 
-    public function getProduct(Player $player): array
+    final public function getProduct(Player $player): array
     {
-        return $this->isRuined() ? [] : $this->product;
+        return $this->isRuined() ? [] : $this->product($player);
+    }
+
+    /** @return int[] what it produces while it is not Ruins */
+    protected function product(Player $player): array
+    {
+        return $this->product;
     }
 
     public function isOpen(): bool
@@ -54,7 +60,7 @@ class Production extends Location
 
     public function getFactionRow(): string
     {
-        return 'production';
+        return FACTION_ROW_PRODUCTION;
     }
 
     public function getFactionRowName(): string

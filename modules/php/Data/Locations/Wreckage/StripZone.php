@@ -22,15 +22,14 @@ class StripZone extends Feature implements ChoosesType
         $this->icons = [ICON_VP];
         $this->deals = [RESOURCE_WORKER];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate('Choose 1 Type and gain 1 {scoreIcon} for each of that Type you have more than 2 of in your State'),
         ];
     }
 
-    public function getBuildingBonus(?Player $player = null): array
+    public function getBuildingBonus(Player $player): array
     {
-        // The card face asks without a player
-        return $player === null ? [] : $this->payForBestType($player);
+        return $this->payForBestType($player);
     }
 }

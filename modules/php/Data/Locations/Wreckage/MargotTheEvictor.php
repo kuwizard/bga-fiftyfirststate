@@ -18,19 +18,19 @@ class MargotTheEvictor extends Production
         $this->icons = [ICON_VP];
         $this->deals = [RESOURCE_BRICK];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} for every different Type you have more than 4 in your State'),
             TEXT_BONUS_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} for every different Type you have more than 4 in your State'),
         ];
     }
 
-    public function getProduct(Player $player): array
+    protected function product(Player $player): array
     {
-        return array_fill(0, $player->countTypesAbove(4), RESOURCE_VP);
+        return array_fill(0, $player->countTypesAbove(TYPE_THRESHOLD_PER_TYPE), RESOURCE_VP);
     }
 
-    public function getBuildingBonus(?Player $player = null): array
+    public function getBuildingBonus(Player $player): array
     {
-        return $player === null ? [] : $this->getProduct($player);
+        return $this->getProduct($player);
     }
 }

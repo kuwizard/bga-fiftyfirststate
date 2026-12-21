@@ -65,15 +65,21 @@ class Location implements \JsonSerializable
         $this->wreckedIcons = (int) ($params['wrecked_icons'] ?? 0);
     }
 
-    protected function getText(bool $isBuildingBonus = false): array
+    protected function getText(): array
     {
         return [
             TEXT_TYPE => $this->getRowText(),
             TEXT_DESCRIPTION => '',
-            TEXT_BUILDING_BONUS => empty($this->getBuildingBonus()) && !$isBuildingBonus ? '' : clienttranslate('BUILDING BONUS'),
+            TEXT_BUILDING_BONUS => empty($this->getPrintedBuildingBonus()) ? '' : clienttranslate('BUILDING BONUS'),
             TEXT_BONUS_DESCRIPTION => '',
             TEXT_MAY_BE_ACTIVATED_TWICE => '',
         ];
+    }
+
+    /** For a Building Bonus that is not a fixed list of Goods */
+    protected function getTextWithBuildingBonus(): array
+    {
+        return [...$this->getText(), TEXT_BUILDING_BONUS => clienttranslate('BUILDING BONUS')];
     }
 
     public function getId(): ?int
@@ -117,10 +123,16 @@ class Location implements \JsonSerializable
         return $this->spoils;
     }
 
-    /** @return int[] */
-    public function getBuildingBonus(?Player $player = null): array
+    /** @return int[] the Goods on the card face; a bonus that counts the State prints none */
+    public function getPrintedBuildingBonus(): array
     {
         return $this->buildingBonus;
+    }
+
+    /** @return int[] what it gives `$player` now */
+    public function getBuildingBonus(Player $player): array
+    {
+        return $this->getPrintedBuildingBonus();
     }
 
     /** @return string[] the scope of each Wreck of the Building Bonus, in order */
@@ -135,7 +147,7 @@ class Location implements \JsonSerializable
         return $this->gainAfterBuildingWrecks;
     }
 
-    public function drawsCardWhenBuilt(?Player $player = null): bool
+    public function drawsCardWhenBuilt(Player $player): bool
     {
         return in_array(RESOURCE_CARD, [...$this->getBuildingBonus($player), ...$this->getGainAfterBuildingWrecks()]);
     }

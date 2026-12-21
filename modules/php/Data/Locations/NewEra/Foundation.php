@@ -22,7 +22,7 @@ class Foundation extends FeatureStorageSingle
             new ResourceStorageOptionSingle(RESOURCE_DEVELOPMENT, 1),
         ];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate(
                 'Place 1 {develIcon} on this Location. You may spend it during your turn. Do not discard it during the Cleanup phase'

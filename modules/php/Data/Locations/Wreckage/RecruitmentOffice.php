@@ -19,7 +19,7 @@ class RecruitmentOffice extends FeaturePassiveAbility
         $this->buildingBonus = [RESOURCE_WORKER, RESOURCE_WORKER];
         $this->passiveAbilities = [LOCATION_ACTION_NEW_TYPE => [RESOURCE_WORKER, RESOURCE_WORKER]];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => clienttranslate('Each time you build a Location with a Type not already in your State, gain 2 {workerIcon}'),
             TEXT_BONUS_DESCRIPTION => clienttranslate('2 {workerIcon}'),
         ];

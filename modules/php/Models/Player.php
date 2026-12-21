@@ -377,7 +377,7 @@ class Player extends DB_Manager implements JsonSerializable
     }
 
     /**
-     * @param string|null $row only the Locations of one row, as {@see Location::getFactionRow()} names it
+     * @param string|null $row only the Locations of one row, a FACTION_ROW_*
      * @return array<int, int> how many icons of each active Type the State holds
      */
     public function countTypes(?string $row = null): array

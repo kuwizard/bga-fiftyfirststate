@@ -8,9 +8,9 @@ class TypeThresholdProduction extends Production
     protected int $thresholdGood;
     protected int $thresholdType;
 
-    public function getProduct(Player $player): array
+    protected function product(Player $player): array
     {
-        $over = max(0, count($player->getBoardIcons($this->thresholdType)) - 2);
+        $over = max(0, count($player->getBoardIcons($this->thresholdType)) - TYPE_THRESHOLD_PER_LOCATION);
         return [...array_fill(0, $over, $this->thresholdGood), ...array_fill(0, $over, RESOURCE_VP)];
     }
 }

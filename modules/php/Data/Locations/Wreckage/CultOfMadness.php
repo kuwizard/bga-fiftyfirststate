@@ -20,7 +20,7 @@ class CultOfMadness extends Feature
         $this->buildingWrecks = [Wreck::OPPONENT, Wreck::OPPONENT, Wreck::OWN];
         $this->gainAfterBuildingWrecks = [RESOURCE_CARD];
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate("Wreck 2 Locations in any opponent's State and 1 Location in your State. Gain 1 {cardIcon}"),
         ];

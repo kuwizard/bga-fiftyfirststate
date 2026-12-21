@@ -18,7 +18,7 @@ class Refinery extends Feature
         $this->deals = [RESOURCE_FUEL];
         $this->copies = 1;
         $this->text = [
-            ...$this->getText(true),
+            ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
             TEXT_BONUS_DESCRIPTION => clienttranslate(
                 '1 {scoreIcon} for each {fuelAcon} in your State. Max. 5'
@@ -26,7 +26,7 @@ class Refinery extends Feature
         ];
     }
 
-    public function getBuildingBonus(?Player $player = null): array
+    public function getBuildingBonus(Player $player): array
     {
         return $this->getVPForEachIcon($player, ICON_FUEL);
     }

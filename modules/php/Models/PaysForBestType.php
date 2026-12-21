@@ -17,6 +17,6 @@ trait PaysForBestType
     private function payForBestType(Player $player): array
     {
         $count = $player->countTypes()[$this->chosenType($player)] ?? 0;
-        return array_fill(0, max(0, $count - 2), RESOURCE_VP);
+        return array_fill(0, max(0, $count - TYPE_THRESHOLD_PER_LOCATION), RESOURCE_VP);
     }
 }
