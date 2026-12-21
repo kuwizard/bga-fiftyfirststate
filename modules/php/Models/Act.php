@@ -20,9 +20,14 @@ class Act implements \JsonSerializable
      * @var int[]
      */
     protected $bonus;
+    /**
+     * @var string[] the scope of each Wreck made between paying and gaining, in order
+     */
+    protected $wrecks;
 
-    public function __construct($spendRequirements, $bonus, $type = ACTION_TYPE_SPEND)
+    public function __construct($spendRequirements, $bonus, $type = ACTION_TYPE_SPEND, array $wrecks = [])
     {
+        $this->wrecks = $wrecks;
         $this->spendRequirements = $spendRequirements;
         $this->bonus = $bonus;
         $this->type = $type;
@@ -31,6 +36,12 @@ class Act implements \JsonSerializable
     public function getSpendRequirements(): array
     {
         return $this->spendRequirements;
+    }
+
+    /** @return string[] */
+    public function getWrecks(): array
+    {
+        return $this->wrecks;
     }
 
     public function getSpendRequirementsUI(): array
@@ -66,6 +77,7 @@ class Act implements \JsonSerializable
                     'spend' => $spendRequirements,
                     'bonus' => $this->bonus,
                     'activatorId' => $activatorId,
+                    'wrecks' => $this->wrecks,
                 ]);
                 break;
             case ACTION_TYPE_STEAL_ANOTHER_PLAYER:

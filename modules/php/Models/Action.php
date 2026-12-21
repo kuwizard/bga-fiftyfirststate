@@ -61,6 +61,12 @@ class Action extends Location
         return $this->action?->getBonus() ?? [];
     }
 
+    /** @return string[] */
+    public function getWrecks(): array
+    {
+        return $this->action?->getWrecks() ?? [];
+    }
+
     public function activate(Player $player): void
     {
         $newActivatedTimes = $this->activatedTimes + 1;

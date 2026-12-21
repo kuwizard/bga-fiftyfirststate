@@ -20,16 +20,18 @@ export function formatLog(model, tooltips, log, args) {
             if (args.dealResource && log.includes('${dealResource}')) {
                 args.dealResource = tplResourceIconLog({ type: args.dealResource });
             }
-            if (args.typeIcon && log.includes('${typeIcon}')) {
-                args.typeIcon = tplResourceAconLog({ type: args.typeIcon });
-            }
+            ['typeIcon', 'typeIcon2'].forEach((key) => {
+                if (args[key] && log.includes('${' + key + '}')) {
+                    args[key] = tplResourceAconLog({ type: args[key] });
+                }
+            });
             if (args.player_name && !args.player_name.includes('style="color:#')) {
                 args.player_name = model.coloredPlayerName(args.player_id, args.player_name);
             }
             if (args.victim_name) {
                 args.victim_name = model.coloredPlayerName(args.victim_id, args.victim_name);
             }
-            [['locationName', 'location'], ['locationName2', 'location2']].forEach(([key, location]) => {
+            [['locationName', 'location'], ['locationName2', 'location2'], ['from', 'fromLocation']].forEach(([key, location]) => {
                 if (args[location] && log.includes('${' + key + '}')) {
                     args[key] = tooltips.logName(args[location], _(args[key]));
                 }

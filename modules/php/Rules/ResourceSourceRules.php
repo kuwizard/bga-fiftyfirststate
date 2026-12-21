@@ -37,6 +37,8 @@ class ResourceSourceRules
             'processed' => $processed,
             'activatorId' => $ctx['activatorId'] ?? null,
             'isDeal' => $ctx['isDeal'] ?? null,
+            'wrecks' => $ctx['wrecks'] ?? null,
+            'wrecked' => $ctx['wrecked'] ?? null,
         ];
     }
 
@@ -58,6 +60,8 @@ class ResourceSourceRules
             'spend' => empty($ctx['sourcesRaw']) ? [] : array_map('key', $ctx['sourcesRaw']),
             'processed' => array_merge($ctx['processed'], $newResource),
             'activatorId' => $ctx['activatorId'],
+            'wrecks' => $ctx['wrecks'] ?? null,
+            'wrecked' => $ctx['wrecked'] ?? null,
             ...$additionalData,
         ]);
     }

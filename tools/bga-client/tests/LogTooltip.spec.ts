@@ -6,9 +6,9 @@ import { expect, test, type PlayerTab } from './fixtures';
 
 const NEW_YORK = 500;
 
-async function hoverShowsCard(tab: PlayerTab, line: RegExp): Promise<void> {
+async function hoverShowsCard(tab: PlayerTab, line: RegExp, nth = 0): Promise<void> {
     const entry = tab.game.locator('#logs .log').filter({ hasText: line }).first();
-    const name = entry.locator('.locationName').first();
+    const name = entry.locator('.locationName').nth(nth);
     const card = (await name.innerText()).trim().toUpperCase();
     // Away first: a tooltip already open under the pointer would pass for the new one
     await tab.page.mouse.move(0, 0);
@@ -25,7 +25,7 @@ async function hoverShowsCard(tab: PlayerTab, line: RegExp): Promise<void> {
 }
 
 test('Location names in the log show the card on hover, after F5 too', async ({ table }) => {
-    const [a] = await table.create({ variant: 'base' });
+    const [a] = await table.create({ variant: 'wreckage' });
     await table.arrange('answerUntil', 'phaseOneLookoutChoose');
     await table.arrange('setFaction', a, NEW_YORK);
     await table.arrange('toActionPhase', a);
@@ -48,7 +48,24 @@ test('Location names in the log show the card on hover, after F5 too', async ({ 
     await table.idle();
     await hoverShowsCard(tab, /Wrecks the/);
 
+    // Paid with the player's one Worker, so the line has no source to choose
+    const snitch = await table.arrange<number>('build', a, 'mike_the_snitch');
+    await table.arrange('giveGoods', a, { worker: 1 });
+    await tab.reload();
+    await tab.frame.evaluate((id) => {
+        (window as any).gameui.bgaPerformAction('actActivateLocation', { id });
+    }, snitch);
+    await table.idle();
+    await tab.frame.evaluate((locationId) => {
+        (window as any).gameui.bgaPerformAction('actChooseWreckTarget', { locationId, position: 1 });
+    }, gunsmith);
+    await table.idle();
+    await hoverShowsCard(tab, /uses Mike the Snitch/);
+    await hoverShowsCard(tab, /uses Mike the Snitch/, 1);
+
     await tab.reload();
     await hoverShowsCard(tab, /places a/);
     await hoverShowsCard(tab, /Wrecks the/);
+    await hoverShowsCard(tab, /uses Mike the Snitch/);
+    await hoverShowsCard(tab, /uses Mike the Snitch/, 1);
 });

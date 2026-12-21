@@ -63,11 +63,14 @@ class Wreck
             && count($picks) <= $count(self::ANY);
     }
 
-    /** Moving a token is not Wrecking (WR p.2): only this fires the triggers. */
-    public static function apply(Player $actor, Player $owner, Location $location, int $position): void
+    /**
+     * Moving a token is not Wrecking (WR p.2): only this fires the triggers.
+     * `$logged` is false when a later line reports the Wreck along with the rest of the card's effect.
+     */
+    public static function apply(Player $actor, Player $owner, Location $location, int $position, bool $logged = true): void
     {
         $location->wreck($position);
-        Notifications::locationWrecked($actor, $owner, $location, $position);
+        Notifications::locationWrecked($actor, $owner, $location, $position, $logged);
 
         $gained = [];
         foreach ($actor->getAllPassiveLocations() as $passive) {

@@ -102,6 +102,21 @@ class ProcessSourceMap extends GameState
                     ST_DISCARD_LOCATION_FOR_RESOURCES,
                 ]
             )) {
+            // Paid: the Wrecks come next, and the gain after the last of them
+            if (!empty($ctx['wrecks'])) {
+                Stack::insertOnTopAndFinish(ST_CHOOSE_WRECK_TARGET, [
+                    'picks' => $ctx['wrecks'],
+                    'source' => $ctx['activatorId'],
+                    'then' => [
+                        'spend' => [],
+                        'bonus' => $ctx['bonus'],
+                        'processed' => $processed,
+                        'activatorId' => $ctx['activatorId'],
+                    ],
+                ]);
+
+                return;
+            }
             $gotNewLocations = ResourceSourceRules::postActions($player, $processed);
             if ($ctx['activatorId']) {
                 if ($ctx['activatorId'] < FACTION_NEW_YORK) {
@@ -116,7 +131,8 @@ class ProcessSourceMap extends GameState
                     $processed,
                     $ctx['bonus'],
                     $victim ?? null,
-                    $ctx['isDeal'] ?? null
+                    $ctx['isDeal'] ?? null,
+                    $ctx['wrecked'] ?? []
                 );
             }
             if ($gotNewLocations || ResourceSourceRules::gotNewLocations($ctx)) {

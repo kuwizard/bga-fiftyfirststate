@@ -16,6 +16,7 @@ use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
+use Bga\Games\Fiftyfirststate\Rules\Wreck;
 
 /*
  * Player: all utility functions concerning a player
@@ -304,6 +305,10 @@ class Player extends DB_Manager implements JsonSerializable
                             break;
                         }
                     }
+                }
+                // A card that costs a Wreck needs a target for every one (WR p.3, p.4)
+                if ($isActivatable && $location->getWrecks() !== []) {
+                    $isActivatable = Wreck::canWreck($this, $location->getWrecks());
                 }
                 if ($isActivatable) {
                     $result[$location->getId()] = in_array(RESOURCE_CARD, $location->getBonus());

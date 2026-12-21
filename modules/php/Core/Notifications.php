@@ -5,6 +5,7 @@ use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
+use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Models\Connection;
 use Bga\Games\Fiftyfirststate\Models\Location;
 use Bga\Games\Fiftyfirststate\Models\Player;
@@ -371,15 +372,18 @@ class Notifications
         array $spend,
         array $bonus,
         Player|null $victim,
-        bool|null $isDeal): void
+        bool|null $isDeal,
+        array $wrecked = []): void
     {
         if ($activatorId === 0) {
             debug_print_backtrace();
             throw new VisibleSystemException('$activatorId is 0');
         }
-        $from = $activatorId >= FACTION_NEW_YORK && $activatorId <= FACTION_MERCHANTS + 3
-            ? clienttranslate('a faction action')
-            : Locations::get($activatorId)->getName();
+        // A card goes along whole: the client draws its name in the log bold, with the card as a tooltip
+        $location = $activatorId >= FACTION_NEW_YORK && $activatorId <= FACTION_MERCHANTS + 3
+            ? null
+            : Locations::get($activatorId);
+        $from = $location?->getName() ?? clienttranslate('a faction action');
         $spendList = [];
         $deal = null;
         foreach ($spend as $item) {
@@ -403,21 +407,82 @@ class Notifications
                     '${player_name} uses ${from}, spends ${spendList} and a deal giving ${dealResource} to gain ${resourcesList}'
                 );
             }
+        } else if (empty($bonus)) {
+            $msg = clienttranslate('${player_name} uses ${from}, spends ${spendList}');
         } else {
             $msg = clienttranslate(
                 '${player_name} uses ${from}, spends ${spendList} to gain ${resourcesList}'
             );
         }
 
-        self::message($msg, [
+        $data = [
             'player' => $player,
             'from' => $from,
+            'fromLocation' => $location,
             'spendList' => ResourcesHelper::getResourceNames($spendList),
             'resourcesList' => ResourcesHelper::getResourceNames($bonus),
             'victim' => $victim,
             'dealResource' => $isDeal ? ResourcesHelper::getResourceNames($deal->getDeals()) : null,
             'i18n' => ['from'],
-        ]);
+        ];
+        if ($wrecked !== []) {
+            [$msg, $wreckData] = self::actionWithWrecks($player, $wrecked, !empty($bonus));
+            $data = array_merge($data, $wreckData);
+        }
+        self::message($msg, $data);
+    }
+
+    /**
+     * The line of a card that Wrecks: one sentence for the payment, the Wrecks and the gain.
+     *
+     * @param list<array{int, int, int}> $wrecked owner id, Location id and icon position of each Wreck, in order
+     * @return array{string, array} the message and the args it adds
+     */
+    private static function actionWithWrecks(Player $player, array $wrecked, bool $gains): array
+    {
+        [$ownerId, $locationId, $position] = $wrecked[0];
+        $location = Locations::get($locationId);
+        $data = [
+            'location' => $location,
+            'typeIcon' => self::typeAcon($location, $position),
+            'i18n' => ['from', 'locationName', 'locationName2'],
+        ];
+        $isOwn = $ownerId === $player->getId();
+        if (!$isOwn) {
+            $data['victim'] = Players::get($ownerId);
+        }
+
+        // Two Wrecks: one's own, then an opponent's (Rick)
+        if (count($wrecked) === 2) {
+            [$ownerId, $locationId, $position] = $wrecked[1];
+            $location2 = Locations::get($locationId);
+            $data['location2'] = $location2;
+            $data['typeIcon2'] = self::typeAcon($location2, $position);
+            $data['victim'] = Players::get($ownerId);
+
+            return [
+                clienttranslate(
+                    '${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${locationName} and the ${typeIcon2} Type on ${victim_name}\'s ${locationName2}'
+                ),
+                $data,
+            ];
+        }
+        if ($isOwn) {
+            $msg = $gains
+                ? clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${locationName} and gain ${resourcesList}')
+                : clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${locationName}');
+        } else {
+            $msg = $gains
+                ? clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${victim_name}\'s ${locationName} and gain ${resourcesList}')
+                : clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${victim_name}\'s ${locationName}');
+        }
+
+        return [$msg, $data];
+    }
+
+    private static function typeAcon(Location $location, int $position): string
+    {
+        return self::TYPE_ACONS[$location->getPrintedIcons()[$position]] ?? '';
     }
 
     public static function endOfGameVPGained(Player $player, int $amount, int $total)
@@ -483,7 +548,7 @@ class Notifications
         ]);
     }
 
-    public static function locationWrecked(Player $actor, Player $owner, Location $location, int $position): void
+    public static function locationWrecked(Player $actor, Player $owner, Location $location, int $position, bool $logged = true): void
     {
         $data = [
             'player' => $actor,
@@ -491,7 +556,7 @@ class Notifications
             'locationId' => $location->getId(),
             'position' => $position,
             'location' => $location,
-            'typeIcon' => self::TYPE_ACONS[$location->getPrintedIcons()[$position]] ?? '',
+            'typeIcon' => self::typeAcon($location, $position),
         ];
         if ($owner->getId() === $actor->getId()) {
             $msg = clienttranslate('${player_name} Wrecks the ${typeIcon} Type on ${locationName}');
@@ -499,7 +564,7 @@ class Notifications
             $msg = clienttranslate('${player_name} Wrecks the ${typeIcon} Type on ${victim_name}\'s ${locationName}');
             $data['victim'] = $owner;
         }
-        self::notifyAll('locationWrecked', $msg, $data);
+        self::notifyAll('locationWrecked', $logged ? $msg : '', $data);
     }
 
     public static function passStatusChanged(int $pId, bool $status): void
@@ -537,7 +602,7 @@ class Notifications
 
         // After a reload BGA keeps only what the log text names: the client needs these to draw the line
         $needed = array_values(array_filter(
-            ['player_id', 'victim_id', 'location', 'location2'],
+            ['player_id', 'victim_id', 'location', 'location2', 'fromLocation'],
             static fn(string $key): bool => isset($data[$key]),
         ));
         if ($needed !== []) {
