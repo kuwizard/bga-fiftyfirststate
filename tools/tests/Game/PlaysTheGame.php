@@ -133,6 +133,11 @@ trait PlaysTheGame
         });
     }
 
+    private function putWreckage(int $locationId, int $position): void
+    {
+        $this->arranged(fn() => Locations::get($locationId)->wreck($position));
+    }
+
     /** @param array<string, int> $goods added to what the player has, by name: `['fuel' => 2]` */
     private function giveGoods(int $pId, array $goods): void
     {

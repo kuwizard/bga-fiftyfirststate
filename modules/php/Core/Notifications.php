@@ -2,6 +2,8 @@
 namespace Bga\Games\Fiftyfirststate\Core;
 
 use Bga\GameFramework\VisibleSystemException;
+use Bga\Games\Fiftyfirststate\Rules\Wreck;
+use Bga\Games\Fiftyfirststate\Models\Action;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
@@ -426,19 +428,20 @@ class Notifications
             'i18n' => ['from'],
         ];
         if ($wrecked !== []) {
-            [$msg, $wreckData] = self::actionWithWrecks($player, $wrecked, !empty($bonus));
+            $removes = $location instanceof Action && $location->getWrecks() === [Wreck::REMOVE];
+            [$msg, $wreckData] = self::actionWithWrecks($player, $wrecked, !empty($bonus), $removes);
             $data = array_merge($data, $wreckData);
         }
         self::message($msg, $data);
     }
 
     /**
-     * The line of a card that Wrecks: one sentence for the payment, the Wrecks and the gain.
+     * The line of a card that Wrecks or removes a token: one sentence for the payment, the picks and the gain.
      *
-     * @param list<array{int, int, int}> $wrecked owner id, Location id and icon position of each Wreck, in order
+     * @param list<array{int, int, int}> $wrecked owner id, Location id and icon position of each pick, in order
      * @return array{string, array} the message and the args it adds
      */
-    private static function actionWithWrecks(Player $player, array $wrecked, bool $gains): array
+    private static function actionWithWrecks(Player $player, array $wrecked, bool $gains, bool $removes): array
     {
         [$ownerId, $locationId, $position] = $wrecked[0];
         $location = Locations::get($locationId);
@@ -450,6 +453,14 @@ class Notifications
         $isOwn = $ownerId === $player->getId();
         if (!$isOwn) {
             $data['victim'] = Players::get($ownerId);
+        }
+
+        if ($removes) {
+            $msg = $isOwn
+                ? clienttranslate('${player_name} uses ${from}, spends ${spendList} to remove the Wreckage from the ${typeIcon} Type on ${locationName}')
+                : clienttranslate('${player_name} uses ${from}, spends ${spendList} to remove the Wreckage from the ${typeIcon} Type on ${victim_name}\'s ${locationName}');
+
+            return [$msg, $data];
         }
 
         // Two Wrecks: one's own, then an opponent's (Rick)
@@ -565,6 +576,11 @@ class Notifications
             $data['victim'] = $owner;
         }
         self::notifyAll('locationWrecked', $logged ? $msg : '', $data);
+    }
+
+    public static function wreckageRemoved(Player $actor, Location $location): void
+    {
+        self::notifyAll('wreckageRemoved', '', ['player' => $actor, 'location' => $location]);
     }
 
     public static function passStatusChanged(int $pId, bool $status): void

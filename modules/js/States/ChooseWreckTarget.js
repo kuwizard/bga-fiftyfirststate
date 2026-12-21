@@ -36,6 +36,10 @@ export class ChooseWreckTarget {
                 _('${you} must choose a Location Type to Wreck in any State'),
                 _('${actplayer} must choose a Location Type to Wreck in any State'),
             ],
+            remove: [
+                _('${you} must choose a Wreckage token to remove'),
+                _('${actplayer} must choose a Wreckage token to remove'),
+            ],
         };
         const title = titles[args.scope][isActive ? 0 : 1];
         this.game.bga.statusBar.setTitle(args.remaining > 1 ? `${title} (${args.remaining})` : title, args);

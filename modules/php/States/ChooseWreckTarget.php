@@ -18,7 +18,7 @@ use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Rules\Wreck;
 
 /**
- * Stack atom: `picks`, the scope of each Wreck still to make, in order; `source`, the card that asks;
+ * Stack atom: `picks`, the scope of each Wreck still to make, in order, or {@see Wreck::REMOVE} to take a token off; `source`, the card that asks;
  * `then`, the {@see CreateResourceSourceMap} atom that gives what the card gains after the last one.
  * When `then` has an `activatorId`, the Wrecks are not logged one by one: they are collected in `then.wrecked`
  * for the card's line. A Building Bonus has none, and `source` is the card just built.
@@ -73,7 +73,11 @@ class ChooseWreckTarget extends GameState
             throw new VisibleSystemException("Cannot wreck icon {$position} of Location {$locationId}");
         }
         $hasCardLine = isset($then['activatorId']);
-        Wreck::apply($player, $target['owner'], $target['location'], $position, !$hasCardLine);
+        if ($picks[0] === Wreck::REMOVE) {
+            Wreck::remove($player, $target['location'], $position);
+        } else {
+            Wreck::apply($player, $target['owner'], $target['location'], $position, !$hasCardLine);
+        }
         if ($hasCardLine) {
             $then['wrecked'][] = [$target['owner']->getId(), $locationId, $position];
         }
@@ -90,7 +94,7 @@ class ChooseWreckTarget extends GameState
 
     public function zombie(int $playerId): void
     {
-        // The gain is lost, a token already placed still gets its line
+        // The gain is lost, a pick already made still gets its line
         $then = Stack::getCtx()['then'] ?? null;
         if (isset($then['wrecked'])) {
             Notifications::actionUsed(

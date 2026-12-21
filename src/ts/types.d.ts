@@ -257,10 +257,10 @@ interface FsChooseLocationArgs extends FsTurnArgs {
     locations: FsIdMap<boolean>;
 }
 
-/** Location id => positions of the Type icons that may be Wrecked now */
+/** Location id => positions of the Type icons that may be picked now: to Wreck, or to take a token off */
 interface FsChooseWreckTargetArgs extends FsTurnArgs {
     locations: FsIdMap<number[]>;
-    scope: 'own' | 'opponent' | 'any' | null;
+    scope: 'own' | 'opponent' | 'any' | 'remove' | null;
     remaining: number;
     source: number | null;
 }

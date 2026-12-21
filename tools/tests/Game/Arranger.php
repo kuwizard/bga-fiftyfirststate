@@ -13,7 +13,7 @@ final class Arranger
 {
     use PlaysTheGame;
 
-    private const CALLS = ['answerUntil', 'toActionPhase', 'setFaction', 'giveGoods', 'toHand', 'toDeal', 'build', 'deckTop', 'toWreckPick'];
+    private const CALLS = ['answerUntil', 'toActionPhase', 'setFaction', 'giveGoods', 'toHand', 'toDeal', 'build', 'deckTop', 'toWreckPick', 'putWreckage'];
 
     public function __construct(Harness $h)
     {

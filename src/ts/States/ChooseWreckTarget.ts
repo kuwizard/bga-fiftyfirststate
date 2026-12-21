@@ -1,7 +1,7 @@
 import type { Game } from '../Game.js';
 import { byId } from '../dom.js';
 
-/** Every Type icon that may be Wrecked is clickable at once */
+/** Every Type icon that may be Wrecked, or cleared of its token, is clickable at once */
 export class ChooseWreckTarget implements StateClass<FsChooseWreckTargetArgs> {
     constructor(private readonly game: Game) {}
 
@@ -42,6 +42,10 @@ export class ChooseWreckTarget implements StateClass<FsChooseWreckTargetArgs> {
             any: [
                 _('${you} must choose a Location Type to Wreck in any State'),
                 _('${actplayer} must choose a Location Type to Wreck in any State'),
+            ],
+            remove: [
+                _('${you} must choose a Wreckage token to remove'),
+                _('${actplayer} must choose a Wreckage token to remove'),
             ],
         };
         const title = titles[args.scope][isActive ? 0 : 1];

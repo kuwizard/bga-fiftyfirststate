@@ -14,9 +14,11 @@ class Wreck
     public const OWN = 'own';
     public const OPPONENT = 'opponent';
     public const ANY = 'any';
+    /** The pick that takes a token off, in any State (`[H12]`) */
+    public const REMOVE = 'remove';
 
     /**
-     * What `$actor` may put a Wreckage token on. Passed opponents are never targets (RB p.11).
+     * What `$actor` may put a Wreckage token on, or take one off for {@see REMOVE}. Passed opponents are never targets (RB p.11).
      *
      * @return array<int, array{owner: Player, location: Location, positions: int[]}> by Location id
      */
@@ -35,7 +37,9 @@ class Wreck
             /** @var Location $location */
             foreach ($owner->getBoard() as $location) {
                 $active = array_diff($location->getPrintedIcons(), [ICON_VOID]);
-                $positions = array_values(array_diff(array_keys($active), $location->getWreckedPositions()));
+                $positions = $scope === self::REMOVE
+                    ? $location->getWreckedPositions()
+                    : array_values(array_diff(array_keys($active), $location->getWreckedPositions()));
                 if ($positions !== []) {
                     $targets[$location->getId()] = ['owner' => $owner, 'location' => $location, 'positions' => $positions];
                 }
@@ -46,9 +50,9 @@ class Wreck
     }
 
     /**
-     * Whether every one of the Wrecks can be made: a card that costs a Wreck can't be used otherwise (WR p.3, p.4).
+     * Whether every one of the picks can be made: a card that costs a Wreck can't be used otherwise (WR p.3, p.4).
      *
-     * @param string[] $picks the scope of each Wreck
+     * @param string[] $picks the scope of each Wreck, or {@see REMOVE}
      */
     public static function canWreck(Player $actor, array $picks): bool
     {
@@ -58,9 +62,19 @@ class Wreck
         ));
         $wanted = array_count_values($picks);
 
-        return ($wanted[self::OWN] ?? 0) <= $count(self::OWN)
+        $removals = $wanted[self::REMOVE] ?? 0;
+
+        return $removals <= $count(self::REMOVE)
+            && ($wanted[self::OWN] ?? 0) <= $count(self::OWN)
             && ($wanted[self::OPPONENT] ?? 0) <= $count(self::OPPONENT)
-            && count($picks) <= $count(self::ANY);
+            && count($picks) - $removals <= $count(self::ANY);
+    }
+
+    /** The card's line reports it. Nothing reacts to a removal. */
+    public static function remove(Player $actor, Location $location, int $position): void
+    {
+        $location->unwreck($position);
+        Notifications::wreckageRemoved($actor, $location);
     }
 
     /**
