@@ -396,8 +396,8 @@ final class Shell
 
     /**
      * Every state's metadata, as BGA sends it: the client reads names, titles
-     * and actions from here. Most states are `states.inc.php` arrays; a
-     * `GameState` class's actions are its `#[PossibleAction]` methods.
+     * and actions from here. A `GameState` class's actions are its
+     * `#[PossibleAction]` methods.
      */
     private function gamestates(Table $game): array
     {

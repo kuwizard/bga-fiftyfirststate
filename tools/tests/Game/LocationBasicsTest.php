@@ -132,7 +132,7 @@ final class LocationBasicsTest extends TestCase
         yield 'universal contact' => [RESOURCE_ARROW_UNIVERSAL, 'arrowUni'];
     }
 
-    /** ChooseResourceSourceTrait: a coloured Contact and a universal Contact are separate legal sources. */
+    /** ChooseResourceSource: a coloured Contact and a universal Contact are separate legal sources. */
     #[DataProvider('contactSources')]
     public function testPlayerChoosesWhichContactToSpend(int $source, string $spent): void
     {

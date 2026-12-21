@@ -611,6 +611,16 @@ final class Harness
         $this->request('arrange', $playerId, $fn);
     }
 
+    /** BGA's zombie turn: the current class state's zombie(), with no player logged in. */
+    public function zombie(int $playerId): void
+    {
+        $this->request('zombie', null, function (Table $game) use ($playerId): void {
+            $state = $game->gamestate->getCurrentMainStateClass()
+                ?? throw new \LogicException('No class state to play a zombie turn in');
+            $game->gamestate->runStateClassZombie($state, $playerId);
+        });
+    }
+
     /**
      * A static of the game's that keeps `$value` in every request from now
      * on, instead of going back to its default: a test seam the game reads

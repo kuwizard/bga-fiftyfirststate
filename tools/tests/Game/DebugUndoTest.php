@@ -42,8 +42,7 @@ final class DebugUndoTest extends TestCase
     {
         $this->toLastPass();
 
-        $pId = $this->active();
-        $this->h->arrange(fn(Game $game) => $game->zombieTurn($game->gamestate->state(), $pId), $pId);
+        $this->h->zombie($this->active());
 
         $this->assertSame('gameEnd', $this->state());
     }

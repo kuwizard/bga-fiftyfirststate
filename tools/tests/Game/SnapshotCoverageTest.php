@@ -71,16 +71,33 @@ final class SnapshotCoverageTest extends TestCase
     }
 
     /** A state or an action calling an action would take a snapshot no click stands for. Zombie turns are clicks. */
-    public function testOnlyZombieTurnCallsAnAction(): void
+    public function testOnlyZombieCallsAnAction(): void
     {
         $this->startGame(2);
-        $callers = [];
-        foreach ((new \ReflectionClass(Game::class))->getMethods() as $method) {
-            if (!str_starts_with((string) $method->getFileName(), dirname((new \ReflectionClass(Game::class))->getFileName()))) {
-                continue;
+        $game = new \ReflectionClass(Game::class);
+        $dir = dirname($game->getFileName());
+        $methods = array_filter(
+            $game->getMethods(),
+            static fn(\ReflectionMethod $method): bool => str_starts_with((string) $method->getFileName(), $dir),
+        );
+        foreach (glob($dir . '/States/*.php') as $file) {
+            $class = $game->getNamespaceName() . '\\States\\' . basename($file, '.php');
+            foreach ((new \ReflectionClass($class))->getMethods() as $method) {
+                if ($method->class === $class && $method->getName() !== 'zombie') {
+                    $methods[] = $method;
+                }
             }
-            if ($method->getName() !== 'zombieTurn' && preg_match('/(->|::)act[A-Z]\w*\(/', self::source($method))) {
-                $callers[] = $method->getName();
+        }
+
+        $callers = [];
+        foreach ($methods as $method) {
+            $source = self::source($method);
+            // An action may hand over to the Game method of the same kind, which takes the snapshot itself
+            if ($method->getAttributes(PossibleAction::class) !== []) {
+                $source = preg_replace('/\$this->game->act\w+\(\)/', '', $source);
+            }
+            if (preg_match('/(->|::)act[A-Z]\w*\(/', $source)) {
+                $callers[] = $method->class . '::' . $method->getName();
             }
         }
 

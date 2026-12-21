@@ -25,7 +25,7 @@ use Random\Randomizer;
  * player count. After every request: no exception, `Validate` and `Payloads` hold, something was
  * sent or the state changed, a page load writes nothing, somebody is to move; and the game ends
  * within its move bound. The game progression stays within 0 to 100 and ends at 100. In one game of
- * {@see QUIT_ONE_IN}, a player quits at some move and `zombieTurn` plays for them from then on.
+ * {@see QUIT_ONE_IN}, a player quits at some move and the state's `zombie()` plays for them from then on.
  *
  * Not in the default run: `composer bot` (tools/bot.php). Every game is logged ({@see BotRuns}).
  * `BOT_SEEDS` picks the seeds (`7`, `1-20`, `3,9`; default `1`). A seed replays the same game on the
@@ -178,10 +178,9 @@ final class RandomPlayTest extends TestCase
     /** @param list<int> $players */
     private function playZombieTurn(array $players): void
     {
-        $line = "{$this->zombie} {$this->next[0]} zombieTurn";
+        $line = "{$this->zombie} {$this->next[0]} zombie";
         $this->moves[] = $line;
-        // As on BGA, with no player logged in
-        $this->h->arrange(fn(Game $game) => $game->zombieTurn($game->gamestate->state(), $this->zombie));
+        $this->h->zombie($this->zombie);
         $this->checkAfter($line, $players);
     }
 

@@ -158,32 +158,6 @@ class Game extends Table
 //        Preferences::set($this->getCurrentPlayerId(), $pref, $value);
     }
 
-    ////////////////////////////////////
-    ////////////   Zombie   ////////////
-    ////////////////////////////////////
-    /*
-     * zombieTurn:
-     *   This method is called each time it is the turn of a player who has quit the game (= "zombie" player).
-     *   You can do whatever you want in order to make sure the turn of this player ends appropriately
-     */
-    public function zombieTurn($state, $activePlayer): void
-    {
-        // Each state class owns its zombie(); this hands over to the ones with their own behaviour
-        $class = match ($state['name']) {
-            'chooseFaction' => States\ChooseFaction::class,
-            'discardCardsGameStart' => States\DiscardCardsGameStart::class,
-            'phaseOneLookoutChoose' => States\PhaseOneLookoutChoose::class,
-            'phaseThreeAction' => States\PhaseThreeAction::class,
-            'studioGameOver' => States\StudioGameOver::class,
-            default => null,
-        };
-        if ($class === null) {
-            Stack::finishState();
-            return;
-        }
-        (new $class($this))->zombie((int) $activePlayer);
-    }
-
     /////////////////////////////////////
     //////////   DB upgrade   ///////////
     /////////////////////////////////////

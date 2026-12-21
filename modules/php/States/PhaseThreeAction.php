@@ -247,7 +247,7 @@ class PhaseThreeAction extends GameState
         $connection->activate();
         $player = Players::getActive();
         $this->game->giveExtraTime($player->getId());
-        // TODO: Move this logic to postActions() in ChooseResourceTrait to correctly notify what resource was spent
+        // TODO: Move this logic to ResourceSourceRules::postActions() to correctly notify what resource was spent
         Notifications::connectionPlayed($player, $id, $connection);
         Notifications::resourcesChanged($player, ['card' => $player->getHandAmount()]);
         Stack::finishState();

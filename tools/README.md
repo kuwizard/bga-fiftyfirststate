@@ -26,11 +26,10 @@ The tests run the real game code against a fake of the BGA framework and a real 
 calls; anything else fails with "undefined method", the cue to add it. Guesses about BGA's
 behaviour are marked `ASSUMPTION` there and in `Harness.php`.
 
-This game runs BGA's legacy state machine: states are arrays in `states.inc.php` whose
-`args`/`action` callbacks and `act*` handlers are methods of `Game` (through its `States\*Trait`
-traits). `GameState` classes in `States/` work beside them. `Harness::act()` sends an action to a
-`#[PossibleAction]` of the current class state, or to `Game`, checked as `checkAction()` does
-unless the method has `#[CheckAction(false)]`.
+This game's states are `GameState` classes in `modules/php/States/`. `Harness::act()` sends an
+action to a `#[PossibleAction]` of the current state, or to `Game`, checked as `checkAction()` does
+unless the method has `#[CheckAction(false)]`. `Harness::zombie()` runs the current state's
+`zombie()`. The harness also still runs BGA's legacy arrays in `states.inc.php`, unused here.
 
 `Harness` creates a table (BGA's own tables, then `dbmodel.sql`, then `setupNewGame()` with every
 shown option's default, then state 2), and `act()` sends one player action. Each `act()` is one BGA
@@ -82,7 +81,7 @@ other computer. They live in `.idea/`, so they are not in git.
 state args and gamedatas a browser gets. So a move the server refuses is a game finding, and a move
 the client would never offer is a bot bug. Now and then it takes Undo / Reset turn, or clicks as a
 player who is not to move. In one game of four a player quits, early or in mid-game, and
-`zombieTurn` plays for them, with no player logged in, as on BGA. A new action needs a move source in `RandomPlayer`, listed in `PLAYED`,
+the state's `zombie()` plays for them, with no player logged in, as on BGA. A new action needs a move source in `RandomPlayer`, listed in `PLAYED`,
 or a `NOT_PLAYED` entry with its reason (`Game/BotCompletenessTest`, in `composer test`, fails
 otherwise).
 

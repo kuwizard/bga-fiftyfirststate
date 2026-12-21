@@ -3,9 +3,8 @@
  * A fake of the BGA framework classes the game uses, with the class and method names of
  * `_ide_helper.php`. Loaded by the harness bootstrap only, never deployed.
  *
- * The game runs BGA's legacy state machine: states are arrays in `states.inc.php`, their
- * `args`/`action` callbacks and `act*` handlers are methods of Game. `GameState` classes in
- * `States/` may live beside them in the same machine.
+ * A game's states are `GameState` classes in `States/`. The machine also takes BGA's legacy
+ * arrays in `states.inc.php` (`args`/`action`/`act*` as methods of Game), beside them or alone.
  *
  * Only what the game calls exists: a missing method fails with "undefined method", which is the
  * signal to add it here. Behaviour follows BGA where it is known; each guess is marked `ASSUMPTION`.
@@ -376,6 +375,17 @@ namespace Bga\GameFramework {
                 'type' => $state['type']->value,
                 'args' => $this->argsOf($state),
             ];
+        }
+
+        public function getCurrentMainStateClass(): ?States\GameState
+        {
+            return $this->current()['object'] ?? null;
+        }
+
+        /** A class state's zombie(): what it returns redirects, as an action's does. */
+        public function runStateClassZombie(States\GameState $state, int $playerId): void
+        {
+            $this->applyResult(Harness::current()->invoke($state, 'zombie', ['playerId' => $playerId]));
         }
 
         public function jumpToState(int|string $next): void

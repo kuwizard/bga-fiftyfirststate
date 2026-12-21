@@ -3,11 +3,12 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\GameFramework\StateType;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use PHPUnit\Framework\TestCase;
 
-/** Game::zombieTurn must leave the quitter's turn without preventing the other players from continuing. */
+/** A state's zombie() must leave the quitter's turn without preventing the other players from continuing. */
 final class ZombieTest extends TestCase
 {
     use PlaysTheGame;
@@ -57,7 +58,7 @@ final class ZombieTest extends TestCase
         $this->assertSame('confirmTurnEnd', $this->state());
     }
 
-    /** The default branch finishes a Lookout confirmation left by an earlier action. */
+    /** Zombie at the confirmation finishes a Lookout confirmation left by an earlier action. */
     public function testZombieAtConfirmTurnEndAdvancesLookout(): void
     {
         $this->startGame(2, BASE_GAME);
@@ -72,7 +73,7 @@ final class ZombieTest extends TestCase
         $this->assertSame('confirmTurnEnd', $this->state());
     }
 
-    /** The Action branch passes; the remaining player can pass normally and reach the next round. */
+    /** A zombie in the Action phase passes; the remaining player can pass normally and reach the next round. */
     public function testZombiePassesDuringActionAndTheRoundContinues(): void
     {
         $this->startGame(2, BASE_GAME);
@@ -87,7 +88,7 @@ final class ZombieTest extends TestCase
         $this->assertSame('phaseOneLookoutChoose', $this->state());
     }
 
-    /** The default branch also unwinds a nested choice back to the suspended Action phase. */
+    /** Zombie in a nested choice unwinds a nested choice back to the suspended Action phase. */
     public function testZombieLeavesANestedLocationChoiceAndTheRoundContinues(): void
     {
         $this->startGame(2, BASE_GAME);
@@ -114,13 +115,33 @@ final class ZombieTest extends TestCase
         ));
     }
 
+    /** BGA calls the state's zombie() and there is no fallback: every state with a player to move needs one. */
+    public function testEveryPlayerStateHasAZombie(): void
+    {
+        $this->startGame(2);
+
+        $missing = $this->h->read(static function (Game $game): array {
+            $missing = [];
+            foreach ($game->gamestate->states() as $state) {
+                $isPlayerState = in_array($state['type'], [StateType::ACTIVE_PLAYER, StateType::MULTIPLE_ACTIVE_PLAYER], true);
+                if ($isPlayerState && !method_exists($state['object'], 'zombie')) {
+                    $missing[] = $state['name'];
+                }
+            }
+
+            return $missing;
+        });
+
+        $this->assertSame([], $missing);
+    }
+
     private function zombie(int $pId): void
     {
         $this->h->arrange(function (Game $game) use ($pId): void {
             $game->DbQuery("UPDATE player SET player_zombie = 1 WHERE player_id = {$pId}");
             $game->reloadPlayersBasicInfos();
-            $game->zombieTurn($game->gamestate->state(), $pId);
-        }); // no player is logged in during a zombie turn
+        });
+        $this->h->zombie($pId);
     }
 
     /** @return list<int> */
