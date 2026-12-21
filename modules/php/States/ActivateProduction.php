@@ -1,7 +1,10 @@
 <?php
 
-namespace Bga\Games\Fiftyfirststate\StateTraits;
+namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\StateType;
+use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\States\PossibleAction;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Stack;
@@ -9,10 +12,23 @@ use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\Production;
+use Bga\Games\Fiftyfirststate\Game;
 
-trait ActivateProductionTrait
+class ActivateProduction extends GameState
 {
-    public function argActivateProduction()
+    public function __construct(protected Game $game)
+    {
+        parent::__construct(
+            $game,
+            id: ST_ACTIVATE_PRODUCTION,
+            type: StateType::ACTIVE_PLAYER,
+            name: 'activateProduction',
+            description: clienttranslate('${actplayer} must choose a Production to activate'),
+            descriptionMyTurn: clienttranslate('${you} must choose a Production to activate'),
+        );
+    }
+
+    public function getArgs(): array
     {
         $args = [];
         $player = Players::getActive();
@@ -26,7 +42,8 @@ trait ActivateProductionTrait
         ];
     }
 
-    public function actActivateProduction(int $id)
+    #[PossibleAction]
+    public function actActivateProduction(int $id): void
     {
         Snapshots::take();
         $player = Players::getActive();
@@ -36,7 +53,7 @@ trait ActivateProductionTrait
         /** @var Production $production */
         $production = Locations::get($id);
         $productionResources = $production->getProduct($player);
-        self::giveExtraTime($player->getId());
+        $this->game->giveExtraTime($player->getId());
         Stack::insertOnTopAndFinish(
             ST_CREATE_RESOURCE_SOURCE_MAP,
             [
@@ -45,5 +62,17 @@ trait ActivateProductionTrait
                 'activatorId' => Stack::getCtx()['productionManagerId'],
             ]
         );
+    }
+
+    /** Undo is valid in several states, so it stays on Game; a class state must list it itself. */
+    #[PossibleAction]
+    public function actUndo(): void
+    {
+        $this->game->actUndo();
+    }
+
+    public function zombie(int $playerId): void
+    {
+        Stack::finishState();
     }
 }

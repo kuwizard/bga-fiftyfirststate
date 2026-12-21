@@ -130,40 +130,6 @@ $machinestates = [
         ],
     ],
 
-    ST_SPEND_WORKERS => [
-        'name' => 'spendWorkers',
-        'description' => clienttranslate('${actplayer} must choose a resource to gain'),
-        'descriptionmyturn' => clienttranslate('${you} must choose a resource to gain'),
-        'type' => 'activeplayer',
-        'possibleactions' => ['actGainResourceForWorkers', 'actResetTurn'],
-    ],
-
-    ST_FACTION_ACTIONS => [
-        'name' => 'factionActions',
-        'description' => clienttranslate('${actplayer} must choose a Faction action to activate'),
-        'descriptionmyturn' => clienttranslate('${you} must choose a Faction action to activate'),
-        'args' => 'argFactionActions',
-        'type' => 'activeplayer',
-        'possibleactions' => ['actFactionAct', 'actSpendWorkers', 'actUndo'],
-    ],
-
-    ST_LOCATION_ACTIONS => [
-        'name' => 'locationActions',
-        'description' => clienttranslate('${actplayer} must choose what to do with a location'),
-        'descriptionmyturn' => clienttranslate('${you} must choose what to do with the chosen location'),
-        'args' => 'argLocationActions',
-        'type' => 'activeplayer',
-        'possibleactions' => ['actLocationRaze', 'actLocationDeal', 'actLocationBuild', 'actUndo'],
-    ],
-
-    ST_DISCARD_LOCATION_FOR_RESOURCES => [
-        'name' => 'discardLocationForResources',
-        'description' => clienttranslate('${actplayer} must choose a card from hand to discard'),
-        'descriptionmyturn' => clienttranslate('${you} must choose a card from hand to discard'),
-        'type' => 'activeplayer',
-        'possibleactions' => ['actDiscardLocation', 'actDiscardConnection'],
-    ],
-
     ST_CREATE_RESOURCE_SOURCE_MAP => [
         'name' => 'createResourceSourceMap',
         'description' => '',
@@ -216,15 +182,6 @@ $machinestates = [
         'possibleactions' => ['actDevelopChooseDestination', 'actUndo'],
     ],
 
-    ST_OPEN_PRODUCTION_OR_RAZE => [
-        'name' => 'openProductionOrRaze',
-        'description' => clienttranslate('${actplayer} must choose what to do with the chosen location'),
-        'descriptionmyturn' => clienttranslate('${you} must choose what to do with the chosen location'),
-        'args' => 'argOpenProductionOrRaze',
-        'type' => 'activeplayer',
-        'possibleactions' => ['actOptionOpenProduction', 'actOptionRaze', 'actUndo'],
-    ],
-
     ST_CHOOSE_PLAYER_TO_STEAL => [
         'name' => 'choosePlayerToSteal',
         'description' => clienttranslate('${actplayer} must choose another player and a resource to take'),
@@ -241,52 +198,6 @@ $machinestates = [
         'args' => 'argChooseResourceToSteal',
         'type' => 'activeplayer',
         'possibleactions' => ['actChooseResourceToSteal', 'actUndo'],
-    ],
-
-    ST_CHOOSE_RESOURCE_TO_SPEND => [
-        'name' => 'chooseResourceToSpend',
-        'description' => clienttranslate('${actplayer} must choose a resource to spend'),
-        'descriptionmyturn' => clienttranslate('${you} must choose a resource to spend'),
-        'args' => 'argChooseResourceToSpend',
-        'type' => 'activeplayer',
-        'possibleactions' => ['actChooseResourceToSpend'],
-    ],
-
-    ST_CHOOSE_DEAL_TO_LOSE => [
-        'name' => 'chooseDealToLose',
-        'description' => clienttranslate('${actplayer} must choose a deal to lose'),
-        'descriptionmyturn' => clienttranslate('${you} must choose a deal to lose'),
-        'args' => 'argChooseDealToLose',
-        'type' => 'activeplayer',
-        'possibleactions' => ['actChooseDeal', 'actUndo'],
-    ],
-
-    ST_ACTIVATE_SECOND_TIME => [
-        'name' => 'activateSecondTime',
-        'description' => clienttranslate('${actplayer} may choose to activate the same location again'),
-        'descriptionmyturn' => clienttranslate('Do ${you} want to activate the same location again?'),
-        'args' => 'argActivateSecondTime',
-        'action' => 'stActivateSecondTime',
-        'type' => 'activeplayer',
-        'possibleactions' => ['actActivateAgain', 'actDoNotActivateAgain'],
-    ],
-
-    ST_ACTIVATE_SPEND_WORKERS_AGAIN => [
-        'name' => 'activateSpendWorkersAgain',
-        'description' => clienttranslate('${actplayer} may choose to activate the same faction action (spend 2 workers) again'),
-        'descriptionmyturn' => clienttranslate('Do ${you} want to activate the same faction action (spend 2 workers) again?'),
-        'args' => 'argActivateSecondTime',
-        'type' => 'activeplayer',
-        'possibleactions' => ['actActivateAgain', 'actDoNotActivateAgain'],
-    ],
-
-    ST_ACTIVATE_PRODUCTION => [
-        'name' => 'activateProduction',
-        'description' => clienttranslate('${actplayer} must choose a Production to activate'),
-        'descriptionmyturn' => clienttranslate('${you} must choose a Production to activate'),
-        'args' => 'argActivateProduction',
-        'type' => 'activeplayer',
-        'possibleactions' => ['actActivateProduction', 'actUndo'],
     ],
 
     ST_PHASE_FOUR_CLEANUP => [

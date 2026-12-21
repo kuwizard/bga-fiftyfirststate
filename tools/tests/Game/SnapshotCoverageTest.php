@@ -56,8 +56,8 @@ final class SnapshotCoverageTest extends TestCase
 
         $missing = [];
         foreach ($actions as $name => $method) {
-            // A class state's undo only hands over to Game::actUndo(), which takes the snapshot
-            if (!preg_match('/^[^{]*\{\s*(Snapshots::take\(\)|\$this->game->actUndo\(\));/', self::source($method))) {
+            // A class state's undo, reset or spend-workers only hands over to the Game method, which takes the snapshot
+            if (!preg_match('/^[^{]*\{\s*(Snapshots::take\(\)|\$this->game->act\w+\(\));/', self::source($method))) {
                 $missing[] = $name;
             }
         }

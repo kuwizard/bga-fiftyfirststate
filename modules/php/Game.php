@@ -27,9 +27,6 @@ class Game extends Table
     use StateTraits\ChooseResourceToStoreTrait;
     use StateTraits\DevelopTrait;
     use StateTraits\ChoosePlayerToStealTrait;
-    use StateTraits\ActivateSecondTimeTrait;
-    use StateTraits\ActivateProductionTrait;
-    use StateTraits\SpecificLocationsActionsTrait;
     use StateTraits\ConfirmTurnEndTrait;
     use StateTraits\ChooseFactionTrait;
     use Core\DebugTrait;
@@ -113,7 +110,7 @@ class Game extends Table
     }
 
     /** An id or a name from the client must be one of those it was offered. */
-    private function checkOffered(int|string $choice, array $offered): void
+    public function checkOffered(int|string $choice, array $offered): void
     {
         if (!in_array($choice, $offered)) {
             throw new VisibleSystemException("The choice $choice is not one you can make. Please report this as a bug");
