@@ -42,6 +42,7 @@ class ChooseDealToLose extends GameState
     public function actChooseDeal(string $resourceName): void
     {
         Snapshots::take();
+        $this->game->checkOffered($resourceName, $this->getArgs()['resources']);
         $player = Players::getActive();
         $discarded = Locations::discardByDeal(ResourcesHelper::getResourceType($resourceName), $player->getId());
         Notifications::dealDiscarded($player, $discarded, Locations::countInLocation(LOCATION_DISCARD), $resourceName);

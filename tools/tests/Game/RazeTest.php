@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
 use BgaTools\Harness\Db;
@@ -110,6 +111,33 @@ final class RazeTest extends TestCase
         $this->assertSame($ownerBefore, $this->goods(self::B));
         $this->assertSame([], $this->h->read(fn(): array => Resources::get($id)));
         $this->assertTrue($this->h->read(fn(): bool => Locations::get($id)->isRuined()));
+    }
+
+    public static function waysToRaze(): iterable
+    {
+        yield 'Church, Raze at once' => [CARD_CHURCH, false];
+        yield 'Pub, Raze picked over its Open Production' => [CARD_PUB, true];
+    }
+
+    #[DataProvider('waysToRaze')]
+    public function testOneRazeCountsOnceInTheStats(string $card, bool $asks): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->setFaction(self::A, FACTION_NEW_YORK);
+        $this->toActionPhase(self::A);
+        $id = $this->build(self::B, $card);
+        $this->giveGoods(self::A, ['arrowRed' => 5, 'worker' => 1]);
+
+        $this->actAs(self::A, 'actUseOtherPlayerLocation', ['id' => $id]);
+        $this->assertSame($asks ? 'openProductionOrRaze' : 'confirmTurnEnd', $this->state());
+        if ($asks) {
+            $this->actAs(self::A, 'actOptionRaze');
+        }
+
+        $this->assertTrue($this->h->read(fn(): bool => Locations::get($id)->isRuined()));
+        $this->assertSame(1, $this->h->read(
+            fn(Game $game): int => (int) $game->bga->playerStats->get(STAT_LOCATIONS_RAZED_OPPONENTS, self::A),
+        ));
     }
 
     /** RB p.10 NOTE 1: "Once a player has passed, their Locations may not be Razed". */

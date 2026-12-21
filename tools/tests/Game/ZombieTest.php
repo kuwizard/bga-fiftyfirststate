@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use Bga\GameFramework\StateType;
+use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use PHPUnit\Framework\TestCase;
@@ -115,6 +116,69 @@ final class ZombieTest extends TestCase
         ));
     }
 
+    /** The next player has not acted: Undo and the Shield must both lead back to their Action menu. */
+    public function testZombieAtConfirmTurnEndLeavesTheNextPlayerTheirAction(): void
+    {
+        $this->startGame(3, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $shielded = $this->build(self::B, CARD_CHURCH);
+        $this->giveGoods(self::B, ['defence' => 1]);
+        $this->gainFuelForWorkers(self::A);
+        $this->assertSame('confirmTurnEnd', $this->state());
+
+        $this->zombie(self::A);
+
+        $this->assertNextPlayerHasTheirAction($shielded);
+    }
+
+    /** The Shield choice opened from the confirmation is left by the same way. */
+    public function testZombiePlacingAShieldAfterTheirActionLeavesTheNextPlayerTheirAction(): void
+    {
+        $this->startGame(3, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $this->build(self::A, CARD_SHELTER);
+        $shielded = $this->build(self::B, CARD_CHURCH);
+        $this->giveGoods(self::A, ['defence' => 1]);
+        $this->giveGoods(self::B, ['defence' => 1]);
+        $this->gainFuelForWorkers(self::A);
+        $this->actAs(self::A, 'actEnablePlaceDefenceState');
+
+        $this->zombie(self::A);
+
+        $this->assertNextPlayerHasTheirAction($shielded);
+    }
+
+    public function testZombieAtActivateSecondTimeLeavesNoConfirmationBehind(): void
+    {
+        $this->startGame(3, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $hideout = $this->build(self::A, CARD_HIDEOUT);
+        $this->toDeal(self::A, CARD_FUEL_TANK);
+        $this->toDeal(self::A, CARD_QUARRY);
+        $this->actAs(self::A, 'actActivateLocation', ['id' => $hideout]);
+        $this->actAs(self::A, 'actChooseDeal', ['resourceName' => 'fuel']);
+        $this->assertSame('activateSecondTime', $this->state());
+        $this->assertTrue($this->h->read(fn(): bool => Globals::isAddConfirmTurnEnd()));
+
+        $this->zombie(self::A);
+
+        $this->assertNoFlagIsLeft();
+    }
+
+    public function testZombieAtActivateSpendWorkersAgainLeavesNoConfirmationBehind(): void
+    {
+        $this->startGame(3, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $this->giveGoods(self::A, ['worker' => 4]);
+        $this->gainFuelForWorkers(self::A);
+        $this->assertSame('activateSpendWorkersAgain', $this->state());
+        $this->assertTrue($this->h->read(fn(): bool => Globals::isAddConfirmTurnEnd()));
+
+        $this->zombie(self::A);
+
+        $this->assertNoFlagIsLeft();
+    }
+
     /** BGA calls the state's zombie() and there is no fallback: every state with a player to move needs one. */
     public function testEveryPlayerStateHasAZombie(): void
     {
@@ -133,6 +197,34 @@ final class ZombieTest extends TestCase
         });
 
         $this->assertSame([], $missing);
+    }
+
+    private function gainFuelForWorkers(int $pId): void
+    {
+        $this->actAs($pId, 'actSpendWorkers');
+        $this->actAs($pId, 'actGainResourceForWorkers', ['resourceName' => 'fuel']);
+    }
+
+    private function assertNextPlayerHasTheirAction(int $shielded): void
+    {
+        $this->assertNoFlagIsLeft();
+        $this->actAs(self::B, 'actEnablePlaceDefenceState');
+        $this->actAs(self::B, 'actUndo');
+        $this->assertSame('phaseThreeAction', $this->state());
+        $this->assertSame(self::B, $this->active());
+
+        $this->actAs(self::B, 'actEnablePlaceDefenceState');
+        $this->actAs(self::B, 'actPlaceDefence', ['id' => $shielded]);
+        $this->assertSame('phaseThreeAction', $this->state());
+        $this->assertSame(self::B, $this->active());
+    }
+
+    private function assertNoFlagIsLeft(): void
+    {
+        $this->assertSame('phaseThreeAction', $this->state());
+        $this->assertSame(self::B, $this->active());
+        $this->assertFalse($this->h->read(fn(): bool => Globals::isActionDone()), 'actionDone');
+        $this->assertFalse($this->h->read(fn(): bool => Globals::isAddConfirmTurnEnd()), 'addConfirmTurnEnd');
     }
 
     private function zombie(int $pId): void

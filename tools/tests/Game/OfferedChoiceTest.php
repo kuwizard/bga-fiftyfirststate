@@ -215,6 +215,40 @@ final class OfferedChoiceTest extends TestCase
         }
     }
 
+    public function testOnlyAGoodOfOnesOwnDealsPicksTheDealToLose(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $hideout = $this->build(self::A, CARD_HIDEOUT);
+        $this->toDeal(self::A, CARD_FUEL_TANK);
+        $this->toDeal(self::A, CARD_QUARRY);
+        $this->toDeal(self::B, CARD_SCRAP_METAL);
+        $this->actAs(self::A, 'actActivateLocation', ['id' => $hideout]);
+        $this->assertSame('chooseDealToLose', $this->state());
+
+        foreach (['iron', 'score', 'nothing'] as $name) {
+            $this->assertRefused('actChooseDeal', ['resourceName' => $name], self::REFUSED);
+        }
+    }
+
+    public function testOnlyAGoodOneHasAndCanStoreIsStored(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $this->toActionPhase(self::A);
+        $this->setFaction(self::A, FACTION_NEW_YORK);
+        $this->build(self::A, CARD_RUINED_LIBRARY);
+        $this->giveGoods(self::A, ['gun' => 1, 'devel' => 1]);
+        $this->actAs(self::A, 'actActionPass');
+        $this->assertSame('chooseResourceToStore', $this->state());
+        $offered = $this->h->loadPage(self::A)['args']['_private'];
+        $this->assertContains('gun', $offered);
+
+        foreach (['brick', 'devel', 'score', 'nothing'] as $name) {
+            $this->assertNotContains($name, $offered);
+            $this->assertRefused('actChooseResourceToStore', ['resourceName' => $name], self::REFUSED);
+        }
+    }
+
     public function testFactionPreferencesAreAnOrderOfTheFourFactions(): void
     {
         $this->startGame(2, BASE_GAME, stopAt: 'chooseFaction');

@@ -55,7 +55,6 @@ class OpenProductionOrRaze extends GameState
     {
         Snapshots::take();
         LocationRules::razeOtherPlayersLocation(LocationRules::getFromCtx());
-        Stats::incPlayer(Players::getActiveId(), STAT_LOCATIONS_RAZED_OPPONENTS);
         $this->game->giveExtraTime(Players::getActiveId());
         Stack::finishState();
     }

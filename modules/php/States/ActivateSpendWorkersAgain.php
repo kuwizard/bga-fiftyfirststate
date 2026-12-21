@@ -51,6 +51,7 @@ class ActivateSpendWorkersAgain extends GameState
 
     public function zombie(int $playerId): void
     {
+        ActivateAgainRules::forgetConfirm();
         Stack::finishState();
     }
 }

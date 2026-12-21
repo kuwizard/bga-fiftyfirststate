@@ -52,6 +52,7 @@ class ChooseResourceToStore extends GameState
     {
         Snapshots::take();
         $player = Players::getActive();
+        $this->game->checkOffered($resourceName, $this->getArgs()['_private'][$player->getId()]);
         $resource = ResourcesHelper::getResourceType($resourceName);
         $player->decreaseResource($resource);
         $notificationData = [$resourceName => $player->getResource($resource)];

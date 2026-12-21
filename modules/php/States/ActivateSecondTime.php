@@ -62,6 +62,7 @@ class ActivateSecondTime extends GameState
 
     public function zombie(int $playerId): void
     {
+        ActivateAgainRules::forgetConfirm();
         Stack::finishState();
     }
 }

@@ -70,6 +70,7 @@ class PlaceDefence extends GameState
 
     public function zombie(int $playerId): void
     {
+        Globals::setActionDone(false);
         Stack::finishState();
     }
 }
