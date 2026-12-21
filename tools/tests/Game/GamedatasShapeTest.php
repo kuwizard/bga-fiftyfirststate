@@ -48,6 +48,7 @@ final class GamedatasShapeTest extends TestCase
         'activateProduction' => 'atActivateProduction',
         'placeDefence' => 'atPlaceDefence',
         'chooseWreckTarget' => 'atChooseWreckTarget',
+        'productionMoveWreckage' => 'atProductionMoveWreckage',
         'confirmTurnEnd' => 'atConfirmTurnEnd',
     ];
 
@@ -165,6 +166,15 @@ final class GamedatasShapeTest extends TestCase
     }
 
     // ── One method per state: yields whose args to read ──────────────────────
+
+    private function atProductionMoveWreckage(): iterable
+    {
+        $this->startGame(2, WRECKAGE);
+        $this->build(self::A, CARD_RUBBLE_CREW);
+        $this->putWreckage($this->build(self::A, CARD_GUNSMITH), 0);
+        $this->toActionPhase(self::A);
+        yield self::A;
+    }
 
     private function atChooseFaction(): iterable
     {

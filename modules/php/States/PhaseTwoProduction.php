@@ -11,6 +11,7 @@ use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Rules\StorageRules;
+use Bga\Games\Fiftyfirststate\Rules\Wreck;
 
 class PhaseTwoProduction extends GameState
 {
@@ -53,7 +54,24 @@ class PhaseTwoProduction extends GameState
                 Notifications::lastRound($player);
             }
         }
-        Notifications::message(clienttranslate('{highlight}Phase 3: Action'));
+        // After everybody's Production, in turn order: each owner of a card that moves Wreckage chooses
+        $movers = [];
+        foreach (Players::getPlayerIdsSortedByNo(Players::get(Globals::getFirstPlayerId())) as $pId) {
+            $player = Players::get($pId);
+            foreach ($player->getProductionLocations() as $location) {
+                $movers[] = [$player, $location];
+            }
+        }
+        // The last one offered goes to the bottom, and announces the next phase when it is done
+        $offered = false;
+        foreach (array_reverse($movers) as [$player, $location]) {
+            if (Wreck::offerMove($player, $location, ['inProduction' => true, 'isLast' => !$offered])) {
+                $offered = true;
+            }
+        }
+        if (!$offered) {
+            Notifications::actionPhaseStarted();
+        }
         Stack::finishState();
     }
 }

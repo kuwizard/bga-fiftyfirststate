@@ -265,7 +265,17 @@ interface FsChooseWreckTargetArgs extends FsTurnArgs {
     source: number | null;
 }
 
+/** Location id => positions: of the tokens that may move, and of the Type icons one may move to */
+interface FsProductionMoveWreckageArgs extends FsTurnArgs {
+    from: FsIdMap<number[]>;
+    to: FsIdMap<number[]>;
+    source: number | null;
+    /** false during the Production phase, where there is no turn to reset */
+    inTurn: boolean;
+}
+
 interface FsStateArgs {
+    productionMoveWreckage: FsProductionMoveWreckageArgs;
     chooseWreckTarget: FsChooseWreckTargetArgs;
     chooseFaction: FsChooseFactionArgs;
     discardCardsGameStart: FsConfirmTurnEndArgs;
@@ -485,9 +495,9 @@ interface FsWreckageRemovedArgs extends FsPlayerNotifArgs {
 }
 
 interface FsWreckageMovedArgs extends FsPlayerNotifArgs {
-    /** Where the token arrived, as it is after the move */
+    /** Where the token left, as it is after the move */
     location: FsLocation;
-    /** Where it left, likewise */
+    /** Where it arrived, likewise */
     location2: FsLocation;
 }
 

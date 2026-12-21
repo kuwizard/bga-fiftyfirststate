@@ -583,6 +583,49 @@ class Notifications
         self::notifyAll('wreckageRemoved', '', ['player' => $actor, 'location' => $location]);
     }
 
+    public static function wreckageMoved(
+        Player $player,
+        Location $source,
+        Player $owner,
+        Location $from,
+        int $fromPosition,
+        Location $to,
+        int $toPosition): void
+    {
+        $data = [
+            'player' => $player,
+            'from' => $source->getName(),
+            'fromLocation' => $source,
+            'location' => $from,
+            'location2' => $to,
+            'typeIcon' => self::typeAcon($from, $fromPosition),
+            'typeIcon2' => self::typeAcon($to, $toPosition),
+            'i18n' => ['from', 'locationName', 'locationName2'],
+        ];
+        if ($owner->getId() === $player->getId()) {
+            $msg = clienttranslate('${player_name} uses ${from} to move Wreckage from the ${typeIcon} Type on ${locationName} to the ${typeIcon2} Type on ${locationName2}');
+        } else {
+            $msg = clienttranslate('${player_name} uses ${from} to move Wreckage from the ${typeIcon} Type on ${victim_name}\'s ${locationName} to the ${typeIcon2} Type on ${locationName2}');
+            $data['victim'] = $owner;
+        }
+        self::notifyAll('wreckageMoved', $msg, $data);
+    }
+
+    public static function actionPhaseStarted(): void
+    {
+        self::message(clienttranslate('{highlight}Phase 3: Action'));
+    }
+
+    public static function wreckageNotMoved(Player $player, Location $source): void
+    {
+        self::message(clienttranslate('${player_name} does not move any Wreckage with ${from}'), [
+            'player' => $player,
+            'from' => $source->getName(),
+            'fromLocation' => $source,
+            'i18n' => ['from'],
+        ]);
+    }
+
     public static function passStatusChanged(int $pId, bool $status): void
     {
         self::notify($pId, 'passStatusChanged', '', ['status' => $status]);

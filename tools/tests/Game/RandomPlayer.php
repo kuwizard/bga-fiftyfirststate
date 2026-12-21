@@ -46,6 +46,8 @@ final class RandomPlayer
         'actLocationBuild',
         'actLocationDeal',
         'actLocationRaze',
+        'actMoveWreckage',
+        'actPassMoveWreckage',
         'actOptionOpenProduction',
         'actOptionRaze',
         'actPassNextTurn',
@@ -282,6 +284,22 @@ final class RandomPlayer
                     }
                 }
                 $undo = 'actResetTurn';
+                break;
+            case 'productionMoveWreckage':
+                $moves[] = $this->offer('actPassMoveWreckage');
+                foreach ($args['from'] as $fromId => $fromPositions) {
+                    foreach ($args['to'] as $toId => $toPositions) {
+                        if ($fromId !== $toId) {
+                            $moves[] = $this->offer('actMoveWreckage', [
+                                'fromId' => $fromId,
+                                'fromPosition' => $this->pick($fromPositions),
+                                'toId' => $toId,
+                                'toPosition' => $this->pick($toPositions),
+                            ]);
+                        }
+                    }
+                }
+                $undo = $args['inTurn'] ? 'actResetTurn' : null;
                 break;
             case 'confirmTurnEnd':
                 $moves[] = $this->offer('actConfirmTurnEnd');

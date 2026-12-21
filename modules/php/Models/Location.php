@@ -188,6 +188,12 @@ class Location implements \JsonSerializable
         Locations::setWreckedIcons($this->id, $this->wreckedIcons);
     }
 
+    /** Whether its Production is a move of a Wreckage token (Rubble Crew) */
+    public function movesWreckage(): bool
+    {
+        return false;
+    }
+
     public function getFactionRow(): string
     {
         return '';

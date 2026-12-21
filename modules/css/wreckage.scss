@@ -48,6 +48,13 @@ $tokenSize: 26px;
   &.selectable:hover {
     background: rgba(255, 255, 255, 0.45);
   }
+
+  // The token picked to be moved
+  &.selected {
+    outline: 3px solid #fff;
+    background: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+  }
 }
 
 .locationWrapper[data-types="2"] {

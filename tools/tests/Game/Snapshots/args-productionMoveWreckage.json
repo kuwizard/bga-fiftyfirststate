@@ -1,0 +1,17 @@
+{
+    "from": {
+        "*": {
+            "*": "int"
+        }
+    },
+    "inTurn": "bool",
+    "source": "int",
+    "to": {
+        "*": {
+            "*": "int"
+        }
+    },
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

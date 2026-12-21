@@ -56,6 +56,7 @@ final class UndoSnapshotTest extends TestCase
         'razeOrOpenProduction' => ['actOptionRaze'],
         'storage' => ['actChooseResourceToStore', 'actPassStoringResource'],
         'wreck' => ['actChooseWreckTarget'],
+        'moveWreckage' => ['actMoveWreckage', 'actPassMoveWreckage'],
     ];
 
     /** @var array<string, true> */
@@ -358,6 +359,22 @@ final class UndoSnapshotTest extends TestCase
 
         $this->actAs(self::A, 'actChooseWreckTarget', ['locationId' => $card, 'position' => 0]);
         $this->actAs(self::A, 'actChooseWreckTarget', ['locationId' => $card, 'position' => 1]);
+    }
+
+    private function moveWreckage(): void
+    {
+        foreach (['actMoveWreckage', 'actPassMoveWreckage'] as $answer) {
+            $this->newTable(2, WRECKAGE);
+            $this->build(self::A, CARD_RUBBLE_CREW);
+            $from = $this->build(self::A, CARD_GUNSMITH);
+            $to = $this->build(self::A, CARD_ARENA);
+            $this->putWreckage($from, 0);
+            $this->toActionPhase(self::A);
+            $this->actAs(self::A, $answer, $answer === 'actMoveWreckage'
+                ? ['fromId' => $from, 'fromPosition' => 0, 'toId' => $to, 'toPosition' => 0]
+                : []);
+            $this->h->dropTable();
+        }
     }
 
     private function workers(): void

@@ -21,4 +21,9 @@ class RubbleCrew extends Production
             TEXT_DESCRIPTION => clienttranslate('Move 1 Wreckage token to another Location in your State'),
         ];
     }
+
+    public function movesWreckage(): bool
+    {
+        return !$this->isRuined();
+    }
 }

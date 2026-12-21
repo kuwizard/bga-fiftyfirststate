@@ -12,6 +12,7 @@ use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Rules\ResourceSourceRules;
+use Bga\Games\Fiftyfirststate\Rules\Wreck;
 
 class ProcessSourceMap extends GameState
 {
@@ -158,6 +159,10 @@ class ProcessSourceMap extends GameState
                 } else {
                     Stack::insertOnTop(ST_CONFIRM_TURN_END);
                 }
+            }
+            // A Production produces when built (RB p.9)
+            if ($built !== null) {
+                Wreck::offerMove($player, $built);
             }
             Stack::finishState();
         }

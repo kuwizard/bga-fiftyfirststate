@@ -1482,6 +1482,11 @@
 .wreckTarget.selectable:hover {
   background: rgba(255, 255, 255, 0.45);
 }
+.wreckTarget.selected {
+  outline: 3px solid #fff;
+  background: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
 
 .locationWrapper[data-types="2"] .wreckTarget {
   height: 35.20898px;

@@ -124,6 +124,10 @@ class Game extends Table
     public function actResetTurn(): void
     {
         Snapshots::take();
+        // The undo point is then an earlier turn's
+        if (Stack::getCtx()['inProduction'] ?? false) {
+            throw new VisibleSystemException('There is no turn to reset during the Production phase');
+        }
         $this->undoRestorePoint();
         Resources::forget();
         $this->gamestate->reloadState();
