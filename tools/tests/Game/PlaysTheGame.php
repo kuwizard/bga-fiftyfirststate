@@ -111,6 +111,15 @@ trait PlaysTheGame
 
     // ── Arrangers ────────────────────────────────────────────────────────────
 
+    /** From `$activePId`'s Action turn to a Wreck pick, as `debug_wreck` but on a table of either environment. */
+    private function toWreckPick(string ...$picks): void
+    {
+        $this->h->arrange(function () use ($picks): void {
+            Stack::insertOnTop(ST_PHASE_THREE_ACTION);
+            Stack::insertOnTopAndFinish(ST_CHOOSE_WRECK_TARGET, ['picks' => $picks]);
+        });
+    }
+
     /**
      * In an Action turn the arranged table becomes the turn's start, so "Reset turn" comes back to it.
      */

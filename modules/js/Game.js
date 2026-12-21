@@ -70,6 +70,7 @@ export class Game {
         this.actions = new Actions(this.bga, this.model);
         this.selection = new Selection(this.model, this.actions);
         this.tooltips = new Tooltips(this.bga);
+        this.tooltips.watchLog();
         this.board = new Board(this.bga, this.model, this.tooltips);
         this.hand = new Hand(this.bga, this.model, this.board);
         this.panels = new Panels(this.bga, this.model);
@@ -92,7 +93,7 @@ export class Game {
         this.bga.notifications.setupPromiseNotifications({ minDuration: 1, minDurationNoText: 1, logger: debug });
     }
     bgaFormatText(log, args) {
-        return this.model ? formatLog(this.model, log, args) : { log, args };
+        return this.tooltips ? formatLog(this.model, this.tooltips, log, args) : { log, args };
     }
     onEnteringState(stateName, gamestate) {
         debug('Entering state: ' + stateName, gamestate);
@@ -180,9 +181,6 @@ export class Game {
     }
     notif_locationDefended(args) {
         this.factions.placeResourcesOnLocation(args.location.id, ['defence']);
-    }
-    notif_locationWrecked(args) {
-        this.tooltips.logEntry(args.location);
     }
     notif_passStatusChanged(args) {
         this.actions.passStatusChanged(args);

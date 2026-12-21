@@ -2,7 +2,7 @@ import { tplResourceAconLog, tplResourceIconLog } from './tpls.js';
 function logIcons(resources) {
     return resources.map((type) => tplResourceIconLog({ type })).join(', ');
 }
-export function formatLog(model, log, args) {
+export function formatLog(model, tooltips, log, args) {
     try {
         if (log && args && !args.processed) {
             args.processed = true;
@@ -29,9 +29,9 @@ export function formatLog(model, log, args) {
             if (args.victim_name) {
                 args.victim_name = model.coloredPlayerName(args.victim_id, args.victim_name);
             }
-            ['locationName', 'locationName2'].forEach((key) => {
-                if (args.location && log.includes('${' + key + '}')) {
-                    args[key] = `<span class="locationName"><b>${_(args[key])}</b></span>`;
+            [['locationName', 'location'], ['locationName2', 'location2']].forEach(([key, location]) => {
+                if (args[location] && log.includes('${' + key + '}')) {
+                    args[key] = tooltips.logName(args[location], _(args[key]));
                 }
             });
             if (log.includes('{highlight}')) {

@@ -190,7 +190,6 @@ export class Board {
                 slide(this.bga, id, getPlayerBoard(this.bga, player_id), { destroy: true });
             }
         }
-        this.tooltips.logEntry(location);
     }
 
     reshuffle({ deckCount, discardCount }: FsLocationsReshuffleArgs): void {
@@ -219,7 +218,6 @@ export class Board {
         });
         await waitForDisappearance('.moving');
         await this.moveToDiscard(location, newDiscardCount, player_id, reshuffles);
-        this.tooltips.logEntry(location);
         this.updateOverlap();
         byId('board').classList.remove('discarding');
     }

@@ -52,7 +52,7 @@ final class Packets
             'packet_type' => $type,
             'move_id'     => $row['move'] !== null && (int) $row['has_public'] === 1 ? (int) $row['move'] : null,
             'time'        => (int) $row['time'],
-            'data'        => self::withClocks(json_decode($row['data'], true, flags: JSON_THROW_ON_ERROR), $clocks),
+            'data'        => self::replayed($type, self::withClocks(json_decode($row['data'], true, flags: JSON_THROW_ON_ERROR), $clocks)),
         ], fn($v) => $v !== null), $rows);
     }
 
@@ -67,6 +67,27 @@ final class Packets
             if ($n['type'] === 'gameStateChange') {
                 $n['args']['reflexion'] ??= ['total' => $clocks];
             }
+        }
+
+        return $notifs;
+    }
+
+    /**
+     * A page load's log, as BGA rebuilds it: of a logged notification's args only those its text
+     * names, `i18n`, and those listed in `preserve` are left.
+     */
+    private static function replayed(string $type, array $notifs): array
+    {
+        if ($type !== 'history') {
+            return $notifs;
+        }
+        foreach ($notifs as &$n) {
+            if (($n['log'] ?? '') === '') {
+                continue;
+            }
+            preg_match_all('/\$\{(\w+)\}/', $n['log'], $named);
+            $kept = [...$named[1], ...($n['args']['preserve'] ?? []), 'i18n', 'preserve'];
+            $n['args'] = array_intersect_key($n['args'], array_flip($kept));
         }
 
         return $notifs;

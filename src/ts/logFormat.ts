@@ -1,12 +1,13 @@
 import { tplResourceAconLog, tplResourceIconLog } from './tpls.js';
 import { Model } from './model.js';
+import { Tooltips } from './tooltips.js';
 
 function logIcons(resources: FsResourceName[]): string {
     return resources.map((type) => tplResourceIconLog({ type })).join(', ');
 }
 
 /** For bgaFormatText: icons, coloured names and bold Location names in a log line */
-export function formatLog(model: Model, log: string, args: any): { log: string; args: any } {
+export function formatLog(model: Model, tooltips: Tooltips, log: string, args: any): { log: string; args: any } {
     try {
         if (log && args && !args.processed) {
             args.processed = true;
@@ -34,9 +35,9 @@ export function formatLog(model: Model, log: string, args: any): { log: string; 
             if (args.victim_name) {
                 args.victim_name = model.coloredPlayerName(args.victim_id, args.victim_name);
             }
-            ['locationName', 'locationName2'].forEach((key) => {
-                if (args.location && log.includes('${' + key + '}')) {
-                    args[key] = `<span class="locationName"><b>${_(args[key])}</b></span>`;
+            [['locationName', 'location'], ['locationName2', 'location2']].forEach(([key, location]) => {
+                if (args[location] && log.includes('${' + key + '}')) {
+                    args[key] = tooltips.logName(args[location], _(args[key]));
                 }
             });
             if (log.includes('{highlight}')) {

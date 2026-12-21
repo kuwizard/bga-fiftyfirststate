@@ -111,7 +111,6 @@ class Notifications
             ],
             'resourcesList' => is_null($resource) ? null : [ResourcesHelper::getResourceName(RESOURCE_VP)],
             'i18n' => ['locationName', 'locationName2', 'factionRowName'],
-            'preserve' => ['location2'],
         ]);
     }
 
@@ -534,6 +533,15 @@ class Notifications
 
         if (isset($data['location2'])) {
             $data['locationName2'] = $data['location2']->getName();
+        }
+
+        // After a reload BGA keeps only what the log text names: the client needs these to draw the line
+        $needed = array_values(array_filter(
+            ['player_id', 'victim_id', 'location', 'location2'],
+            static fn(string $key): bool => isset($data[$key]),
+        ));
+        if ($needed !== []) {
+            $data['preserve'] = $needed;
         }
     }
 }
