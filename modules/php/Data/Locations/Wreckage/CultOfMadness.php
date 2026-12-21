@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Bga\Games\Fiftyfirststate\Data\Locations\Wreckage;
 
 use Bga\Games\Fiftyfirststate\Models\Feature;
+use Bga\Games\Fiftyfirststate\Rules\Wreck;
 
 class CultOfMadness extends Feature
 {
@@ -16,6 +17,8 @@ class CultOfMadness extends Feature
         $this->spoils = [RESOURCE_BRICK, RESOURCE_BRICK];
         $this->icons = [ICON_CHURCH];
         $this->deals = [RESOURCE_BRICK];
+        $this->buildingWrecks = [Wreck::OPPONENT, Wreck::OPPONENT, Wreck::OWN];
+        $this->gainAfterBuildingWrecks = [RESOURCE_CARD];
         $this->text = [
             ...$this->getText(true),
             TEXT_DESCRIPTION => '-',

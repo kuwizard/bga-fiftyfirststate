@@ -352,7 +352,7 @@ class Player extends DB_Manager implements JsonSerializable
                 || in_array(RESOURCE_CARD, $resourcesForRaze);
         }
         if ($this->getResource(RESOURCE_ARROW_GREY, false, true) >= $location->getDistance()) {
-            $availableActions['build'] = in_array(RESOURCE_CARD, $location->getBuildingBonus($this));
+            $availableActions['build'] = $location->drawsCardWhenBuilt($this);
         }
         if ($this->getResource(RESOURCE_ARROW_BLUE, false, true) >= $location->getDistance()) {
             $resourcesForDeal = $passiveAbilitiesLocations->map(function (FeaturePassiveAbility $location) {

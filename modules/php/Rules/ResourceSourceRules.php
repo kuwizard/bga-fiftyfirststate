@@ -14,6 +14,7 @@ use Bga\Games\Fiftyfirststate\Managers\Resources;
 use Bga\Games\Fiftyfirststate\Models\FeaturePassiveAbility;
 use Bga\Games\Fiftyfirststate\Models\FeatureStorage;
 use Bga\Games\Fiftyfirststate\Models\FeatureStorageSingle;
+use Bga\Games\Fiftyfirststate\Models\Location;
 use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Models\Production;
 
@@ -40,6 +41,14 @@ class ResourceSourceRules
             'wrecks' => $ctx['wrecks'] ?? null,
             'wrecked' => $ctx['wrecked'] ?? null,
         ];
+    }
+
+    /** The Location these resources have just put on the board, if any */
+    public static function getBuiltLocation(array $ctx): ?Location
+    {
+        return in_array($ctx['postActions']['type'] ?? null, [LOCATION_ACTION_BUILD, LOCATION_ACTION_DEVELOP])
+            ? Locations::get($ctx['postActions']['id'])
+            : null;
     }
 
     public static function gotNewLocations(array $ctx): bool

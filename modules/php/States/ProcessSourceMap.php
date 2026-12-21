@@ -135,7 +135,22 @@ class ProcessSourceMap extends GameState
                     $ctx['wrecked'] ?? []
                 );
             }
-            if ($gotNewLocations || ResourceSourceRules::gotNewLocations($ctx)) {
+            $drew = $gotNewLocations || ResourceSourceRules::gotNewLocations($ctx);
+            $built = ResourceSourceRules::getBuiltLocation($ctx);
+            if (!empty($built?->getBuildingWrecks())) {
+                // The turn goes on with the Wrecks, the turn end is confirmed after the last one
+                if ($drew) {
+                    Snapshots::savepoint();
+                }
+                Stack::insertOnTopAndFinish(ST_CHOOSE_WRECK_TARGET, [
+                    'picks' => $built->getBuildingWrecks(),
+                    'source' => $built->getId(),
+                    'then' => ['spend' => [], 'bonus' => $built->getGainAfterBuildingWrecks(), 'activatorId' => null],
+                ]);
+
+                return;
+            }
+            if ($drew) {
                 Snapshots::savepoint();
             } else {
                 if (Stack::isSomeAtomsIn([ST_ACTIVATE_SECOND_TIME, ST_ACTIVATE_SPEND_WORKERS_AGAIN])) {

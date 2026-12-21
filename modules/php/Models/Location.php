@@ -24,6 +24,10 @@ class Location implements \JsonSerializable
      * @var int[]
      */
     protected $buildingBonus;
+    /** @var string[] */
+    protected array $buildingWrecks = [];
+    /** @var int[] */
+    protected array $gainAfterBuildingWrecks = [];
     /**
      * @var int[]
      */
@@ -113,6 +117,23 @@ class Location implements \JsonSerializable
     public function getBuildingBonus(?Player $player = null): array
     {
         return $this->buildingBonus;
+    }
+
+    /** @return string[] the scope of each Wreck of the Building Bonus, in order */
+    public function getBuildingWrecks(): array
+    {
+        return $this->buildingWrecks;
+    }
+
+    /** @return int[] what the Building Bonus gives after its last Wreck */
+    public function getGainAfterBuildingWrecks(): array
+    {
+        return $this->gainAfterBuildingWrecks;
+    }
+
+    public function drawsCardWhenBuilt(?Player $player = null): bool
+    {
+        return in_array(RESOURCE_CARD, [...$this->getBuildingBonus($player), ...$this->getGainAfterBuildingWrecks()]);
     }
 
     /** @return int[] the Types the card has now: a Wrecked one is gone for every purpose (WR p.1) */

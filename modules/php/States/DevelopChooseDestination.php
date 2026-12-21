@@ -47,7 +47,7 @@ class DevelopChooseDestination extends GameState
                 }
             );
         }
-        $cardWarning = in_array(RESOURCE_CARD, $locationToBuild->getBuildingBonus($player));
+        $cardWarning = $locationToBuild->drawsCardWhenBuilt($player);
         return [
             'newLocationId' => null,
             'possibleDestinations' => [],

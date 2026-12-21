@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Bga\Games\Fiftyfirststate\Data\Locations\Wreckage;
 
 use Bga\Games\Fiftyfirststate\Models\Feature;
+use Bga\Games\Fiftyfirststate\Rules\Wreck;
 
 class ExplosivesStock extends Feature
 {
@@ -16,6 +17,7 @@ class ExplosivesStock extends Feature
         $this->spoils = [RESOURCE_WORKER, RESOURCE_WORKER];
         $this->icons = [ICON_CHURCH];
         $this->deals = [RESOURCE_WORKER];
+        $this->buildingWrecks = [Wreck::ANY, Wreck::ANY, Wreck::ANY];
         $this->text = [
             ...$this->getText(true),
             TEXT_DESCRIPTION => '-',

@@ -12,6 +12,7 @@ use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Game;
+use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Rules\Wreck;
@@ -19,7 +20,8 @@ use Bga\Games\Fiftyfirststate\Rules\Wreck;
 /**
  * Stack atom: `picks`, the scope of each Wreck still to make, in order; `source`, the card that asks;
  * `then`, the {@see CreateResourceSourceMap} atom that gives what the card gains after the last one.
- * With a `then`, the Wrecks are not logged one by one: they are collected in `then.wrecked` for the card's line.
+ * When `then` has an `activatorId`, the Wrecks are not logged one by one: they are collected in `then.wrecked`
+ * for the card's line. A Building Bonus has none, and `source` is the card just built.
  */
 class ChooseWreckTarget extends GameState
 {
@@ -70,8 +72,9 @@ class ChooseWreckTarget extends GameState
         if ($target === null || !in_array($position, $target['positions'], true)) {
             throw new VisibleSystemException("Cannot wreck icon {$position} of Location {$locationId}");
         }
-        Wreck::apply($player, $target['owner'], $target['location'], $position, $then === null);
-        if ($then !== null) {
+        $hasCardLine = isset($then['activatorId']);
+        Wreck::apply($player, $target['owner'], $target['location'], $position, !$hasCardLine);
+        if ($hasCardLine) {
             $then['wrecked'][] = [$target['owner']->getId(), $locationId, $position];
         }
         $this->game->giveExtraTime($player->getId());
@@ -107,6 +110,11 @@ class ChooseWreckTarget extends GameState
                 ['picks' => $picks, 'source' => $ctx['source'] ?? null, 'then' => $then],
             );
         } elseif ($then !== null) {
+            if (!isset($then['activatorId']) && !empty($then['bonus'])) {
+                Notifications::gotProductionAndOrBuildingBonuses(
+                    Players::getActive(), Locations::get($ctx['source']), [], $then['bonus'],
+                );
+            }
             Stack::insertOnTopAndFinish(ST_CREATE_RESOURCE_SOURCE_MAP, $then);
         } else {
             Stack::finishState();
