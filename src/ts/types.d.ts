@@ -51,6 +51,8 @@ interface FsLocation {
     text: FsLocationText;
     expansion: number;
     isDefended: boolean;
+    /** How many Type icons the card face has, 1 or 2, top to bottom */
+    typeCount: number;
     /** Printed Type icon positions that carry a Wreckage token */
     wreckedIcons: number[];
     /** Goods on a storage Location, or what was spent on an activated one */
@@ -477,6 +479,18 @@ interface FsLocationWreckedArgs extends FsPlayerNotifArgs {
     typeIcon: string;
 }
 
+interface FsWreckageRemovedArgs extends FsPlayerNotifArgs {
+    /** As it is after the removal */
+    location: FsLocation;
+}
+
+interface FsWreckageMovedArgs extends FsPlayerNotifArgs {
+    /** Where the token arrived, as it is after the move */
+    location: FsLocation;
+    /** Where it left, likewise */
+    location2: FsLocation;
+}
+
 /** Sent to that player only */
 interface FsPassStatusChangedArgs {
     status: boolean;
@@ -485,6 +499,8 @@ interface FsPassStatusChangedArgs {
 /** Notification name => args */
 interface FsNotifications {
     resourcesChanged: FsResourcesChangedArgs;
+    wreckageRemoved: FsWreckageRemovedArgs;
+    wreckageMoved: FsWreckageMovedArgs;
     resourcesLocationChanged: FsResourcesLocationChangedArgs;
     locationsDrawn: FsLocationsDrawnArgs;
     deckChanged: FsDeckChangedArgs;

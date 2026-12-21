@@ -137,7 +137,9 @@ export class FactionBoards {
     }
 
     ruin(locationId: number): void {
-        byId(`location_${locationId}`).classList.add('back');
+        const card = byId(`location_${locationId}`);
+        card.classList.add('back');
+        this.board.removeWreckage(card);
         destroyAll(`#location_${locationId} .resourceIcon`);
     }
 

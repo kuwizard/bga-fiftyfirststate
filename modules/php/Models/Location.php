@@ -234,6 +234,7 @@ class Location implements \JsonSerializable
             'text' => $this->text,
             'expansion' => Locations::getExpansion($this->type),
             'isDefended' => $this->isDefended,
+            'typeCount' => count($this->getPrintedIcons()),
             'wreckedIcons' => $this->getWreckedPositions(),
         ];
         if (!$this->isRuined && $this->activatedTimes > 0) {

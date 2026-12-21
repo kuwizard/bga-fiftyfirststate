@@ -1261,6 +1261,57 @@
   vertical-align: bottom;
 }
 
+.wreckageToken {
+  position: absolute;
+  left: 4.1465px;
+  top: 162.055608px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 2px solid #e0b341;
+  border-radius: 50%;
+  background: #4a2a1a;
+  box-shadow: rgba(0, 0, 0, 0.7) 1px 2px 4px;
+  pointer-events: none;
+}
+.wreckageToken::before {
+  content: "✕";
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.wreckTarget {
+  position: absolute;
+  left: 1.859px;
+  top: 140.846628px;
+  width: 30.575px;
+  height: 68.41796px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  outline-offset: -2px;
+}
+.wreckTarget.selectable:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.locationWrapper[data-types="2"] .wreckTarget {
+  height: 35.20898px;
+}
+.locationWrapper[data-types="2"] .wreckTarget[data-position="1"] {
+  top: 176.055608px;
+}
+.locationWrapper[data-types="2"] .wreckageToken {
+  top: 145.951118px;
+}
+.locationWrapper[data-types="2"] .wreckageToken[data-position="1"] {
+  top: 179.160098px;
+}
+
 #board {
   display: flex;
   flex-direction: column;

@@ -12,7 +12,17 @@ import {
 import { Model } from './model.js';
 import { getPlayerBoard } from './playerPanels.js';
 import { locationCard, Tooltips } from './tooltips.js';
-import { tplArrowUp, tplBoard, tplCollapsedText, tplConnection, tplDeckConnections, tplEye, tplHeader } from './tpls.js';
+import {
+    tplArrowUp,
+    tplBoard,
+    tplCollapsedText,
+    tplConnection,
+    tplDeckConnections,
+    tplEye,
+    tplHeader,
+    tplWreckageToken,
+    tplWreckTarget,
+} from './tpls.js';
 
 /** The board itself: deck, discard pile, Connections and Lookout, and how cards move between them */
 export class Board {
@@ -86,7 +96,33 @@ export class Board {
     addLocation(location: FsLocationView, destination: HTMLElement, isFirst: boolean = false): HTMLElement {
         const element = place(locationCard(location), destination, isFirst ? 'first' : 'last');
         this.tooltips.location(location);
+        if (location.typeCount !== undefined) element.dataset.types = String(location.typeCount);
+        this.placeWreckage(element, location.wreckedIcons ?? []);
         return element;
+    }
+
+    /** Redraws the Wreckage tokens of a Location that is on the table */
+    setWreckage({ id, wreckedIcons }: FsLocation): void {
+        const element = document.getElementById(`location_${id}`);
+        if (element) this.placeWreckage(element, wreckedIcons);
+    }
+
+    removeWreckage(element: HTMLElement): void {
+        all('.wreckageToken', element).forEach((token) => token.remove());
+    }
+
+    private placeWreckage(element: HTMLElement, positions: number[]): void {
+        this.removeWreckage(element);
+        positions.forEach((position) => place(tplWreckageToken({ position }), element));
+    }
+
+    /** A clickable area over each of those Type icons */
+    addWreckTargets(element: HTMLElement, positions: number[]): HTMLElement[] {
+        return positions.map((position) => place(tplWreckTarget({ position }), element));
+    }
+
+    removeWreckTargets(): void {
+        destroyAll('.wreckTarget');
     }
 
     addConnection(connection: FsConnection | null, destination: HTMLElement): void {
@@ -231,6 +267,7 @@ export class Board {
         const element =
             document.getElementById(`location_${location.id}`) ??
             this.addLocation(location, getPlayerBoard(this.bga, playerId), true);
+        this.removeWreckage(element);
         if (document.querySelector('#deckConnectionsBlock.collapsed')) {
             await slide(this.bga, element, 'discardHeader', { destroy: false });
             changeParent(element, byId('discard'), true);

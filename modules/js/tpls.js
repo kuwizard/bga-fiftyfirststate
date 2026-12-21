@@ -102,6 +102,8 @@ export const tplLocation = ({ additionalClass, id, expansionClass, sprite }) => 
             <div class="resources"></div>
         </div>
     </div>`;
+export const tplWreckageToken = ({ position }) => `<div class="wreckageToken" data-position="${position}"></div>`;
+export const tplWreckTarget = ({ position }) => `<div class="wreckTarget" data-position="${position}"></div>`;
 export const tplConnection = ({ id, additionalClass, sprite }) => `<div id="connection_${id}" class="connection${additionalClass}" data-sprite="${sprite}"></div>`;
 export const tplHand = () => `<div id="hand" class="all">
             <div id="handLocations"></div>

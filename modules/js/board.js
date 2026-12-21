@@ -3,7 +3,7 @@ import { all, byId, destroyAll, place, single, waitForDisappearance } from './do
 import { getConnectionsSpendLexeme, getDeckLexeme, getDiscardLexeme, getRoundLexeme, getExpandConnectionsLexeme, getExpandLocationsLexeme, withResourceIcons, } from './lexemes.js';
 import { getPlayerBoard } from './playerPanels.js';
 import { locationCard } from './tooltips.js';
-import { tplArrowUp, tplBoard, tplCollapsedText, tplConnection, tplDeckConnections, tplEye, tplHeader } from './tpls.js';
+import { tplArrowUp, tplBoard, tplCollapsedText, tplConnection, tplDeckConnections, tplEye, tplHeader, tplWreckageToken, tplWreckTarget, } from './tpls.js';
 export class Board {
     constructor(bga, model, tooltips) {
         this.bga = bga;
@@ -65,7 +65,28 @@ export class Board {
     addLocation(location, destination, isFirst = false) {
         const element = place(locationCard(location), destination, isFirst ? 'first' : 'last');
         this.tooltips.location(location);
+        if (location.typeCount !== undefined)
+            element.dataset.types = String(location.typeCount);
+        this.placeWreckage(element, location.wreckedIcons ?? []);
         return element;
+    }
+    setWreckage({ id, wreckedIcons }) {
+        const element = document.getElementById(`location_${id}`);
+        if (element)
+            this.placeWreckage(element, wreckedIcons);
+    }
+    removeWreckage(element) {
+        all('.wreckageToken', element).forEach((token) => token.remove());
+    }
+    placeWreckage(element, positions) {
+        this.removeWreckage(element);
+        positions.forEach((position) => place(tplWreckageToken({ position }), element));
+    }
+    addWreckTargets(element, positions) {
+        return positions.map((position) => place(tplWreckTarget({ position }), element));
+    }
+    removeWreckTargets() {
+        destroyAll('.wreckTarget');
     }
     addConnection(connection, destination) {
         if (connection === null) {
@@ -183,6 +204,7 @@ export class Board {
     async moveToDiscard(location, newDiscardCount, playerId, reshuffles = this.reshuffles) {
         const element = document.getElementById(`location_${location.id}`) ??
             this.addLocation(location, getPlayerBoard(this.bga, playerId), true);
+        this.removeWreckage(element);
         if (document.querySelector('#deckConnectionsBlock.collapsed')) {
             await slide(this.bga, element, 'discardHeader', { destroy: false });
             changeParent(element, byId('discard'), true);

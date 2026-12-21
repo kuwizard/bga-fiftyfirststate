@@ -32,6 +32,7 @@ import { ActivateSecondTime } from './States/ActivateSecondTime.js';
 import { ActivateSpendWorkersAgain } from './States/ActivateSpendWorkersAgain.js';
 import { ActivateProduction } from './States/ActivateProduction.js';
 import { PlaceDefence } from './States/PlaceDefence.js';
+import { ChooseWreckTarget } from './States/ChooseWreckTarget.js';
 import { ConfirmTurnEnd } from './States/ConfirmTurnEnd.js';
 import { StudioGameOver } from './States/StudioGameOver.js';
 
@@ -71,6 +72,7 @@ export class Game {
         register('activateSpendWorkersAgain', new ActivateSpendWorkersAgain(this));
         register('activateProduction', new ActivateProduction(this));
         register('placeDefence', new PlaceDefence(this));
+        register('chooseWreckTarget', new ChooseWreckTarget(this));
         register('confirmTurnEnd', new ConfirmTurnEnd(this));
         register('studioGameOver', new StudioGameOver());
     }
@@ -223,6 +225,19 @@ export class Game {
 
     notif_locationDefended(args: FsNotifications['locationDefended']): void {
         this.factions.placeResourcesOnLocation(args.location.id, ['defence']);
+    }
+
+    notif_locationWrecked({ location }: FsNotifications['locationWrecked']): void {
+        this.board.setWreckage(location);
+    }
+
+    notif_wreckageRemoved({ location }: FsNotifications['wreckageRemoved']): void {
+        this.board.setWreckage(location);
+    }
+
+    notif_wreckageMoved({ location, location2 }: FsNotifications['wreckageMoved']): void {
+        this.board.setWreckage(location2);
+        this.board.setWreckage(location);
     }
 
     notif_passStatusChanged(args: FsNotifications['passStatusChanged']): void {
