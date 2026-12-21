@@ -5,6 +5,7 @@ namespace Bga\Games\Fiftyfirststate\Models;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Core\Stats;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
+use Bga\Games\Fiftyfirststate\Rules\WreckScope;
 
 class Action extends Location
 {
@@ -67,10 +68,15 @@ class Action extends Location
         return in_array(RESOURCE_CARD, $this->getBonus());
     }
 
-    /** @return string[] */
+    /** @return WreckScope[] */
     public function getWrecks(): array
     {
         return $this->action?->getWrecks() ?? [];
+    }
+
+    public function removesWreckage(): bool
+    {
+        return $this->action?->removesWreckage() ?? false;
     }
 
     public function activate(Player $player): void

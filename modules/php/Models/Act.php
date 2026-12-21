@@ -5,6 +5,8 @@ namespace Bga\Games\Fiftyfirststate\Models;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
+use Bga\Games\Fiftyfirststate\Rules\Wreck;
+use Bga\Games\Fiftyfirststate\Rules\WreckScope;
 
 class Act implements \JsonSerializable
 {
@@ -21,11 +23,11 @@ class Act implements \JsonSerializable
      */
     protected $bonus;
     /**
-     * @var string[] the scope of each Wreck made between paying and gaining, in order
+     * @var WreckScope[] whose State is Wrecked, for each Wreck made between paying and gaining, in order
      */
     protected $wrecks;
 
-    public function __construct($spendRequirements, $bonus, $type = ACTION_TYPE_SPEND, array $wrecks = [])
+    public function __construct($spendRequirements, $bonus, $type = ACTION_TYPE_SPEND, array $wrecks = [], protected bool $removesWreckage = false)
     {
         $this->wrecks = $wrecks;
         $this->spendRequirements = $spendRequirements;
@@ -38,10 +40,24 @@ class Act implements \JsonSerializable
         return $this->spendRequirements;
     }
 
-    /** @return string[] */
+    /** @return WreckScope[] */
     public function getWrecks(): array
     {
         return $this->wrecks;
+    }
+
+    /** Whether it takes a Wreckage token off between paying and gaining */
+    public function removesWreckage(): bool
+    {
+        return $this->removesWreckage;
+    }
+
+    /** @return string[] what its player picks between paying and gaining, as stored in the Stack atoms */
+    private function getPicks(): array
+    {
+        return $this->removesWreckage
+            ? [Wreck::REMOVE]
+            : array_map(static fn(WreckScope $scope): string => $scope->value, $this->wrecks);
     }
 
     public function getSpendRequirementsUI(): array
@@ -77,7 +93,7 @@ class Act implements \JsonSerializable
                     'spend' => $spendRequirements,
                     'bonus' => $this->bonus,
                     'activatorId' => $activatorId,
-                    'wrecks' => $this->wrecks,
+                    'wrecks' => $this->getPicks(),
                 ]);
                 break;
             case ACTION_TYPE_STEAL_ANOTHER_PLAYER:

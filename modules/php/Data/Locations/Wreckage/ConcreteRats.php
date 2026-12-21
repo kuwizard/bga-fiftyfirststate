@@ -5,7 +5,6 @@ namespace Bga\Games\Fiftyfirststate\Data\Locations\Wreckage;
 
 use Bga\Games\Fiftyfirststate\Models\Act;
 use Bga\Games\Fiftyfirststate\Models\Action;
-use Bga\Games\Fiftyfirststate\Rules\Wreck;
 
 class ConcreteRats extends Action
 {
@@ -21,7 +20,7 @@ class ConcreteRats extends Action
         $this->action = new Act(
             [RESOURCE_WORKER],
             [],
-            wrecks: [Wreck::REMOVE],
+            removesWreckage: true,
         );
         $this->text = [
             ...$this->getText(),

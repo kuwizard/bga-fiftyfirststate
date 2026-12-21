@@ -2,7 +2,6 @@
 namespace Bga\Games\Fiftyfirststate\Core;
 
 use Bga\GameFramework\VisibleSystemException;
-use Bga\Games\Fiftyfirststate\Rules\Wreck;
 use Bga\Games\Fiftyfirststate\Models\Action;
 use Bga\Games\Fiftyfirststate\Models\ChoosesType;
 use Bga\Games\Fiftyfirststate\Game;
@@ -481,7 +480,7 @@ class Notifications
             $data['typeIcon'] = self::TYPE_ACONS[$location->chosenType($player)] ?? '';
         }
         if ($wrecked !== []) {
-            $removes = $location instanceof Action && $location->getWrecks() === [Wreck::REMOVE];
+            $removes = $location instanceof Action && $location->removesWreckage();
             [$msg, $wreckData] = self::actionWithWrecks($player, $wrecked, !empty($bonus), $removes);
             $data = array_merge($data, $wreckData);
         }

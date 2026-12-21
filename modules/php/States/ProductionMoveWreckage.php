@@ -15,7 +15,7 @@ use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
-use Bga\Games\Fiftyfirststate\Rules\Wreck;
+use Bga\Games\Fiftyfirststate\Rules\WreckageMove;
 
 /**
  * Rubble Crew's Production: its owner may move one token, from any State,
@@ -41,7 +41,7 @@ class ProductionMoveWreckage extends GameState
     {
         $ctx = Stack::getCtx();
 
-        return Wreck::moves(Players::getActive()) + [
+        return WreckageMove::moves(Players::getActive()) + [
             'source' => $ctx['source'] ?? null,
             'inTurn' => !($ctx['inProduction'] ?? false),
             'willPlayNextTurn' => Globals::willPlayNextTurn(),
@@ -51,7 +51,7 @@ class ProductionMoveWreckage extends GameState
     public function onEnteringState(): void
     {
         $player = Players::getActive();
-        if (Wreck::moves($player)['from'] === []) {
+        if (WreckageMove::moves($player)['from'] === []) {
             $this->finish();
 
             return;
@@ -64,7 +64,7 @@ class ProductionMoveWreckage extends GameState
     {
         Snapshots::take();
         $player = Players::getActive();
-        $moves = Wreck::moves($player);
+        $moves = WreckageMove::moves($player);
         if ($fromId === $toId
             || !in_array($fromPosition, $moves['from'][$fromId] ?? [], true)
             || !in_array($toPosition, $moves['to'][$toId] ?? [], true)) {
@@ -72,7 +72,7 @@ class ProductionMoveWreckage extends GameState
                 "Cannot move Wreckage from icon {$fromPosition} of Location {$fromId} to icon {$toPosition} of Location {$toId}"
             );
         }
-        Wreck::move(
+        WreckageMove::move(
             $player,
             Locations::get(Stack::getCtx()['source']),
             Players::getOwner($fromId),

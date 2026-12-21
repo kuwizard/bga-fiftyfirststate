@@ -306,9 +306,10 @@ class Player extends DB_Manager implements JsonSerializable
                         }
                     }
                 }
-                // A card that costs a Wreck needs a target for every one (WR p.3, p.4)
-                if ($isActivatable && $location->getWrecks() !== []) {
-                    $isActivatable = Wreck::canWreck($this, $location->getWrecks());
+                // A card that costs a Wreck needs a target for every one (WR p.3, p.4), and a removal a token
+                if ($isActivatable) {
+                    $isActivatable = Wreck::canWreck($this, $location->getWrecks())
+                        && (!$location->removesWreckage() || Wreck::canRemove($this));
                 }
                 if ($isActivatable) {
                     $result[$location->getId()] = $location->drawsCardWhenActivated();

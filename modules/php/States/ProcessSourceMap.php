@@ -12,9 +12,11 @@ use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
+use Bga\Games\Fiftyfirststate\Rules\AfterWrecks;
 use Bga\Games\Fiftyfirststate\Rules\NewTypeRules;
 use Bga\Games\Fiftyfirststate\Rules\ResourceSourceRules;
-use Bga\Games\Fiftyfirststate\Rules\Wreck;
+use Bga\Games\Fiftyfirststate\Rules\WreckageMove;
+use Bga\Games\Fiftyfirststate\Rules\WreckScope;
 
 class ProcessSourceMap extends GameState
 {
@@ -110,12 +112,7 @@ class ProcessSourceMap extends GameState
                 Stack::insertOnTopAndFinish(ST_CHOOSE_WRECK_TARGET, [
                     'picks' => $ctx['wrecks'],
                     'source' => $ctx['activatorId'],
-                    'then' => [
-                        'spend' => [],
-                        'bonus' => $ctx['bonus'],
-                        'processed' => $processed,
-                        'activatorId' => $ctx['activatorId'],
-                    ],
+                    'then' => AfterWrecks::afterAction($ctx['activatorId'], $ctx['bonus'], $processed)->toAtom(),
                 ]);
 
                 return;
@@ -146,9 +143,9 @@ class ProcessSourceMap extends GameState
                     Snapshots::savepoint();
                 }
                 Stack::insertOnTop(ST_CHOOSE_WRECK_TARGET, [
-                    'picks' => $built->getBuildingWrecks(),
+                    'picks' => array_map(static fn(WreckScope $scope): string => $scope->value, $built->getBuildingWrecks()),
                     'source' => $built->getId(),
-                    'then' => ['spend' => [], 'bonus' => $built->getGainAfterBuildingWrecks(), 'activatorId' => null],
+                    'then' => AfterWrecks::afterBuilding($built->getGainAfterBuildingWrecks())->toAtom(),
                 ]);
                 NewTypeRules::offerGains($player, $built);
                 Stack::finishState();
@@ -169,7 +166,7 @@ class ProcessSourceMap extends GameState
             }
             // A Production produces when built (RB p.9)
             if ($built !== null) {
-                Wreck::offerMove($player, $built);
+                WreckageMove::offerMove($player, $built);
                 NewTypeRules::offerGains($player, $built);
             }
             Stack::finishState();

@@ -11,7 +11,7 @@ use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Rules\StorageRules;
-use Bga\Games\Fiftyfirststate\Rules\Wreck;
+use Bga\Games\Fiftyfirststate\Rules\WreckageMove;
 
 class PhaseTwoProduction extends GameState
 {
@@ -65,7 +65,7 @@ class PhaseTwoProduction extends GameState
         // The last one offered goes to the bottom, and announces the next phase when it is done
         $offered = false;
         foreach (array_reverse($movers) as [$player, $location]) {
-            if (Wreck::offerMove($player, $location, ['inProduction' => true, 'isLast' => !$offered])) {
+            if (WreckageMove::offerMove($player, $location, ['inProduction' => true, 'isLast' => !$offered])) {
                 $offered = true;
             }
         }

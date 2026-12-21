@@ -5,6 +5,7 @@ namespace Bga\Games\Fiftyfirststate\Models;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
+use Bga\Games\Fiftyfirststate\Rules\WreckScope;
 
 class Location implements \JsonSerializable
 {
@@ -24,7 +25,7 @@ class Location implements \JsonSerializable
      * @var int[]
      */
     protected $buildingBonus;
-    /** @var string[] */
+    /** @var WreckScope[] */
     protected array $buildingWrecks = [];
     /** @var int[] */
     protected array $gainAfterBuildingWrecks = [];
@@ -135,7 +136,7 @@ class Location implements \JsonSerializable
         return $this->getPrintedBuildingBonus();
     }
 
-    /** @return string[] the scope of each Wreck of the Building Bonus, in order */
+    /** @return WreckScope[] whose State each Wreck of the Building Bonus is in, in order */
     public function getBuildingWrecks(): array
     {
         return $this->buildingWrecks;
