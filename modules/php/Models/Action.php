@@ -9,7 +9,7 @@ use Bga\Games\Fiftyfirststate\Managers\Locations;
 class Action extends Location
 {
     /**
-     * @var Act
+     * @var Act|null
      */
     protected $action;
     /**
@@ -48,17 +48,17 @@ class Action extends Location
 
     public function getSpendRequirements(): array
     {
-        return $this->action->getSpendRequirements();
+        return $this->action?->getSpendRequirements() ?? [];
     }
 
     public function isActivatable(): bool
     {
-        return !$this->isRuined() && $this->activatedTimes < $this->activationsMax;
+        return $this->action !== null && !$this->isRuined() && $this->activatedTimes < $this->activationsMax;
     }
 
     public function getBonus(): array
     {
-        return $this->action->getBonus();
+        return $this->action?->getBonus() ?? [];
     }
 
     public function activate(Player $player): void

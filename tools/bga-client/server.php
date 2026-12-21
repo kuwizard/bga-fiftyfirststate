@@ -55,7 +55,7 @@ $game     = 'fiftyfirststate';
 const FIRST_PLAYER_ID = 2001;
 
 /** Table options by variant. */
-const VARIANTS = ['new' => 1012, 'base' => 1011];
+const VARIANTS = ['new' => 1012, 'base' => 1011, 'wreckage' => 1013];
 $path     = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 /** A file from one of the allowed folders, with a type the browser accepts for ES modules. */

@@ -1,7 +1,7 @@
 import { withResourceIcons } from './lexemes.js';
 import { tplConnection, tplConnectionText, tplLocation, tplLocationText } from './tpls.js';
 
-const LOCATION_EXPANSION_NEW_ERA = 1012;
+const EXPANSION_CLASSES: { [expansion: number]: string } = { 1012: ' era', 1013: ' wreckage' };
 const LOG_NAME = '.locationName[data-log-location]';
 
 export function locationCard(location: FsLocationView): string {
@@ -9,7 +9,7 @@ export function locationCard(location: FsLocationView): string {
         id: location.id ?? 0,
         sprite: location.sprite ?? 0,
         additionalClass: location.isRuined ? ' back' : '',
-        expansionClass: location.expansion === LOCATION_EXPANSION_NEW_ERA ? ' era' : '',
+        expansionClass: EXPANSION_CLASSES[location.expansion ?? 0] ?? '',
     });
 }
 

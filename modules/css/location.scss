@@ -66,12 +66,22 @@
           &.era {
             background-position-y: math.div(floor(math.div($sprite, 10)) * 100%, 3);
           }
+
+          &.wreckage {
+            background-position-y: math.div(floor(math.div($sprite, 10)) * 100%, 4);
+          }
         }
       }
 
       &.era {
         background-image: url(img/locationsera.jpg);
         background-size: 1000% 400%;
+      }
+
+      // Cut from the publisher's cards PDF
+      &.wreckage {
+        background-image: url(img/locationswreckage.jpg);
+        background-size: 1000% 500%;
       }
     }
   }

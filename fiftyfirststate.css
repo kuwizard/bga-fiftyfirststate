@@ -404,11 +404,17 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="0"].era {
   background-position-y: 0%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="0"].wreckage {
+  background-position-y: 0%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="1"] {
   background-position-x: 11.1111111111%;
   background-position-y: 0%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="1"].era {
+  background-position-y: 0%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="1"].wreckage {
   background-position-y: 0%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="2"] {
@@ -418,11 +424,17 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="2"].era {
   background-position-y: 0%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="2"].wreckage {
+  background-position-y: 0%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="3"] {
   background-position-x: 33.3333333333%;
   background-position-y: 0%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="3"].era {
+  background-position-y: 0%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="3"].wreckage {
   background-position-y: 0%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="4"] {
@@ -432,11 +444,17 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="4"].era {
   background-position-y: 0%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="4"].wreckage {
+  background-position-y: 0%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="5"] {
   background-position-x: 55.5555555556%;
   background-position-y: 0%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="5"].era {
+  background-position-y: 0%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="5"].wreckage {
   background-position-y: 0%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="6"] {
@@ -446,11 +464,17 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="6"].era {
   background-position-y: 0%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="6"].wreckage {
+  background-position-y: 0%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="7"] {
   background-position-x: 77.7777777778%;
   background-position-y: 0%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="7"].era {
+  background-position-y: 0%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="7"].wreckage {
   background-position-y: 0%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="8"] {
@@ -460,11 +484,17 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="8"].era {
   background-position-y: 0%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="8"].wreckage {
+  background-position-y: 0%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="9"] {
   background-position-x: 100%;
   background-position-y: 0%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="9"].era {
+  background-position-y: 0%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="9"].wreckage {
   background-position-y: 0%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="10"] {
@@ -474,12 +504,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="10"].era {
   background-position-y: 33.3333333333%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="10"].wreckage {
+  background-position-y: 25%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="11"] {
   background-position-x: 11.1111111111%;
   background-position-y: 20%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="11"].era {
   background-position-y: 33.3333333333%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="11"].wreckage {
+  background-position-y: 25%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="12"] {
   background-position-x: 22.2222222222%;
@@ -488,12 +524,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="12"].era {
   background-position-y: 33.3333333333%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="12"].wreckage {
+  background-position-y: 25%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="13"] {
   background-position-x: 33.3333333333%;
   background-position-y: 20%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="13"].era {
   background-position-y: 33.3333333333%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="13"].wreckage {
+  background-position-y: 25%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="14"] {
   background-position-x: 44.4444444444%;
@@ -502,12 +544,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="14"].era {
   background-position-y: 33.3333333333%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="14"].wreckage {
+  background-position-y: 25%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="15"] {
   background-position-x: 55.5555555556%;
   background-position-y: 20%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="15"].era {
   background-position-y: 33.3333333333%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="15"].wreckage {
+  background-position-y: 25%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="16"] {
   background-position-x: 66.6666666667%;
@@ -516,12 +564,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="16"].era {
   background-position-y: 33.3333333333%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="16"].wreckage {
+  background-position-y: 25%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="17"] {
   background-position-x: 77.7777777778%;
   background-position-y: 20%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="17"].era {
   background-position-y: 33.3333333333%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="17"].wreckage {
+  background-position-y: 25%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="18"] {
   background-position-x: 88.8888888889%;
@@ -530,12 +584,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="18"].era {
   background-position-y: 33.3333333333%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="18"].wreckage {
+  background-position-y: 25%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="19"] {
   background-position-x: 100%;
   background-position-y: 20%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="19"].era {
   background-position-y: 33.3333333333%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="19"].wreckage {
+  background-position-y: 25%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="20"] {
   background-position-x: 0%;
@@ -544,12 +604,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="20"].era {
   background-position-y: 66.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="20"].wreckage {
+  background-position-y: 50%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="21"] {
   background-position-x: 11.1111111111%;
   background-position-y: 40%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="21"].era {
   background-position-y: 66.6666666667%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="21"].wreckage {
+  background-position-y: 50%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="22"] {
   background-position-x: 22.2222222222%;
@@ -558,12 +624,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="22"].era {
   background-position-y: 66.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="22"].wreckage {
+  background-position-y: 50%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="23"] {
   background-position-x: 33.3333333333%;
   background-position-y: 40%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="23"].era {
   background-position-y: 66.6666666667%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="23"].wreckage {
+  background-position-y: 50%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="24"] {
   background-position-x: 44.4444444444%;
@@ -572,12 +644,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="24"].era {
   background-position-y: 66.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="24"].wreckage {
+  background-position-y: 50%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="25"] {
   background-position-x: 55.5555555556%;
   background-position-y: 40%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="25"].era {
   background-position-y: 66.6666666667%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="25"].wreckage {
+  background-position-y: 50%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="26"] {
   background-position-x: 66.6666666667%;
@@ -586,12 +664,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="26"].era {
   background-position-y: 66.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="26"].wreckage {
+  background-position-y: 50%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="27"] {
   background-position-x: 77.7777777778%;
   background-position-y: 40%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="27"].era {
   background-position-y: 66.6666666667%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="27"].wreckage {
+  background-position-y: 50%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="28"] {
   background-position-x: 88.8888888889%;
@@ -600,12 +684,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="28"].era {
   background-position-y: 66.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="28"].wreckage {
+  background-position-y: 50%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="29"] {
   background-position-x: 100%;
   background-position-y: 40%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="29"].era {
   background-position-y: 66.6666666667%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="29"].wreckage {
+  background-position-y: 50%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="30"] {
   background-position-x: 0%;
@@ -614,12 +704,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="30"].era {
   background-position-y: 100%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="30"].wreckage {
+  background-position-y: 75%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="31"] {
   background-position-x: 11.1111111111%;
   background-position-y: 60%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="31"].era {
   background-position-y: 100%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="31"].wreckage {
+  background-position-y: 75%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="32"] {
   background-position-x: 22.2222222222%;
@@ -628,12 +724,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="32"].era {
   background-position-y: 100%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="32"].wreckage {
+  background-position-y: 75%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="33"] {
   background-position-x: 33.3333333333%;
   background-position-y: 60%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="33"].era {
   background-position-y: 100%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="33"].wreckage {
+  background-position-y: 75%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="34"] {
   background-position-x: 44.4444444444%;
@@ -642,12 +744,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="34"].era {
   background-position-y: 100%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="34"].wreckage {
+  background-position-y: 75%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="35"] {
   background-position-x: 55.5555555556%;
   background-position-y: 60%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="35"].era {
   background-position-y: 100%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="35"].wreckage {
+  background-position-y: 75%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="36"] {
   background-position-x: 66.6666666667%;
@@ -656,12 +764,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="36"].era {
   background-position-y: 100%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="36"].wreckage {
+  background-position-y: 75%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="37"] {
   background-position-x: 77.7777777778%;
   background-position-y: 60%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="37"].era {
   background-position-y: 100%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="37"].wreckage {
+  background-position-y: 75%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="38"] {
   background-position-x: 88.8888888889%;
@@ -670,12 +784,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="38"].era {
   background-position-y: 100%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="38"].wreckage {
+  background-position-y: 75%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="39"] {
   background-position-x: 100%;
   background-position-y: 60%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="39"].era {
   background-position-y: 100%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="39"].wreckage {
+  background-position-y: 75%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="40"] {
   background-position-x: 0%;
@@ -684,12 +804,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="40"].era {
   background-position-y: 133.3333333333%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="40"].wreckage {
+  background-position-y: 100%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="41"] {
   background-position-x: 11.1111111111%;
   background-position-y: 80%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="41"].era {
   background-position-y: 133.3333333333%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="41"].wreckage {
+  background-position-y: 100%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="42"] {
   background-position-x: 22.2222222222%;
@@ -698,12 +824,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="42"].era {
   background-position-y: 133.3333333333%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="42"].wreckage {
+  background-position-y: 100%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="43"] {
   background-position-x: 33.3333333333%;
   background-position-y: 80%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="43"].era {
   background-position-y: 133.3333333333%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="43"].wreckage {
+  background-position-y: 100%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="44"] {
   background-position-x: 44.4444444444%;
@@ -712,12 +844,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="44"].era {
   background-position-y: 133.3333333333%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="44"].wreckage {
+  background-position-y: 100%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="45"] {
   background-position-x: 55.5555555556%;
   background-position-y: 80%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="45"].era {
   background-position-y: 133.3333333333%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="45"].wreckage {
+  background-position-y: 100%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="46"] {
   background-position-x: 66.6666666667%;
@@ -726,12 +864,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="46"].era {
   background-position-y: 133.3333333333%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="46"].wreckage {
+  background-position-y: 100%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="47"] {
   background-position-x: 77.7777777778%;
   background-position-y: 80%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="47"].era {
   background-position-y: 133.3333333333%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="47"].wreckage {
+  background-position-y: 100%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="48"] {
   background-position-x: 88.8888888889%;
@@ -740,12 +884,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="48"].era {
   background-position-y: 133.3333333333%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="48"].wreckage {
+  background-position-y: 100%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="49"] {
   background-position-x: 100%;
   background-position-y: 80%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="49"].era {
   background-position-y: 133.3333333333%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="49"].wreckage {
+  background-position-y: 100%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="50"] {
   background-position-x: 0%;
@@ -754,12 +904,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="50"].era {
   background-position-y: 166.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="50"].wreckage {
+  background-position-y: 125%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="51"] {
   background-position-x: 11.1111111111%;
   background-position-y: 100%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="51"].era {
   background-position-y: 166.6666666667%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="51"].wreckage {
+  background-position-y: 125%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="52"] {
   background-position-x: 22.2222222222%;
@@ -768,12 +924,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="52"].era {
   background-position-y: 166.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="52"].wreckage {
+  background-position-y: 125%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="53"] {
   background-position-x: 33.3333333333%;
   background-position-y: 100%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="53"].era {
   background-position-y: 166.6666666667%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="53"].wreckage {
+  background-position-y: 125%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="54"] {
   background-position-x: 44.4444444444%;
@@ -782,12 +944,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="54"].era {
   background-position-y: 166.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="54"].wreckage {
+  background-position-y: 125%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="55"] {
   background-position-x: 55.5555555556%;
   background-position-y: 100%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="55"].era {
   background-position-y: 166.6666666667%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="55"].wreckage {
+  background-position-y: 125%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="56"] {
   background-position-x: 66.6666666667%;
@@ -796,12 +964,18 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="56"].era {
   background-position-y: 166.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="56"].wreckage {
+  background-position-y: 125%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="57"] {
   background-position-x: 77.7777777778%;
   background-position-y: 100%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="57"].era {
   background-position-y: 166.6666666667%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="57"].wreckage {
+  background-position-y: 125%;
 }
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="58"] {
   background-position-x: 88.8888888889%;
@@ -810,6 +984,9 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="58"].era {
   background-position-y: 166.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="58"].wreckage {
+  background-position-y: 125%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="59"] {
   background-position-x: 100%;
   background-position-y: 100%;
@@ -817,9 +994,16 @@
 .locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="59"].era {
   background-position-y: 166.6666666667%;
 }
+.locationWrapper:not(.back):not(.placeholder) .locationImage[data-sprite="59"].wreckage {
+  background-position-y: 125%;
+}
 .locationWrapper:not(.back):not(.placeholder) .locationImage.era {
   background-image: url(img/locationsera.jpg);
   background-size: 1000% 400%;
+}
+.locationWrapper:not(.back):not(.placeholder) .locationImage.wreckage {
+  background-image: url(img/locationswreckage.jpg);
+  background-size: 1000% 500%;
 }
 .locationWrapper.back .locationImage {
   background-image: url(img/back.jpg);

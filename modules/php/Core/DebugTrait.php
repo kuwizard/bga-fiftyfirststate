@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bga\Games\Fiftyfirststate\Core;
 
 use Bga\GameFramework\VisibleSystemException;
+use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Rules\Wreck;
 
@@ -44,5 +45,15 @@ trait DebugTrait
         }
         Stack::insertOnTop(ST_PHASE_THREE_ACTION);
         Stack::insertOnTopAndFinish(ST_CHOOSE_WRECK_TARGET, ['picks' => array_merge(...array_fill(0, $count, $scopes))]);
+    }
+
+    /** Puts the Wreckage cards `$from`…`$from + $count - 1` (card numbers) into the current player's hand. */
+    public function debug_wreckageCards(int $from = 1, int $count = 10): void
+    {
+        if ($this->getBgaEnvironment() !== 'studio') {
+            throw new VisibleSystemException('debug_wreckageCards is only available in Studio');
+        }
+        Locations::putWreckageInHand((int) $this->getCurrentPlayerId(), $from, $count);
+        Notifications::studioReload();
     }
 }

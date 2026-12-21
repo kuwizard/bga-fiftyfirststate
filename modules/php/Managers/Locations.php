@@ -139,6 +139,60 @@ class Locations extends Pieces
         CARD_TRUCK => 'Truck',
     ];
 
+    // In the order of the card numbers, which is the order of the sprites ([H11])
+    private static $wreckageCardTypes = [
+        CARD_RUSTED_RIGS => 'RustedRigs',
+        CARD_DEADLAND_WELLS => 'DeadlandWells',
+        CARD_WRECKING_GROUNDS => 'WreckingGrounds',
+        CARD_RUST_WASTELANDS => 'RustWastelands',
+        CARD_DEAD_ZONE_SCOUT => 'DeadZoneScout',
+        CARD_RUIN_RAIDER => 'RuinRaider',
+        CARD_MAP_TRADER => 'MapTrader',
+        CARD_UNDERGROUND_EXPLORERS => 'UndergroundExplorers',
+        CARD_JUNK_PEDDLER => 'JunkPeddler',
+        CARD_SOLID_DISTRICT => 'SolidDistrict',
+        CARD_GATHERING_HUB => 'GatheringHub',
+        CARD_STRIP_ZONE => 'StripZone',
+        CARD_MILITARY_DISTRICT => 'MilitaryDistrict',
+        CARD_OLD_GM_FACILITY => 'OldGmFacility',
+        CARD_BLACK_GOLD_TERRITORY => 'BlackGoldTerritory',
+        CARD_RUST_ZONE => 'RustZone',
+        CARD_BLEEDING_GROUND => 'BleedingGround',
+        CARD_WARLORDS_MARKET => 'WarlordsMarket',
+        CARD_EXTRACTION_POINT => 'ExtractionPoint',
+        CARD_JIMMYS_WELLS => 'JimmysWells',
+        CARD_ROBERT_THE_FIXER => 'RobertTheFixer',
+        CARD_CHEMICAL_WASTE => 'ChemicalWaste',
+        CARD_EMPTY_LOT => 'EmptyLot',
+        CARD_THE_CRATER => 'TheCrater',
+        CARD_CONCRETE_RATS => 'ConcreteRats',
+        CARD_RUBBLE_CREW => 'RubbleCrew',
+        CARD_RECRUITMENT_OFFICE => 'RecruitmentOffice',
+        CARD_MIKE_THE_SNITCH => 'MikeTheSnitch',
+        CARD_NORTH_TRAIN => 'NorthTrain',
+        CARD_CLEAN_BURN_SOLUTIONS => 'CleanBurnSolutions',
+        CARD_SCORCHED_EARTH_SOLUTIONS => 'ScorchedEarthSolutions',
+        CARD_INDUSTRIAL_PURGE_INC => 'IndustrialPurgeInc',
+        CARD_ZONE_DECONTAMINATION => 'ZoneDecontaminationPartners',
+        CARD_REASSEMBLY_YARDS => 'ReassemblyYards',
+        CARD_URBAN_SALVAGE_PROTOCOL => 'UrbanSalvageProtocol',
+        CARD_URBAN_ERASURE_PROGRAM => 'UrbanErasureProgram',
+        CARD_RUIN_BROKERS => 'RuinBrokers',
+        CARD_EXPLOSIVES_STOCK => 'ExplosivesStock',
+        CARD_MARGOT_THE_EVICTOR => 'MargotTheEvictor',
+        CARD_BURN_PLATOON => 'BurnPlatoon',
+        CARD_NUKE_MESSIAH => 'NukeMessiah',
+        CARD_TANKBUSTERS => 'Tankbusters',
+        CARD_KILL_TEAM => 'KillTeam',
+        CARD_RICK_THE_MADMAN_DUDE => 'RickTheMadmanDude',
+        CARD_URBAN_BREACHER => 'UrbanBreacher',
+        CARD_EMPTY_DISTRICT => 'EmptyDistrict',
+        CARD_CULT_OF_MADNESS => 'CultOfMadness',
+        CARD_PILE => 'Pile',
+        CARD_PROSPERITY_PLANNER => 'ProsperityPlanner',
+        CARD_DEMOLISION_HUB => 'DemolisionHubLocation',
+    ];
+
     public static function setupNewGame()
     {
         $expansion = GameOptions::getExpansion();
@@ -170,7 +224,7 @@ class Locations extends Pieces
                 ];
             }
             if (!is_null($alsoGetFromExpansion) && $alsoGetFromExpansion !== BASE_GAME) {
-                for ($i = 0; $i < $card->getExpansionCopies()[$alsoGetFromExpansion]; $i++) {
+                for ($i = 0; $i < ($card->getExpansionCopies()[$alsoGetFromExpansion] ?? 0); $i++) {
                     $cards[] = [
                         'type' => $card->getType(),
                     ];
@@ -193,6 +247,7 @@ class Locations extends Pieces
         return 'Bga\Games\Fiftyfirststate\Data\Locations\\' . [
                 BASE_GAME => '',
                 NEW_ERA => 'NewEra\\',
+                WRECKAGE => 'Wreckage\\',
             ][$expansion];
     }
 
@@ -244,20 +299,18 @@ class Locations extends Pieces
         return [
             BASE_GAME => self::$baseCardTypes,
             NEW_ERA => self::$eraCardTypes,
+            WRECKAGE => self::$wreckageCardTypes,
         ][$expansion];
     }
 
     public static function getExpansion(string $type): int
     {
-        $expansion = BASE_GAME;
-        if (!in_array($type, array_keys(self::$baseCardTypes))) {
-            if (in_array($type, array_keys(self::$eraCardTypes))) {
-                $expansion = NEW_ERA;
-            } else {
-                throw new VisibleSystemException("getSprite: Unknown location type $type");
+        foreach ([BASE_GAME, NEW_ERA, WRECKAGE] as $expansion) {
+            if (array_key_exists($type, self::getLocationsBlock($expansion))) {
+                return $expansion;
             }
         }
-        return $expansion;
+        throw new VisibleSystemException("getSprite: Unknown location type $type");
     }
 
     public static function getDealsResources(int $pId): array
@@ -278,6 +331,22 @@ class Locations extends Pieces
     {
         $pId = $player->getId();
         return self::pickForLocation($amount, LOCATION_DECK, [LOCATION_HAND, $pId]);
+    }
+
+    /** Studio only: also on a table whose deck has no Wreckage, where the cards are made */
+    public static function putWreckageInHand(int $pId, int $from, int $count): void
+    {
+        foreach (array_slice(array_keys(self::$wreckageCardTypes), max($from, 1) - 1, max($count, 0)) as $type) {
+            $card = self::DB()->where('type', $type)->get()->first();
+            if ($card === null) {
+                self::create(
+                    [['type' => $type, 'activated_times' => 0, 'is_ruined' => 0, 'is_defended' => 0, 'wrecked_icons' => 0]],
+                    [LOCATION_HAND, $pId]
+                );
+            } else {
+                self::insertOnTop($card->getId(), [LOCATION_HAND, $pId]);
+            }
+        }
     }
 
     public static function discard(array $cardIds): void

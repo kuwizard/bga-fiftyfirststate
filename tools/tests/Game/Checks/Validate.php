@@ -66,10 +66,14 @@ final class Validate
             return $total;
         };
 
-        return $option === BASE_GAME
-            ? $count('', '', fn($card) => $card->getCopies())
-            : $count('', '', fn($card) => $card->getCopies() + $card->getExpansionCopies()[NEW_ERA])
-            + $count('/NewEra', 'NewEra\\', fn($card) => $card->getCopies());
+        $base = $count('', '', fn($card) => $card->getCopies() + ($card->getExpansionCopies()[$option] ?? 0));
+        [$folder, $namespace] = match ($option) {
+            BASE_GAME => [null, null],
+            NEW_ERA => ['/NewEra', 'NewEra\\'],
+            WRECKAGE => ['/Wreckage', 'Wreckage\\'],
+        };
+
+        return $folder === null ? $base : $base + $count($folder, $namespace, fn($card) => $card->getCopies());
     }
 
     private static function connectionDeckSize(): int

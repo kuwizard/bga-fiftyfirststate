@@ -9,7 +9,7 @@ use Bga\Games\Fiftyfirststate\Managers\Players;
 class Production extends Location
 {
     protected bool $isOpen;
-    protected array $product;
+    protected array $product = [];
 
     public function __construct($params = [])
     {

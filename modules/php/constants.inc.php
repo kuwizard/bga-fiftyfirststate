@@ -170,6 +170,58 @@ define('CARD_THE_IRON_GANG', 'the_iron_gang');
 define('CARD_TRAINING_CAMP', 'training_camp');
 define('CARD_TRUCK', 'truck');
 
+// Wreckage locations
+define('CARD_RUSTED_RIGS', 'rusted_rigs');
+define('CARD_DEADLAND_WELLS', 'deadland_wells');
+define('CARD_WRECKING_GROUNDS', 'wrecking_grounds');
+define('CARD_RUST_WASTELANDS', 'rust_wastelands');
+define('CARD_DEAD_ZONE_SCOUT', 'dead_zone_scout');
+define('CARD_RUIN_RAIDER', 'ruin_raider');
+define('CARD_MAP_TRADER', 'map_trader');
+define('CARD_UNDERGROUND_EXPLORERS', 'underground_explorers');
+define('CARD_JUNK_PEDDLER', 'junk_peddler');
+define('CARD_SOLID_DISTRICT', 'solid_district');
+define('CARD_GATHERING_HUB', 'gathering_hub');
+define('CARD_STRIP_ZONE', 'strip_zone');
+define('CARD_MILITARY_DISTRICT', 'military_district');
+define('CARD_OLD_GM_FACILITY', 'old_gm_facility');
+define('CARD_BLACK_GOLD_TERRITORY', 'black_gold_territory');
+define('CARD_RUST_ZONE', 'rust_zone');
+define('CARD_BLEEDING_GROUND', 'bleeding_ground');
+define('CARD_WARLORDS_MARKET', 'warlords_market');
+define('CARD_EXTRACTION_POINT', 'extraction_point');
+define('CARD_JIMMYS_WELLS', 'jimmys_wells');
+define('CARD_ROBERT_THE_FIXER', 'robert_the_fixer');
+define('CARD_CHEMICAL_WASTE', 'chemical_waste');
+define('CARD_EMPTY_LOT', 'empty_lot');
+define('CARD_THE_CRATER', 'the_crater');
+define('CARD_CONCRETE_RATS', 'concrete_rats');
+define('CARD_RUBBLE_CREW', 'rubble_crew');
+define('CARD_RECRUITMENT_OFFICE', 'recruitment_office');
+define('CARD_MIKE_THE_SNITCH', 'mike_the_snitch');
+define('CARD_NORTH_TRAIN', 'north_train');
+define('CARD_CLEAN_BURN_SOLUTIONS', 'clean_burn_solutions');
+define('CARD_SCORCHED_EARTH_SOLUTIONS', 'scorched_earth_solutions');
+define('CARD_INDUSTRIAL_PURGE_INC', 'industrial_purge_inc');
+define('CARD_ZONE_DECONTAMINATION', 'zone_decontamination');
+define('CARD_REASSEMBLY_YARDS', 'reassembly_yards');
+define('CARD_URBAN_SALVAGE_PROTOCOL', 'urban_salvage_protocol');
+define('CARD_URBAN_ERASURE_PROGRAM', 'urban_erasure_program');
+define('CARD_RUIN_BROKERS', 'ruin_brokers');
+define('CARD_EXPLOSIVES_STOCK', 'explosives_stock');
+define('CARD_MARGOT_THE_EVICTOR', 'margot_the_evictor');
+define('CARD_BURN_PLATOON', 'burn_platoon');
+define('CARD_NUKE_MESSIAH', 'nuke_messiah');
+define('CARD_TANKBUSTERS', 'tankbusters');
+define('CARD_KILL_TEAM', 'kill_team');
+define('CARD_RICK_THE_MADMAN_DUDE', 'rick_the_madman_dude');
+define('CARD_URBAN_BREACHER', 'urban_breacher');
+define('CARD_EMPTY_DISTRICT', 'empty_district');
+define('CARD_CULT_OF_MADNESS', 'cult_of_madness');
+define('CARD_PILE', 'pile');
+define('CARD_PROSPERITY_PLANNER', 'prosperity_planner');
+define('CARD_DEMOLISION_HUB', 'demolision_hub');
+
 /*
  * Connections types
  */
