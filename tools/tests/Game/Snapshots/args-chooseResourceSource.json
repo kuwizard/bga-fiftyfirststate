@@ -24,7 +24,8 @@
                     "description": "string",
                     "mayBeActivated": "string",
                     "type": "string"
-                }
+                },
+                "wreckedIcons": "[]"
             }
         },
         "locationsWithJoker?": {
@@ -44,7 +45,8 @@
                     "description": "string",
                     "mayBeActivated": "string",
                     "type": "string"
-                }
+                },
+                "wreckedIcons": "[]"
             }
         }
     },

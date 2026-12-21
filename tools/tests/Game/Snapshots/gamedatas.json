@@ -27,7 +27,8 @@
             "description": "string",
             "mayBeActivated": "string",
             "type": "string"
-        }
+        },
+        "wreckedIcons": "[]"
     },
     "firstPlayerId": "int",
     "lastRound": "bool",
@@ -67,7 +68,8 @@
                         "description": "string",
                         "mayBeActivated": "string",
                         "type": "string"
-                    }
+                    },
+                    "wreckedIcons": "[]"
                 }
             },
             "id": "int",
@@ -90,7 +92,8 @@
                             "description": "string",
                             "mayBeActivated": "string",
                             "type": "string"
-                        }
+                        },
+                        "wreckedIcons": "[]"
                     }
                 },
                 "feature": {
@@ -110,7 +113,8 @@
                             "description": "string",
                             "mayBeActivated": "string",
                             "type": "string"
-                        }
+                        },
+                        "wreckedIcons": "[]"
                     }
                 },
                 "production": {
@@ -128,7 +132,8 @@
                             "description": "string",
                             "mayBeActivated": "string",
                             "type": "string"
-                        }
+                        },
+                        "wreckedIcons": "[]"
                     }
                 }
             },

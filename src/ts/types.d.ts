@@ -51,6 +51,8 @@ interface FsLocation {
     text: FsLocationText;
     expansion: number;
     isDefended: boolean;
+    /** Printed Type icon positions that carry a Wreckage token */
+    wreckedIcons: number[];
     /** Goods on a storage Location, or what was spent on an activated one */
     resources?: FsResourceName[];
     /** Productions only */

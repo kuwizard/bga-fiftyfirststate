@@ -229,6 +229,7 @@ define('LOCATION_ACTION_DEAL', 'deal');
 define('LOCATION_ACTION_BUILD', 'build');
 define('LOCATION_ACTION_RAZE_OTHER', 'razeOtherPlayer');
 define('LOCATION_ACTION_DEVELOP', 'develop');
+define('LOCATION_ACTION_WRECK', 'wreck');
 
 /*
  * Texts types
@@ -268,6 +269,7 @@ const PLAYER_PREFERENCES = [
 define('OPT_EXPANSION', 101);
 define('BASE_GAME', 1011);
 define('NEW_ERA', 1012);
+define('WRECKAGE', 1013);
 
 /*
  * Game statistics

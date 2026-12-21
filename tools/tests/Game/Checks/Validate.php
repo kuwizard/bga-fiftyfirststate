@@ -185,7 +185,7 @@ final class Validate
         return $failures;
     }
 
-    /** Stored Goods, shields, Ruins and activations. */
+    /** Stored Goods, shields, Ruins, Wreckage and activations. */
     private static function cardState(array $locations): array
     {
         $failures = [];
@@ -205,6 +205,19 @@ final class Validate
             }
             if ((int) $row['is_defended'] === 1 && (int) $row['is_ruined'] === 1) {
                 $failures[] = "Location {$id} is a defended Ruin";
+            }
+            $wrecked = (int) $row['wrecked_icons'];
+            if ($wrecked !== 0) {
+                if (!$onBoard || (int) $row['is_ruined'] === 1) {
+                    $failures[] = "Location {$id}: Wreckage on a card that is not face up in a State";
+                }
+                $allowed = 0;
+                foreach ($cards[$id]->getPrintedIcons() as $position => $icon) {
+                    $allowed |= $icon === ICON_VOID ? 0 : 1 << $position;
+                }
+                if (($wrecked & ~$allowed) !== 0) {
+                    $failures[] = "Location {$id} ({$row['type']}): wrecked_icons = {$wrecked}, no such Type icon";
+                }
             }
             $max = match (true) {
                 $cards[$id] instanceof Action => (new \ReflectionProperty(Action::class, 'activationsMax'))

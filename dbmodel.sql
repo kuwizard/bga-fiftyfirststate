@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS `locations`
     `activated_times`   tinyint           NOT NULL DEFAULT 0,
     `is_ruined`         tinyint           NOT NULL DEFAULT 0,
     `is_defended`       tinyint           NOT NULL DEFAULT 0,
+    `wrecked_icons`     tinyint           NOT NULL DEFAULT 0,
     PRIMARY KEY (`location_id`)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8;

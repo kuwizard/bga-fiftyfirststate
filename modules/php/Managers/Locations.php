@@ -20,7 +20,7 @@ class Locations extends Pieces
     protected static $table = 'locations';
     protected static $primary = 'location_id';
     protected static $prefix = 'location_';
-    protected static $customFields = ['type', 'activated_times', 'is_ruined', 'is_defended'];
+    protected static $customFields = ['type', 'activated_times', 'is_ruined', 'is_defended', 'wrecked_icons'];
     protected static $autoreshuffle = true;
     protected static $autoreshuffleCustom = [LOCATION_DECK => LOCATION_DISCARD];
     protected static $autoreshuffleListener = [
@@ -150,7 +150,7 @@ class Locations extends Pieces
         for ($i = count($allCards); $i > 0; $i--) {
             $statedCards[] = array_merge(
                 array_shift($allCards),
-                ['state' => $i, 'activated_times' => 0, 'is_ruined' => 0, 'is_defended' => 0]
+                ['state' => $i, 'activated_times' => 0, 'is_ruined' => 0, 'is_defended' => 0, 'wrecked_icons' => 0]
             );
         }
         self::create($statedCards, LOCATION_DECK);
@@ -309,12 +309,18 @@ class Locations extends Pieces
             Resources::deleteAll($location->getId());
             Notifications::resourcesChanged($owner, $owner->getResourcesWithNames($resourcesChanged));
         }
-        self::updateWhereLocationId(['is_ruined' => 1], $location->getId());
+        // WR p.2: Razing returns the Wreckage tokens to the supply
+        self::updateWhereLocationId(['is_ruined' => 1, 'wrecked_icons' => 0], $location->getId());
     }
 
     public static function unruin(Location $location): void
     {
         self::updateWhereLocationId(['is_ruined' => 0], $location->getId());
+    }
+
+    public static function setWreckedIcons(int $locationId, int $mask): void
+    {
+        self::updateWhereLocationId(['wrecked_icons' => $mask], $locationId);
     }
 
     public static function addDefence(int $locationId): void

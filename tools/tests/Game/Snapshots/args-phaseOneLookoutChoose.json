@@ -15,7 +15,8 @@
                 "description": "string",
                 "mayBeActivated": "string",
                 "type": "string"
-            }
+            },
+            "wreckedIcons": "[]"
         }
     }
 }

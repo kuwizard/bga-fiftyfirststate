@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\Models;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 
@@ -33,6 +34,8 @@ class Location implements \JsonSerializable
     protected array $expansionCopies;
     protected array $text;
     protected bool $isDefended;
+    /** Bit n: the n-th printed Type icon carries a Wreckage token. A card may print a Type twice. */
+    protected int $wreckedIcons;
 
     public function __construct($params = [])
     {
@@ -51,6 +54,7 @@ class Location implements \JsonSerializable
         ];
         $this->text = [];
         $this->isDefended = isset($params['is_defended']) && (int) $params['is_defended'] === 1;
+        $this->wreckedIcons = (int) ($params['wrecked_icons'] ?? 0);
     }
 
     protected function getText(bool $isBuildingBonus = false): array
@@ -117,6 +121,46 @@ class Location implements \JsonSerializable
         return $this->icons;
     }
 
+    /** @return int[] the Type icons on the card face, wrecked ones included */
+    public function getPrintedIcons(): array
+    {
+        return $this->icons;
+    }
+
+    /** @return int[] positions in {@see getPrintedIcons()} that carry a Wreckage token */
+    public function getWreckedPositions(): array
+    {
+        return array_values(array_filter(
+            array_keys($this->getPrintedIcons()),
+            fn(int $position): bool => ($this->wreckedIcons & (1 << $position)) !== 0,
+        ));
+    }
+
+    public function getWreckageCount(): int
+    {
+        return count($this->getWreckedPositions());
+    }
+
+    /** WR p.1–2: one token per Type icon. Ruins and typeless cards have no Type to Wreck. */
+    public function wreck(int $position): void
+    {
+        $icon = $this->getPrintedIcons()[$position] ?? null;
+        if ($this->isRuined || $icon === null || $icon === ICON_VOID || in_array($position, $this->getWreckedPositions(), true)) {
+            throw new VisibleSystemException("Cannot wreck icon {$position} of Location {$this->id}");
+        }
+        $this->wreckedIcons |= 1 << $position;
+        Locations::setWreckedIcons($this->id, $this->wreckedIcons);
+    }
+
+    public function unwreck(int $position): void
+    {
+        if (!in_array($position, $this->getWreckedPositions(), true)) {
+            throw new VisibleSystemException("No Wreckage token on icon {$position} of Location {$this->id}");
+        }
+        $this->wreckedIcons &= ~(1 << $position);
+        Locations::setWreckedIcons($this->id, $this->wreckedIcons);
+    }
+
     public function getFactionRow(): string
     {
         return '';
@@ -155,6 +199,7 @@ class Location implements \JsonSerializable
     public function ruin()
     {
         $this->isRuined = true;
+        $this->wreckedIcons = 0;
         Locations::ruin($this);
         Locations::removeDefence($this->id);
     }
@@ -183,6 +228,7 @@ class Location implements \JsonSerializable
             'text' => $this->text,
             'expansion' => Locations::getExpansion($this->type),
             'isDefended' => $this->isDefended,
+            'wreckedIcons' => $this->getWreckedPositions(),
         ];
         if (!$this->isRuined && $this->activatedTimes > 0) {
             $requirements = $this->getSpendRequirements();
