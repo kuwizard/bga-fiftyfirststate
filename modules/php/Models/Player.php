@@ -376,6 +376,22 @@ class Player extends DB_Manager implements JsonSerializable
         return array_intersect($allIcons, [$icon]);
     }
 
+    /** Ruins, cards printed without a Type and cards with every Type Wrecked (WR p.3) */
+    public function countTypelessLocations(): int
+    {
+        return $this->getBoard(true)->filter(function (Location $location) {
+            return $location->isRuined() || $location->isTypeless();
+        })->count();
+    }
+
+    /** Every Wreckage token in the State, whoever placed it (WR p.4) */
+    public function countWreckageTokens(): int
+    {
+        return array_sum($this->getBoard()->map(function (Location $location) {
+            return $location->getWreckageCount();
+        })->toArray());
+    }
+
     public function getBoard(bool $includeRuins = false): Collection
     {
         $withRuins = Locations::getBoard($this->id);

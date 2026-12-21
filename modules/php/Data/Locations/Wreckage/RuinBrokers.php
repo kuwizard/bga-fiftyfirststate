@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\Fiftyfirststate\Data\Locations\Wreckage;
 
+use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Models\Production;
 
 class RuinBrokers extends Production
@@ -20,5 +21,10 @@ class RuinBrokers extends Production
             ...$this->getText(),
             TEXT_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} for each Location in your State with no Type'),
         ];
+    }
+
+    public function getProduct(Player $player): array
+    {
+        return array_fill(0, $player->countTypelessLocations(), RESOURCE_VP);
     }
 }
