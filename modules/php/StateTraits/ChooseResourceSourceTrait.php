@@ -20,29 +20,6 @@ use Bga\Games\Fiftyfirststate\Models\Production;
 
 trait ChooseResourceSourceTrait
 {
-    public function argChooseResourceSource()
-    {
-        $ctx = Stack::getCtx();
-        $resource = $ctx['resourceIcon'];
-        $toSpend = empty($ctx['sourcesRaw']) ? [$resource] : array_merge([$resource],
-            array_map('key', $ctx['sourcesRaw']));
-        $sources = $ctx['sources'];
-        if (isset($sources['joker'])) {
-            $sources['jokerIcon'] = ResourcesHelper::getResourceName($sources['joker']);
-        }
-        // TODO: Remove this "if" after 24/11/2024
-        if (isset($sources['locations'])) {
-            $sources['locations'] = array_values($sources['locations']);
-        }
-        return [
-            'resourceIcon' => ResourcesHelper::getResourceName($resource),
-            'resourcesList' => ResourcesHelper::getResourceNames($toSpend),
-            'spendText' => clienttranslate('Choose where to spend {resourceIcon} from:'),
-            'sources' => $sources,
-            'willPlayNextTurn' => Globals::willPlayNextTurn(),
-        ];
-    }
-
     private function getPlayerLocationsWithResource($resource, $player)
     {
         $locations = Resources::getLocationIdsByResource($resource);
@@ -207,32 +184,6 @@ trait ChooseResourceSourceTrait
             || in_array(RESOURCE_CARD, $ctx['bonus']);
     }
 
-    public function actChooseSource(int $id): void
-    {
-        Snapshots::take();
-        $ctx = Stack::getCtx();
-        $sources = $ctx['sources'];
-        $offered = [
-            ...array_column($sources['locations'] ?? [], 'id'),
-            ...array_column($sources['locationsWithJoker'] ?? [], 'id'),
-        ];
-        if (isset($sources['faction'])) {
-            $offered[] = 0;
-        }
-        if (isset($sources['joker'])) {
-            $offered[] = $sources['joker'];
-        }
-        $this->checkOffered($id, $offered);
-        $resourceToSpend = in_array($id, ALL_RESOURCES_LIST) ? $id : $ctx['resourceIcon'];
-        $this->decreaseResource(
-            $id,
-            Players::getActive(),
-            $resourceToSpend,
-            $ctx['activatorId']
-        );
-        $this->addAtomToContinueProcessResources($ctx, [$resourceToSpend]);
-    }
-
     public function addAtomToContinueProcessResources(array $ctx, array $newResource, array $additionalData = []): void
     {
         Stack::insertOnTopAndFinish(ST_CREATE_RESOURCE_SOURCE_MAP, [
@@ -250,7 +201,7 @@ trait ChooseResourceSourceTrait
     /**
      * @throws VisibleSystemException
      */
-    private function decreaseResource(int $sourceId, Player $player, int $resource, int|null $activatorId): void
+    public function decreaseResource(int $sourceId, Player $player, int $resource, int|null $activatorId): void
     {
         if (in_array($sourceId, ALL_RESOURCES_LIST)) {
             $resource = $sourceId;

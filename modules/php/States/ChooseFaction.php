@@ -1,20 +1,37 @@
 <?php
 
-namespace Bga\Games\Fiftyfirststate\StateTraits;
+namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\Actions\CheckAction;
+use Bga\GameFramework\StateType;
+use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\States\PossibleAction;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Preferences;
 use Bga\Games\Fiftyfirststate\Core\Stats;
+use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Players;
-use \Bga\GameFramework\Actions\CheckAction;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 
-trait ChooseFactionTrait
+class ChooseFaction extends GameState
 {
-    public function argChooseFaction()
+    public function __construct(protected Game $game)
+    {
+        parent::__construct(
+            $game,
+            id: ST_CHOOSE_FACTION,
+            type: StateType::MULTIPLE_ACTIVE_PLAYER,
+            name: 'chooseFaction',
+            description: clienttranslate('Other players must set their faction preferences'),
+            descriptionMyTurn: clienttranslate('${you} must set your faction preferences'),
+            transitions: ['' => ST_DISCARD_CARDS_GAME_START],
+        );
+    }
+
+    public function getArgs(): array
     {
         $preferences = Preferences::getPreferencesAll();
         return [
@@ -24,7 +41,13 @@ trait ChooseFactionTrait
         ];
     }
 
-    public function actChooseFactionsPreferences(string $factions, string $sides)
+    public function onEnteringState(): void
+    {
+        $this->gamestate->setAllPlayersMultiactive();
+    }
+
+    #[PossibleAction]
+    public function actChooseFactionsPreferences(string $factions, string $sides): void
     {
         Snapshots::take();
         $priorities = explode(';', $factions);
@@ -40,18 +63,27 @@ trait ChooseFactionTrait
         $this->savePreferencesAndMoveOn(Players::getCurrentId(), $priorities, $sidesList);
     }
 
+    #[PossibleAction]
     #[CheckAction(false)]
-    public function actChangedMind()
+    public function actChangedMind(): void
     {
         Snapshots::take();
         $this->gamestate->checkPossibleAction('actChangedMind');
         $this->gamestate->setPlayersMultiactive([Players::getCurrentId()], '');
     }
 
-    public function actIDontCare()
+    #[PossibleAction]
+    public function actIDontCare(): void
     {
         Snapshots::take();
         $this->savePreferencesAndMoveOn(Players::getCurrentId(), [0, 0, 0, 0], [0, 0, 0, 0]);
+    }
+
+    public function zombie(int $playerId): void
+    {
+        // No player is logged in during a zombie turn: not actIDontCare()
+        Snapshots::take();
+        $this->savePreferencesAndMoveOn($playerId, [0, 0, 0, 0], [0, 0, 0, 0]);
     }
 
     private function savePreferencesAndMoveOn(int $pId, array $factions, array $sides): void

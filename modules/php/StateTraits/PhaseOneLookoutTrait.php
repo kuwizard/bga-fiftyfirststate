@@ -9,7 +9,6 @@ use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
-use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 
 trait PhaseOneLookoutTrait
 {
@@ -62,29 +61,5 @@ trait PhaseOneLookoutTrait
         Locations::move($leftoverLocations->getIds(), LOCATION_DISCARD);
         Notifications::locationDiscarded(Players::getActive(), $leftoverLocations->first());
         Stack::finishState();
-    }
-
-    public function stPhaseOneLookoutChoose(): void
-    {
-        if (Locations::countInLocation(LOCATION_LOOKOUT) === 0) {
-            Stack::finishState();
-            return;
-        }
-        Snapshots::savepoint();
-    }
-
-    public function actChooseCardLookout(int $id): void
-    {
-        Snapshots::take();
-        $player = Players::getActive();
-        if (!in_array($id, Locations::getInLocation(LOCATION_LOOKOUT)->getIds())) {
-            throw new VisibleSystemException(
-                'You tried to choose a Location which is not in the list of possible ones to choose. This is probably a bug'
-            );
-        }
-        Locations::move($id, [LOCATION_HAND, $player->getId()]);
-        Notifications::locationPicked($player, Locations::get($id), 'lookout');
-        Notifications::resourcesChanged($player, ['card' => $player->getHandAmount()]);
-        Stack::insertOnTopAndFinish(ST_CONFIRM_TURN_END, ['forceTimer' => 5, 'showPassNextTurn' => false]);
     }
 }

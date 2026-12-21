@@ -11,24 +11,19 @@ use Bga\Games\Fiftyfirststate\Core\Stats;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Managers\Resources;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
+use Bga\Games\Fiftyfirststate\Rules\WorkersRules;
 
 require_once __DIR__ . '/constants.inc.php';
 
 class Game extends Table
 {
     use StateTraits\RoundTrait;
-    use StateTraits\DiscardCardsGameStartTrait;
     use StateTraits\PhaseOneLookoutTrait;
     use StateTraits\PhaseTwoProductionTrait;
-    use StateTraits\PhaseThreeActionTrait;
     use StateTraits\PhaseFourCleanupTrait;
     use StateTraits\ChooseResourceSourceTrait;
-    use StateTraits\ChooseResourceToStoreTrait;
-    use StateTraits\DevelopTrait;
-    use StateTraits\ChoosePlayerToStealTrait;
-    use StateTraits\ConfirmTurnEndTrait;
-    use StateTraits\ChooseFactionTrait;
     use Core\DebugTrait;
 
     public static $instance = null;
@@ -117,6 +112,36 @@ class Game extends Table
         }
     }
 
+    /** Valid in several states, so it lives here and the state classes that offer it hand over to it. */
+    public function actUndo(): void
+    {
+        Snapshots::take();
+        Stack::removeAllAtomsWithState(ST_ACTIVATE_SECOND_TIME);
+        Stack::removeAllAtomsWithState(ST_ACTIVATE_SPEND_WORKERS_AGAIN);
+        $nextState = Globals::isActionDone() ? ST_CONFIRM_TURN_END : ST_PHASE_THREE_ACTION;
+        Stack::insertOnTopAndFinish($nextState);
+    }
+
+    public function actResetTurn(): void
+    {
+        Snapshots::take();
+        $this->undoRestorePoint();
+        Resources::forget();
+        $this->gamestate->reloadState();
+    }
+
+    public function actSpendWorkers(): void
+    {
+        Snapshots::take();
+        WorkersRules::spendWorkers();
+    }
+
+    public function actEnablePlaceDefenceState(): void
+    {
+        Snapshots::take();
+        Stack::insertOnTopAndFinish(ST_PLACE_DEFENCE);
+    }
+
     function actChangePreference($pref, $value)
     {
 //        Preferences::set($this->getCurrentPlayerId(), $pref, $value);
@@ -132,31 +157,20 @@ class Game extends Table
      */
     public function zombieTurn($state, $activePlayer): void
     {
-        switch ($state['name']) {
-            case 'chooseFaction':
-                // No player is logged in during a zombie turn: not actIDontCare()
-                Snapshots::take();
-                $this->savePreferencesAndMoveOn((int) $activePlayer, [0, 0, 0, 0], [0, 0, 0, 0]);
-                break;
-            case 'discardCardsGameStart':
-                $this->gamestate->setPlayerNonMultiactive((int) $activePlayer, '');
-                break;
-            case 'phaseOneLookoutChoose':
-                $lookoutLocations = Locations::getInLocation(LOCATION_LOOKOUT)->toArray();
-                shuffle($lookoutLocations);
-                $this->actChooseCardLookout($lookoutLocations[0]->getId());
-                Stack::finishState();
-                break;
-            case 'phaseThreeAction':
-                $this->actActionPass();
-                break;
-            case 'studioGameOver':
-                $this->gamestate->jumpToState(ST_END_GAME);
-                break;
-            default:
-                Stack::finishState();
-                break;
+        // Each state class owns its zombie(); this hands over to the ones with their own behaviour
+        $class = match ($state['name']) {
+            'chooseFaction' => States\ChooseFaction::class,
+            'discardCardsGameStart' => States\DiscardCardsGameStart::class,
+            'phaseOneLookoutChoose' => States\PhaseOneLookoutChoose::class,
+            'phaseThreeAction' => States\PhaseThreeAction::class,
+            'studioGameOver' => States\StudioGameOver::class,
+            default => null,
+        };
+        if ($class === null) {
+            Stack::finishState();
+            return;
         }
+        (new $class($this))->zombie((int) $activePlayer);
     }
 
     /////////////////////////////////////

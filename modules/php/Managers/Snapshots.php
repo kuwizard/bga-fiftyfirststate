@@ -131,7 +131,7 @@ class Snapshots extends DB_Manager
     {
         $gamestate = Game::get()->gamestate;
         if (in_array($state, self::MULTIACTIVE_STATES, true)) {
-            // Set after the jump: stMakeEveryoneActive would override it
+            // Set after the jump: entering the state makes everyone active, which would override it
             $gamestate->jumpToState($state);
             $gamestate->setPlayersMultiactive($multiactive, '', true);
 

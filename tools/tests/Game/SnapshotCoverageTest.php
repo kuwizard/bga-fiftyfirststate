@@ -51,7 +51,12 @@ final class SnapshotCoverageTest extends TestCase
 
     public function testEveryActionTakesASnapshotFirst(): void
     {
-        $actions = array_diff_key($this->actions(), array_flip(self::NO_SNAPSHOT));
+        // A class state's action is keyed `Class::method`
+        $actions = array_filter(
+            $this->actions(),
+            static fn(string $key): bool => !in_array(substr(strrchr('::' . $key, ':'), 1), self::NO_SNAPSHOT, true),
+            ARRAY_FILTER_USE_KEY,
+        );
         $this->assertNotEmpty($actions);
 
         $missing = [];

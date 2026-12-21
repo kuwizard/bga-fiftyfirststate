@@ -1,29 +1,45 @@
 <?php
 
-namespace Bga\Games\Fiftyfirststate\StateTraits;
+namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\StateType;
+use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\States\PossibleAction;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Core\Stats;
+use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Helpers\Collection;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
-use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
-use Bga\Games\Fiftyfirststate\Models\Act;
 use Bga\Games\Fiftyfirststate\Models\Location;
 use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Models\Production;
+use Bga\Games\Fiftyfirststate\Rules\DevelopRules;
 use Bga\Games\Fiftyfirststate\Rules\LocationRules;
-use Bga\Games\Fiftyfirststate\Rules\WorkersRules;
+use Bga\Games\Fiftyfirststate\Rules\StorageRules;
 
-trait PhaseThreeActionTrait
+class PhaseThreeAction extends GameState
 {
-    public function argPhaseThreeAction()
+    public function __construct(protected Game $game)
+    {
+        parent::__construct(
+            $game,
+            id: ST_PHASE_THREE_ACTION,
+            type: StateType::ACTIVE_PLAYER,
+            name: 'phaseThreeAction',
+            description: clienttranslate('${actplayer} must choose an action or a Location/Connection card'),
+            descriptionMyTurn: clienttranslate('${you} must choose an action or a Location/Connection card'),
+            updateGameProgression: true,
+        );
+    }
+
+    public function getArgs(): array
     {
         $player = Players::getActive();
         $allOtherLocations = new Collection();
@@ -72,12 +88,12 @@ trait PhaseThreeActionTrait
             '_private' => ['active' => [
                 'locations' => $player->getPlayableLocationsWithCardWarnings(),
                 'connectionsToPlay' => $player->getPlayableConnectionsIds(),
-                'develop' => $this->whatCanBeUsedForDevel($player),
+                'develop' => DevelopRules::whatCanBeUsedForDevel($player),
             ]],
         ];
     }
 
-    public function stPhaseThreeAction()
+    public function onEnteringState(): void
     {
         $activePlayerWantsToPlay = Globals::willPlayNextTurn()[Players::getActiveId()] ?? null;
         if (!is_null($activePlayerWantsToPlay) && !$activePlayerWantsToPlay) {
@@ -86,19 +102,7 @@ trait PhaseThreeActionTrait
         }
     }
 
-    private function whatCanBeUsedForDevel(Player $player): array
-    {
-        $locationsToDevelopWithBrick = $this->getLocationsAvailableToDevelop(RESOURCE_BRICK);
-        return [
-            'brick' => !$locationsToDevelopWithBrick->empty() && $player->getResource(RESOURCE_BRICK, false) >= 1,
-            'development' => $player->getResource(RESOURCE_DEVELOPMENT, false) >= 1
-                && !$this->getLocationsAvailableToDevelop(RESOURCE_DEVELOPMENT)->empty(),
-            'ammo' => !$locationsToDevelopWithBrick->empty()
-                && $player->getResource(RESOURCE_AMMO, false) >= 1
-                && $player->getResource(RESOURCE_BRICK, false) === 0,
-        ];
-    }
-
+    #[PossibleAction]
     public function actActionPass(): void
     {
         Snapshots::take();
@@ -110,8 +114,8 @@ trait PhaseThreeActionTrait
         $player = Players::getActive();
         $player->markAsPassed();
         Notifications::playerPassed($player);
-        $nonFilledStorageLocations = $this->getAllNonFilledStorageLocations($player);
-        if (!empty($this->getPlayersAvailableResources($player, $nonFilledStorageLocations))) {
+        $nonFilledStorageLocations = StorageRules::getAllNonFilledStorageLocations($player);
+        if (!empty(StorageRules::getPlayersAvailableResources($player, $nonFilledStorageLocations))) {
             Stack::insertOnTop(ST_CHOOSE_RESOURCE_TO_STORE, ['pId' => $player->getId()]);
         }
         if (Players::isAllPassed()) {
@@ -122,47 +126,50 @@ trait PhaseThreeActionTrait
         Stack::finishState();
     }
 
+    /** Valid in several states, so it stays on Game; a class state must list it itself. */
+    #[PossibleAction]
     public function actSpendWorkers(): void
     {
-        Snapshots::take();
-        WorkersRules::spendWorkers();
+        $this->game->actSpendWorkers();
     }
 
-    public function actUndo(): void
+    /** Valid in several states, so it stays on Game; a class state must list it itself. */
+    #[PossibleAction]
+    public function actResetTurn(): void
     {
-        Snapshots::take();
-        Stack::removeAllAtomsWithState(ST_ACTIVATE_SECOND_TIME);
-        Stack::removeAllAtomsWithState(ST_ACTIVATE_SPEND_WORKERS_AGAIN);
-        $nextState = Globals::isActionDone() ? ST_CONFIRM_TURN_END : ST_PHASE_THREE_ACTION;
-        Stack::insertOnTopAndFinish($nextState);
+        $this->game->actResetTurn();
     }
 
+    /** Valid in several states, so it stays on Game; a class state must list it itself. */
+    #[PossibleAction]
+    public function actEnablePlaceDefenceState(): void
+    {
+        $this->game->actEnablePlaceDefenceState();
+    }
+
+    #[PossibleAction]
     public function actEnableFactionActions(bool $combined): void
     {
         Snapshots::take();
         Stack::insertOnTopAndFinish(ST_FACTION_ACTIONS, ['combined' => $combined]);
     }
 
-    public function actEnablePlaceDefenceState(): void
-    {
-        Snapshots::take();
-        Stack::insertOnTopAndFinish(ST_PLACE_DEFENCE);
-    }
-
+    #[PossibleAction]
     public function actUseLocation(int $id): void
     {
         Snapshots::take();
         $player = Players::getActive();
         $playable = array_keys($player->getPlayableLocationsWithCardWarnings());
-        $this->checkOffered($id, array_intersect($playable, $player->getHand()->getIds()));
-        self::giveExtraTime(Players::getActiveId());
+        $this->game->checkOffered($id, array_intersect($playable, $player->getHand()->getIds()));
+        $this->game->giveExtraTime(Players::getActiveId());
         Stack::insertOnTopAndFinish(ST_LOCATION_ACTIONS, ['locationId' => $id]);
     }
 
+    #[PossibleAction]
     public function actActivateLocation(int $id): void
     {
         Snapshots::take();
-        $locations = $this->argPhaseThreeAction()['_private']['active']['locations'];
+        $locations = $this->getArgs()['_private']['active']['locations'];
         if (!isset($locations[$id])) {
             throw new VisibleSystemException(
                 "This location cannot be activated. If you think otherwise - please report a bug referring this location id $id"
@@ -171,14 +178,15 @@ trait PhaseThreeActionTrait
         $location = Locations::get($id);
         $player = Players::getActive();
         $location->activate($player);
-        self::giveExtraTime($player->getId());
+        $this->game->giveExtraTime($player->getId());
         Stack::finishState();
     }
 
+    #[PossibleAction]
     public function actUseOtherPlayerLocation(int $id): void
     {
         Snapshots::take();
-        $this->checkOffered($id, array_keys($this->argPhaseThreeAction()['otherPlayersLocations']));
+        $this->game->checkOffered($id, array_keys($this->getArgs()['otherPlayersLocations']));
         $location = Locations::get($id);
         $player = Players::getActive();
         $locationCouldBeUsedAsOpenProd = LocationRules::isCouldBeUsedAsOpenProd($location, $player);
@@ -198,25 +206,27 @@ trait PhaseThreeActionTrait
         Stack::finishState();
     }
 
+    #[PossibleAction]
     public function actDevelop(string $resourceName): void
     {
         Snapshots::take();
         // The names the client's Develop buttons send, by the flag that shows each
         $names = ['brick' => 'brick', 'development' => 'devel', 'ammo' => 'ammo'];
-        $shown = array_filter($this->whatCanBeUsedForDevel(Players::getActive()));
-        $this->checkOffered($resourceName, array_values(array_intersect_key($names, $shown)));
+        $shown = array_filter(DevelopRules::whatCanBeUsedForDevel(Players::getActive()));
+        $this->game->checkOffered($resourceName, array_values(array_intersect_key($names, $shown)));
         Stack::insertOnTop(ST_DEVELOP_CHOOSE_FROM_HAND, ['resource' => $resourceName]);
-        self::giveExtraTime(Players::getActiveId());
+        $this->game->giveExtraTime(Players::getActiveId());
         Stack::finishState();
     }
 
+    #[PossibleAction]
     public function actTakeConnection(int $id): void
     {
         Snapshots::take();
         $player = Players::getActive();
-        $this->checkOffered($id, $this->argPhaseThreeAction()['connectionsToTake']);
+        $this->game->checkOffered($id, $this->getArgs()['connectionsToTake']);
         Connections::move($id, [LOCATION_HAND, $player->getId()]);
-        self::giveExtraTime($player->getId());
+        $this->game->giveExtraTime($player->getId());
         Notifications::connectionTaken($player, $id, Connections::getDeckName($id));
         Notifications::resourcesChanged($player, ['card' => $player->getHandAmount()]);
         Stats::incPlayer($player, STAT_TAKEN_CONNECTIONS);
@@ -228,26 +238,28 @@ trait PhaseThreeActionTrait
         Stack::finishState();
     }
 
+    #[PossibleAction]
     public function actPlayConnection(int $id): void
     {
         Snapshots::take();
-        $this->checkOffered($id, Players::getActive()->getPlayableConnectionsIds());
+        $this->game->checkOffered($id, Players::getActive()->getPlayableConnectionsIds());
         $connection = Connections::get($id);
         $connection->activate();
         $player = Players::getActive();
-        self::giveExtraTime($player->getId());
+        $this->game->giveExtraTime($player->getId());
         // TODO: Move this logic to postActions() in ChooseResourceTrait to correctly notify what resource was spent
         Notifications::connectionPlayed($player, $id, $connection);
         Notifications::resourcesChanged($player, ['card' => $player->getHandAmount()]);
         Stack::finishState();
     }
 
+    #[PossibleAction]
     public function actUseOpenProduction(string $resourceName, int $pId): void
     {
         Snapshots::take();
-        $offered = $this->argPhaseThreeAction()['otherPlayersResources'];
-        $this->checkOffered($pId, array_keys($offered));
-        $this->checkOffered($resourceName, $offered[$pId]);
+        $offered = $this->getArgs()['otherPlayersResources'];
+        $this->game->checkOffered($pId, array_keys($offered));
+        $this->game->checkOffered($resourceName, $offered[$pId]);
         $attacker = Players::getActive();
         $victim = Players::get($pId);
         $allCards = $victim->getBoard();
@@ -260,7 +272,12 @@ trait PhaseThreeActionTrait
 
         $locationToActivate->activate($attacker);
         Stats::incPlayer($attacker, STAT_LOCATIONS_USED_OPEN_PROD);
-        self::giveExtraTime($attacker->getId());
+        $this->game->giveExtraTime($attacker->getId());
         Stack::finishState();
+    }
+
+    public function zombie(int $playerId): void
+    {
+        $this->actActionPass();
     }
 }

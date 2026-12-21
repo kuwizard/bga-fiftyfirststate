@@ -84,7 +84,7 @@ final class ConnectionTest extends TestCase
             self::A,
             'actPlayConnection',
             ['id' => $id],
-            'checkAction failed: actPlayConnection',
+            'actPlayConnection is not an action of state confirmTurnEnd',
         );
         $this->assertSame($afterTaking, $this->goods(self::A));
 

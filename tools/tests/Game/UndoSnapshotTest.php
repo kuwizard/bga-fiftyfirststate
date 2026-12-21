@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use Bga\Games\Fiftyfirststate\Core\Globals;
+use Bga\GameFramework\States\PossibleAction;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Players;
@@ -84,6 +85,16 @@ final class UndoSnapshotTest extends TestCase
         foreach ((new \ReflectionClass(Game::class))->getMethods() as $method) {
             if (preg_match('/^act[A-Z]/', $method->getName())) {
                 $actions[] = $method->getName();
+            }
+        }
+        // State classes (M2): their #[PossibleAction] methods are actions too
+        $dir = dirname((new \ReflectionClass(Game::class))->getFileName()) . '/States/';
+        foreach (glob($dir . '*.php') as $file) {
+            $class = (new \ReflectionClass(Game::class))->getNamespaceName() . '\\States\\' . basename($file, '.php');
+            foreach ((new \ReflectionClass($class))->getMethods() as $method) {
+                if ($method->class === $class && $method->getAttributes(PossibleAction::class) !== []) {
+                    $actions[] = $method->getName();
+                }
             }
         }
 
