@@ -24,8 +24,8 @@ class HiddenForge extends Production
         ];
     }
 
-    public function jsonSerialize(): mixed
+    public function getFullData(): array
     {
-        return [...parent::jsonSerialize(), 'isDefended' => false];
+        return [...parent::getFullData(), 'isDefended' => false];
     }
 }

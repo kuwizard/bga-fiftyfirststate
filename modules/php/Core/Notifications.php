@@ -65,6 +65,39 @@ class Notifications
         self::notify($player, 'locationsDrawn', '', $resources);
     }
 
+    /** Which card is kept goes to its owner only */
+    public static function cardKept(Player $player, Location $kept, Location $source, int $drawn): void
+    {
+        self::message(clienttranslate('${player_name} keeps 1 of the ${amount} cards drawn with ${from}'), [
+            'player' => $player,
+            'amount' => $drawn,
+            'from' => $source->getName(),
+            'fromLocation' => $source,
+            'i18n' => ['from'],
+        ]);
+        self::notify($player, 'cardKept', '', [
+            'player' => $player,
+            'location' => $kept,
+            'newPosition' => $player->getPositionOfLocationInHand($kept),
+        ]);
+    }
+
+    /** The card itself is not named: it lies face down, and nobody else has seen it */
+    public static function ruinsAdded(Player $player, int $ruinsId, Location $source, int $points): void
+    {
+        $msg = $points > 0
+            ? clienttranslate('${player_name} adds a card from hand to their State as Ruins with ${from} and gains ${resourcesList}')
+            : clienttranslate('${player_name} adds a card from hand to their State as Ruins with ${from}');
+        self::notifyAll('ruinsAdded', $msg, [
+            'player' => $player,
+            'ruinsId' => $ruinsId,
+            'from' => $source->getName(),
+            'fromLocation' => $source,
+            'resourcesList' => ResourcesHelper::getResourceNames(array_fill(0, $points, RESOURCE_VP)),
+            'i18n' => ['from'],
+        ]);
+    }
+
     public static function deckChanged()
     {
         self::notifyAll('deckChanged', '', ['deckCount' => Locations::countInLocation(LOCATION_DECK)]);

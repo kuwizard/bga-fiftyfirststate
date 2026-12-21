@@ -67,9 +67,9 @@ class Production extends Location
         return $this->isOpen() ? clienttranslate('OPEN PRODUCTION') : clienttranslate('PRODUCTION');
     }
 
-    public function jsonSerialize(): mixed
+    public function getFullData(): array
     {
-        return array_merge(parent::jsonSerialize(), [
+        return array_merge(parent::getFullData(), [
             'isOpen' => $this->isOpen,
         ]);
     }

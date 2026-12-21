@@ -1,0 +1,28 @@
+{
+    "_private": {
+        "locations": {
+            "*": {
+                "expansion": "int",
+                "id": "int",
+                "isDefended": "bool",
+                "isOpen?": "bool",
+                "isRuined": "bool",
+                "name": "string",
+                "sprite": "int",
+                "text": {
+                    "bbonus": "string",
+                    "bonusDescription": "string",
+                    "description": "string",
+                    "mayBeActivated": "string",
+                    "type": "string"
+                },
+                "typeCount": "int",
+                "wreckedIcons": "[]"
+            }
+        }
+    },
+    "locations": "[]",
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

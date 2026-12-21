@@ -17,6 +17,9 @@ use Bga\Games\Fiftyfirststate\Models\Production;
 
 class Locations extends Pieces
 {
+    /** `is_ruined` of a Ruins made from a hand card; 1 is a Razed Location, which everybody has seen */
+    public const RUINED_FROM_HAND = 2;
+
     protected static $table = 'locations';
     protected static $primary = 'location_id';
     protected static $prefix = 'location_';
@@ -268,9 +271,10 @@ class Locations extends Pieces
         return self::getInLocation([LOCATION_BOARD, $pId]);
     }
 
-    public static function getBoardUI(int $pId)
+    public static function getBoardUI(int $pId, bool $isOwner = false)
     {
-        $board = self::getBoard($pId);
+        $all = self::getBoard($pId);
+        $board = $all->filter(fn(Location $location) => !$location->isHiddenRuin());
         $production = $board->filter(function ($location) {
             return $location instanceof Production;
         })->toArray();
@@ -280,6 +284,10 @@ class Locations extends Pieces
         $actions = $board->filter(function ($location) {
             return $location instanceof Action;
         })->toArray();
+        // Their own row would tell what they are: hidden Ruins all lie among the Features
+        foreach ($all->filter(fn(Location $location) => $location->isHiddenRuin())->toArray() as $location) {
+            $feature[] = $isOwner ? $location->getFullData() : $location;
+        }
         return ['production' => $production, 'feature' => $feature, 'actions' => $actions];
     }
 
@@ -382,6 +390,13 @@ class Locations extends Pieces
         }
         // WR p.2: Razing returns the Wreckage tokens to the supply
         self::updateWhereLocationId(['is_ruined' => 1, 'wrecked_icons' => 0], $location->getId());
+    }
+
+    /** WR p.3: a hand card put face down into the State */
+    public static function ruinFromHand(int $locationId, int $pId): void
+    {
+        self::move($locationId, [LOCATION_BOARD, $pId]);
+        self::updateWhereLocationId(['is_ruined' => self::RUINED_FROM_HAND], $locationId);
     }
 
     public static function unruin(Location $location): void

@@ -35,6 +35,8 @@ import { PlaceDefence } from './States/PlaceDefence.js';
 import { ChooseWreckTarget } from './States/ChooseWreckTarget.js';
 import { ProductionMoveWreckage } from './States/ProductionMoveWreckage.js';
 import { ChooseGain } from './States/ChooseGain.js';
+import { KeepOneCard } from './States/KeepOneCard.js';
+import { ChooseCardToRuin } from './States/ChooseCardToRuin.js';
 import { ConfirmTurnEnd } from './States/ConfirmTurnEnd.js';
 import { StudioGameOver } from './States/StudioGameOver.js';
 
@@ -77,6 +79,8 @@ export class Game {
         register('chooseWreckTarget', new ChooseWreckTarget(this));
         register('productionMoveWreckage', new ProductionMoveWreckage(this));
         register('chooseGain', new ChooseGain(this));
+        register('keepOneCard', new KeepOneCard(this));
+        register('chooseCardToRuin', new ChooseCardToRuin(this));
         register('confirmTurnEnd', new ConfirmTurnEnd(this));
         register('studioGameOver', new StudioGameOver());
     }
@@ -137,6 +141,14 @@ export class Game {
 
     notif_locationsDrawn(args: FsNotifications['locationsDrawn']): void {
         this.hand.draw(args);
+    }
+
+    notif_cardKept(args: FsNotifications['cardKept']): Promise<void> {
+        return this.board.keepCard(args);
+    }
+
+    notif_ruinsAdded(args: FsNotifications['ruinsAdded']): void {
+        this.factions.addRuins(args);
     }
 
     notif_deckChanged(args: FsNotifications['deckChanged']): void {

@@ -8,6 +8,7 @@ use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Game;
+use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
@@ -162,6 +163,9 @@ class ProcessSourceMap extends GameState
                 } else {
                     Stack::insertOnTop(ST_CONFIRM_TURN_END);
                 }
+            }
+            if ($ctx['activatorId'] && $ctx['activatorId'] < FACTION_NEW_YORK) {
+                Locations::get($ctx['activatorId'])->afterPayment($player);
             }
             // A Production produces when built (RB p.9)
             if ($built !== null) {

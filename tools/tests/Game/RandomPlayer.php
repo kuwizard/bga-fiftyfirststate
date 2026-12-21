@@ -21,6 +21,7 @@ final class RandomPlayer
         'actCancelPassNextTurn',
         'actChangedMind',
         'actChooseCardLookout',
+        'actChooseCardToRuin',
         'actChooseDeal',
         'actChooseFactionsPreferences',
         'actChooseGain',
@@ -44,6 +45,7 @@ final class RandomPlayer
         'actFactionAct',
         'actGainResourceForWorkers',
         'actIDontCare',
+        'actKeepCard',
         'actLocationBuild',
         'actLocationDeal',
         'actLocationRaze',
@@ -283,6 +285,17 @@ final class RandomPlayer
                     foreach ($positions as $position) {
                         $moves[] = $this->offer('actChooseWreckTarget', ['locationId' => $id, 'position' => $position]);
                     }
+                }
+                $undo = 'actResetTurn';
+                break;
+            case 'keepOneCard':
+                foreach ($args['_private']['locations'] as $location) {
+                    $moves[] = $this->offer('actKeepCard', ['id' => $location['id']]);
+                }
+                break;
+            case 'chooseCardToRuin':
+                foreach (array_keys($args['_private']['possibleHandIds']) as $id) {
+                    $moves[] = $this->offer('actChooseCardToRuin', ['id' => $id]);
                 }
                 $undo = 'actResetTurn';
                 break;

@@ -106,6 +106,10 @@ export const tplLocation = ({ additionalClass, id, expansionClass, sprite }: { a
         </div>
     </div>`;
 
+export const tplKeepCard = ({ index }: { index: number }): string => `<div class="keepCard" style="--index: ${index}">
+        <div class="keepCardInner"><div class="keepCardBack"></div></div>
+    </div>`;
+
 export const tplWreckageToken = ({ position }: { position: string | number }): string => `<div class="wreckageToken" data-position="${position}"></div>`;
 
 export const tplWreckTarget = ({ position }: { position: string | number }): string => `<div class="wreckTarget" data-position="${position}"></div>`;

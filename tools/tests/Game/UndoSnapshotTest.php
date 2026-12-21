@@ -58,6 +58,8 @@ final class UndoSnapshotTest extends TestCase
         'wreck' => ['actChooseWreckTarget'],
         'moveWreckage' => ['actMoveWreckage', 'actPassMoveWreckage'],
         'gain' => ['actChooseGain'],
+        'keep' => ['actKeepCard'],
+        'ruinFromHand' => ['actChooseCardToRuin'],
     ];
 
     /** @var array<string, true> */
@@ -376,6 +378,28 @@ final class UndoSnapshotTest extends TestCase
                 : []);
             $this->h->dropTable();
         }
+    }
+
+    private function keep(): void
+    {
+        $this->newTable(2, WRECKAGE);
+        $this->toActionPhase(self::A);
+        $id = $this->build(self::A, CARD_DEAD_ZONE_SCOUT);
+        $this->give(self::A, [RESOURCE_WORKER => 2]);
+        $this->actAs(self::A, 'actActivateLocation', ['id' => $id]);
+        $this->payAll();
+        $this->actAs(self::A, 'actKeepCard', ['id' => $this->cardsIn([LOCATION_KEEP, self::A])[0]]);
+    }
+
+    private function ruinFromHand(): void
+    {
+        $this->newTable(2, WRECKAGE);
+        $this->toActionPhase(self::A);
+        $id = $this->build(self::A, CARD_ROBERT_THE_FIXER);
+        $this->give(self::A, [RESOURCE_GUN => 1]);
+        $this->actAs(self::A, 'actActivateLocation', ['id' => $id]);
+        $this->payAll();
+        $this->actAs(self::A, 'actChooseCardToRuin', ['id' => $this->hand(self::A)[0]]);
     }
 
     private function gain(): void

@@ -143,6 +143,15 @@ export class FactionBoards {
         destroyAll(`#location_${locationId} .resourceIcon`);
     }
 
+    /** A hand card goes face down among the Features: only its owner's page knows which one it is */
+    addRuins({ player_id, ruinsId }: FsRuinsAddedArgs): void {
+        const card =
+            document.getElementById(`location_${ruinsId}`) ??
+            this.board.addLocation({ id: ruinsId, isRuined: true }, getPlayerBoard(this.bga, player_id), true);
+        card.classList.add('back');
+        slide(this.bga, card, single(`#faction_${player_id} .feature`), { phantomEnd: true });
+    }
+
     async placeResourcesOnLocation(locationId: number, resources: FsResourceName[]): Promise<void> {
         await waitForDisappearance('.moving');
         resources.forEach((type) => {

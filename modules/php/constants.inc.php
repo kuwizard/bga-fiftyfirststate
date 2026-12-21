@@ -34,6 +34,8 @@ define('ST_ACTIVATE_SPEND_WORKERS_AGAIN', 47);
 define('ST_ACTIVATE_PRODUCTION', 48);
 define('ST_PLACE_DEFENCE', 49);
 define('ST_CHOOSE_WRECK_TARGET', 50);
+define('ST_KEEP_ONE_CARD', 51);
+define('ST_CHOOSE_CARD_TO_RUIN', 52);
 define('ST_CHOOSE_GAIN', 53);
 define('ST_PHASE_FOUR_CLEANUP', 95);
 define('ST_CONFIRM_TURN_END', 96);
@@ -65,6 +67,8 @@ define('LOCATION_CONNECTIONS_RED_FLIPPED', 'red_flipped');
 define('LOCATION_CONNECTIONS_BLUE_DISCARD', 'blue_discard');
 define('LOCATION_CONNECTIONS_RED_DISCARD', 'red_discard');
 define('LOCATION_LOOKOUT', 'lookout');
+// Cards drawn to keep one of (`keep_<player>`): only that player sees them
+define('LOCATION_KEEP', 'keep');
 
 /*
  * Locations types

@@ -101,6 +101,26 @@ final class HiddenHandTest extends TestCase
         });
     }
 
+    public function testPrivateArgsAreCheckedAgainstWhoGetsThem(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $held = $this->hand(self::B)[0];
+        $this->h->read(function () use ($held): void {
+            $sent = fn(int $active) => Payloads::notificationFailures([[
+                'player' => null,
+                'type' => 'gameStateChange',
+                'log' => '',
+                'args' => [
+                    'active_player' => (string) $active,
+                    'args' => ['_private' => ['active' => ['locations' => [Locations::get($held)]]]],
+                ],
+            ]], [self::A, self::B, Watch::SPECTATOR]);
+
+            $this->assertSame([], $sent(self::B));
+            $this->assertCount(1, $sent(self::A));
+        });
+    }
+
     public function testTheLocationDevelopedOverMayBeReshuffledIntoAHand(): void
     {
         $this->startGame(2, BASE_GAME);

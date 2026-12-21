@@ -35,9 +35,9 @@ class FeatureStorage extends Feature
         return ResourcesHelper::getResourceNames($this->resources);
     }
 
-    public function jsonSerialize(): mixed
+    public function getFullData(): array
     {
-        return array_merge(parent::jsonSerialize(), [
+        return array_merge(parent::getFullData(), [
             'resources' => ResourcesHelper::getResourceNames($this->resources),
         ]);
     }

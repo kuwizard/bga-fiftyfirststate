@@ -34,6 +34,8 @@ class Location implements \JsonSerializable
     protected $deals;
     protected int|null $activatedTimes;
     protected bool $isRuined;
+    /** A Ruins made from a hand card: only its owner may look at the front (RB p.4) */
+    protected bool $isHiddenRuin;
     protected int $copies;
     protected array $expansionCopies;
     protected array $text;
@@ -51,7 +53,9 @@ class Location implements \JsonSerializable
         $this->type = $params['type'] ?? null;
         $this->buildingBonus = [];
         $this->activatedTimes = isset($params['activated_times']) ? (int) $params['activated_times'] : null;
-        $this->isRuined = isset($params['is_ruined']) && (int) $params['is_ruined'] === 1;
+        $ruined = (int) ($params['is_ruined'] ?? 0);
+        $this->isRuined = $ruined !== 0;
+        $this->isHiddenRuin = $ruined === Locations::RUINED_FROM_HAND;
         $this->copies = 1;
         $this->expansionCopies = [
             NEW_ERA => 0,
@@ -246,10 +250,21 @@ class Location implements \JsonSerializable
     public function unruin()
     {
         $this->isRuined = false;
+        $this->isHiddenRuin = false;
         Locations::unruin($this);
     }
 
+    public function isHiddenRuin(): bool
+    {
+        return $this->isHiddenRuin;
+    }
+
     public function activate(Player $player): void
+    {
+    }
+
+    /** What its Action does once it is paid for, beyond gaining the bonus */
+    public function afterPayment(Player $player): void
     {
     }
 
@@ -257,7 +272,16 @@ class Location implements \JsonSerializable
     {
     }
 
-    public function jsonSerialize(): mixed
+    /** What everybody may be sent: a hidden Ruins says nothing about the card it is */
+    final public function jsonSerialize(): mixed
+    {
+        return $this->isHiddenRuin
+            ? ['id' => $this->id, 'isRuined' => true, 'isDefended' => false, 'wreckedIcons' => []]
+            : $this->getFullData();
+    }
+
+    /** The whole card, for whoever may look at its front */
+    public function getFullData(): array
     {
         $data = [
             'id' => $this->id,

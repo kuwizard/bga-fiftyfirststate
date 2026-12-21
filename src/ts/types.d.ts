@@ -280,7 +280,26 @@ interface FsChooseGainArgs extends FsTurnArgs {
     source: number | null;
 }
 
+/** keepOneCard: the drawn cards, for the player who drew them */
+interface FsKeepOneCardArgs extends FsTurnArgs {
+    locations: never[];
+    _private?: {
+        locations: FsLocation[];
+    };
+}
+
+/** chooseCardToRuin: the hand, and the card that asks */
+interface FsChooseCardToRuinArgs extends FsTurnArgs {
+    possibleHandIds: never[];
+    source: number | null;
+    _private?: {
+        possibleHandIds: FsIdMap<boolean>;
+    };
+}
+
 interface FsStateArgs {
+    keepOneCard: FsKeepOneCardArgs;
+    chooseCardToRuin: FsChooseCardToRuinArgs;
     chooseGain: FsChooseGainArgs;
     productionMoveWreckage: FsProductionMoveWreckageArgs;
     chooseWreckTarget: FsChooseWreckTargetArgs;
@@ -347,6 +366,16 @@ interface FsLocationPickedArgs extends FsPlayerNotifArgs {
     source: string;
     location: FsLocation;
     locationName: string;
+}
+
+/** To the owner only */
+interface FsCardKeptArgs extends FsPlayerNotifArgs {
+    newPosition: number;
+    location: FsLocation;
+}
+
+interface FsRuinsAddedArgs extends FsPlayerNotifArgs {
+    ruinsId: number;
 }
 
 interface FsResourcesSpentFactionArgs extends FsPlayerNotifArgs {
@@ -520,6 +549,8 @@ interface FsNotifications {
     wreckageMoved: FsWreckageMovedArgs;
     resourcesLocationChanged: FsResourcesLocationChangedArgs;
     locationsDrawn: FsLocationsDrawnArgs;
+    cardKept: FsCardKeptArgs;
+    ruinsAdded: FsRuinsAddedArgs;
     deckChanged: FsDeckChangedArgs;
     locationPicked: FsLocationPickedArgs;
     resourcesSpentFaction: FsResourcesSpentFactionArgs;

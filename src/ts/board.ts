@@ -11,6 +11,7 @@ import {
 } from './lexemes.js';
 import { Model } from './model.js';
 import { getPlayerBoard } from './playerPanels.js';
+import { aimAt, animated, Popup } from './popup.js';
 import { locationCard, Tooltips } from './tooltips.js';
 import {
     tplArrowUp,
@@ -20,6 +21,7 @@ import {
     tplDeckConnections,
     tplEye,
     tplHeader,
+    tplKeepCard,
     tplWreckageToken,
     tplWreckTarget,
 } from './tpls.js';
@@ -29,12 +31,15 @@ export class Board {
     private reshuffles = 0;
     /** A pick can arrive before the Lookout cards are placed, its notification waits for this */
     private lookoutShown: Promise<void> = Promise.resolve();
+    private readonly keepPopup: Popup;
 
     constructor(
         private readonly bga: FsBga,
         private readonly model: Model,
         private readonly tooltips: Tooltips,
-    ) {}
+    ) {
+        this.keepPopup = new Popup(bga, 'keepCards', () => _('Show cards'));
+    }
 
     create(): void {
         place(tplBoard(), this.bga.gameArea.getElement());
@@ -97,6 +102,7 @@ export class Board {
         const element = place(locationCard(location), destination, isFirst ? 'first' : 'last');
         this.tooltips.location(location);
         if (location.typeCount !== undefined) element.dataset.types = String(location.typeCount);
+        if (location.id !== undefined && location.sprite === undefined) element.dataset.hidden = '';
         this.placeWreckage(element, location.wreckedIcons ?? []);
         return element;
     }
@@ -184,6 +190,39 @@ export class Board {
         document.getElementById('lastRound')?.remove();
     }
 
+    /** The drawn cards to keep one of, in a popup: they fly into it from the deck */
+    showCardsToKeep(locations: FsLocation[], onCard: (element: HTMLElement, id: number) => void): void {
+        const panel = this.keepPopup.show(locations.map((_location, index) => tplKeepCard({ index })).join(''));
+        const slots = all('.keepCard', panel);
+        locations.forEach((location, index) => {
+            onCard(this.addLocation(location, single('.keepCardInner', slots[index])), location.id);
+        });
+        if (!this.bga.gameui.bgaAnimationsActive()) return;
+
+        // The deck is not shown while its block is collapsed or narrow
+        const deck = byId('deck').getBoundingClientRect();
+        const { x, y, width, height } = deck.width > 0 ? deck : byId('deckHeader').getBoundingClientRect();
+        // Scrolled away: from the edge of the screen on that side, so that the flight is seen
+        const from = new DOMRect(x, Math.min(Math.max(y, -height), window.innerHeight), width, height);
+        slots.forEach(async (slot) => {
+            slot.style.setProperty('--deck-scale', String(Math.min(1, from.width / slot.offsetWidth)));
+            aimAt(slot, from);
+            await animated(slot, 'flying', true);
+            slot.classList.remove('flying');
+        });
+    }
+
+    /** The kept card goes to the hand; the popup closes once the discarded ones have left it too */
+    async keepCard({ location, newPosition }: FsCardKeptArgs): Promise<void> {
+        document.getElementById('keepCards')?.classList.add('leaving');
+        waitForDisappearance('#keepCards .location').then(() => this.keepPopup.close());
+        const element =
+            document.getElementById(`location_${location.id}`) ?? this.addLocation(location, byId('deckBlock'), true);
+        await slide(this.bga, element, 'handLocations', { phantom: true, targetPos: newPosition });
+        addTemporaryClass(element, 'justPickedSlide', 2000);
+        this.updateOverlap();
+    }
+
     showLookout(args: FsPhaseOneLookoutChooseArgs, onCard: (element: HTMLElement, id: number) => void): void {
         this.lookoutShown = this.placeLookout(args, onCard);
     }
@@ -258,6 +297,18 @@ export class Board {
         byId('board').classList.remove('discarding');
     }
 
+    /** The card on the table. Another player's hidden Ruins gets its front, known now that it is discarded */
+    private withFront(location: FsLocation): HTMLElement | null {
+        const element = document.getElementById(`location_${location.id}`);
+        if (element?.dataset.hidden === undefined) return element;
+
+        const { parentElement, nextSibling } = element;
+        element.remove();
+        const card = this.addLocation({ ...location, isRuined: true }, parentElement!);
+        parentElement!.insertBefore(card, nextSibling);
+        return card;
+    }
+
     async moveToDiscard(
         location: FsLocation,
         newDiscardCount: number,
@@ -265,8 +316,7 @@ export class Board {
         reshuffles: number = this.reshuffles,
     ): Promise<void> {
         const element =
-            document.getElementById(`location_${location.id}`) ??
-            this.addLocation(location, getPlayerBoard(this.bga, playerId), true);
+            this.withFront(location) ?? this.addLocation(location, getPlayerBoard(this.bga, playerId), true);
         this.removeWreckage(element);
         if (document.querySelector('#deckConnectionsBlock.collapsed')) {
             await slide(this.bga, element, 'discardHeader', { destroy: false });

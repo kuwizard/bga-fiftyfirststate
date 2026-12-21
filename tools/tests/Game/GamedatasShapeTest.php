@@ -50,6 +50,8 @@ final class GamedatasShapeTest extends TestCase
         'chooseWreckTarget' => 'atChooseWreckTarget',
         'productionMoveWreckage' => 'atProductionMoveWreckage',
         'chooseGain' => 'atChooseGain',
+        'keepOneCard' => 'atKeepOneCard',
+        'chooseCardToRuin' => 'atChooseCardToRuin',
         'confirmTurnEnd' => 'atConfirmTurnEnd',
     ];
 
@@ -175,6 +177,31 @@ final class GamedatasShapeTest extends TestCase
         $this->putWreckage($this->build(self::A, CARD_GUNSMITH), 0);
         $this->toActionPhase(self::A);
         yield self::A;
+    }
+
+    private function atKeepOneCard(): iterable
+    {
+        yield $this->activated(CARD_DEAD_ZONE_SCOUT, ['worker' => 2]);
+    }
+
+    private function atChooseCardToRuin(): iterable
+    {
+        yield $this->activated(CARD_ROBERT_THE_FIXER, ['gun' => 1]);
+    }
+
+    /** @param array<string, int> $goods */
+    private function activated(string $card, array $goods): int
+    {
+        $this->startGame(2, WRECKAGE);
+        $this->toActionPhase(self::A);
+        $id = $this->build(self::A, $card);
+        $this->giveGoods(self::A, $goods);
+        $this->actAs(self::A, 'actActivateLocation', ['id' => $id]);
+        while ($this->state() === 'chooseResourceSource') {
+            $this->payFromFirstSource();
+        }
+
+        return self::A;
     }
 
     private function atChooseGain(): iterable

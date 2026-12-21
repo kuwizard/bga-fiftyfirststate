@@ -61,6 +61,12 @@ class Action extends Location
         return $this->action?->getBonus() ?? [];
     }
 
+    /** Drawing limits Reset turn, so the client asks first */
+    public function drawsCardWhenActivated(): bool
+    {
+        return in_array(RESOURCE_CARD, $this->getBonus());
+    }
+
     /** @return string[] */
     public function getWrecks(): array
     {

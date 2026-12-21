@@ -50,6 +50,14 @@ final class Payloads
                 $failures[] = sprintf('notification %d (%s): %.1f KB', $i, $n['type'], strlen($json) / 1024);
             }
             $args = json_decode($json, true)['args'];
+            // BGA sends each `_private` part to that player alone, `active` to the active one
+            foreach ($n['type'] === 'gameStateChange' ? $args['args']['_private'] ?? [] : [] as $to => $private) {
+                $viewer = $to === 'active' ? (int) $args['active_player'] : (int) $to;
+                foreach (self::leaks(self::cardsNamed($private, "args._private.{$to}"), $hidden, $viewer) as $leak) {
+                    $failures[] = "notification {$i} ({$n['type']}): {$leak}";
+                }
+                unset($args['args']['_private']);
+            }
             // The Location developed over was on the board, and may have been reshuffled and drawn since
             if ($n['type'] === 'locationBuilt' && $i < $lastReshuffle) {
                 unset($args['location2']);
@@ -126,7 +134,7 @@ final class Payloads
         $hidden = ['location' => [], 'connection' => []];
         foreach (array_keys($hidden) as $kind) {
             foreach (Db::rows("SELECT `{$kind}_id` AS `id`, `{$kind}_location` AS `place` FROM `{$kind}s`") as $row) {
-                if (preg_match('/^(hand_\d+|deck|blue_deck|red_deck)$/', $row['place']) === 1) {
+                if (preg_match('/^(hand_\d+|keep_\d+|deck|blue_deck|red_deck)$/', $row['place']) === 1) {
                     $hidden[$kind][(int) $row['id']] = $row['place'];
                 }
             }
@@ -164,7 +172,7 @@ final class Payloads
         $leaks = [];
         foreach ($cards as ['kind' => $kind, 'id' => $id, 'path' => $path]) {
             $place = $hidden[$kind][$id] ?? null;
-            if ($place !== null && $place !== "hand_{$viewer}") {
+            if ($place !== null && !in_array($place, ["hand_{$viewer}", "keep_{$viewer}"], true)) {
                 $leaks[] = "{$path}: {$kind} {$id}, which is in {$place}, shown to {$viewer}";
             }
         }

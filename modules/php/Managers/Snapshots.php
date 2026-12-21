@@ -170,7 +170,7 @@ class Snapshots extends DB_Manager
         if (isset($map[$data])) {
             return $map[$data];
         }
-        $zones = implode('|', [LOCATION_HAND, LOCATION_BOARD, LOCATION_DEALS]);
+        $zones = implode('|', [LOCATION_HAND, LOCATION_BOARD, LOCATION_DEALS, LOCATION_KEEP]);
         if (is_string($data) && preg_match("/^((?:{$zones})_)(.+)$/", $data, $match) && isset($map[$match[2]])) {
             return $match[1] . $map[$match[2]];
         }

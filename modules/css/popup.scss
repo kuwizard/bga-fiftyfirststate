@@ -1,0 +1,124 @@
+@import "variables";
+
+// The floating panel of popup.ts, after Robinson Crusoe's
+.fsPopup {
+  display: flex;
+  position: fixed;
+  z-index: 1000;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(20, 16, 12, 0.88);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  color: #f2ede4;
+
+  &.minimized {
+    display: none;
+  }
+
+  // --dx and --dy: from the panel's centre to its button's (popup.ts, aimAt)
+  &.shrinking {
+    animation: popupShrink calc(0.22s * var(--am)) ease-in forwards;
+  }
+
+  &.growing {
+    animation: popupShrink calc(0.22s * var(--am)) ease-in reverse;
+  }
+}
+
+@keyframes popupShrink {
+  to {
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(0.05);
+    opacity: 0;
+  }
+}
+
+.fsPopupButtonPending {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fsPopupClose {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 2;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+  opacity: 0.7;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+// Dead Zone Scout
+#keepCards {
+  gap: 8px;
+  padding: 14px 28px;
+
+  // The cards on their way out fly over the panel (.moving has 100)
+  &.leaving {
+    z-index: 50;
+  }
+}
+
+// Keeps its size when its card has left
+.keepCard {
+  position: relative;
+  width: $locationWidth;
+  height: $locationWidth * $locationRatio;
+
+  .keepCardBack {
+    display: none;
+  }
+
+  // Out of the deck, one after another, turning face up on the way
+  &.flying {
+    pointer-events: none;
+    perspective: 1000px;
+    animation: keepCardFly calc(0.8s * var(--am)) cubic-bezier(0.4, 0, 0.2, 1) calc(0.35s * var(--index) * var(--am)) backwards;
+
+    .keepCardInner {
+      transform-style: preserve-3d;
+      animation: keepCardTurn calc(0.8s * var(--am)) ease-in-out calc(0.35s * var(--index) * var(--am)) backwards;
+    }
+
+    .location {
+      backface-visibility: hidden;
+    }
+
+    .keepCardBack {
+      display: block;
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background-image: url(img/back.jpg);
+      background-size: cover;
+      backface-visibility: hidden;
+      transform: rotateY(180deg);
+    }
+  }
+}
+
+@keyframes keepCardFly {
+  from {
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--deck-scale, 1));
+  }
+}
+
+@keyframes keepCardTurn {
+  from {
+    transform: rotateY(180deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .fsPopup {
+    scale: 0.8;
+  }
+}

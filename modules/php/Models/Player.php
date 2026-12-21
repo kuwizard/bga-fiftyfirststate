@@ -311,7 +311,7 @@ class Player extends DB_Manager implements JsonSerializable
                     $isActivatable = Wreck::canWreck($this, $location->getWrecks());
                 }
                 if ($isActivatable) {
-                    $result[$location->getId()] = in_array(RESOURCE_CARD, $location->getBonus());
+                    $result[$location->getId()] = $location->drawsCardWhenActivated();
                 }
             }
         }
@@ -640,7 +640,7 @@ class Player extends DB_Manager implements JsonSerializable
             ],
             'passed' => $this->passed,
             'hand' => $current ? $this->getHand()->toArray() : [],
-            'locations' => Locations::getBoardUI($this->id),
+            'locations' => Locations::getBoardUI($this->id, $current),
             'usedFactionActions' => $this->getUsedFactionActions(),
             'dealsResources' => Locations::getDealsResources($this->id),
             'connections' => $current ? Connections::getInLocation([LOCATION_HAND, $this->id])->toArray() : [],

@@ -2,8 +2,9 @@ import { addTemporaryClass, changeParent, fadeOutAndDestroyAll, slide, animDur }
 import { all, byId, destroyAll, place, single, waitForDisappearance } from './dom.js';
 import { getConnectionsSpendLexeme, getDeckLexeme, getDiscardLexeme, getRoundLexeme, getExpandConnectionsLexeme, getExpandLocationsLexeme, withResourceIcons, } from './lexemes.js';
 import { getPlayerBoard } from './playerPanels.js';
+import { aimAt, animated, Popup } from './popup.js';
 import { locationCard } from './tooltips.js';
-import { tplArrowUp, tplBoard, tplCollapsedText, tplConnection, tplDeckConnections, tplEye, tplHeader, tplWreckageToken, tplWreckTarget, } from './tpls.js';
+import { tplArrowUp, tplBoard, tplCollapsedText, tplConnection, tplDeckConnections, tplEye, tplHeader, tplKeepCard, tplWreckageToken, tplWreckTarget, } from './tpls.js';
 export class Board {
     constructor(bga, model, tooltips) {
         this.bga = bga;
@@ -11,6 +12,7 @@ export class Board {
         this.tooltips = tooltips;
         this.reshuffles = 0;
         this.lookoutShown = Promise.resolve();
+        this.keepPopup = new Popup(bga, 'keepCards', () => _('Show cards'));
     }
     create() {
         place(tplBoard(), this.bga.gameArea.getElement());
@@ -67,6 +69,8 @@ export class Board {
         this.tooltips.location(location);
         if (location.typeCount !== undefined)
             element.dataset.types = String(location.typeCount);
+        if (location.id !== undefined && location.sprite === undefined)
+            element.dataset.hidden = '';
         this.placeWreckage(element, location.wreckedIcons ?? []);
         return element;
     }
@@ -137,6 +141,32 @@ export class Board {
     removeLastRound() {
         document.getElementById('lastRound')?.remove();
     }
+    showCardsToKeep(locations, onCard) {
+        const panel = this.keepPopup.show(locations.map((_location, index) => tplKeepCard({ index })).join(''));
+        const slots = all('.keepCard', panel);
+        locations.forEach((location, index) => {
+            onCard(this.addLocation(location, single('.keepCardInner', slots[index])), location.id);
+        });
+        if (!this.bga.gameui.bgaAnimationsActive())
+            return;
+        const deck = byId('deck').getBoundingClientRect();
+        const { x, y, width, height } = deck.width > 0 ? deck : byId('deckHeader').getBoundingClientRect();
+        const from = new DOMRect(x, Math.min(Math.max(y, -height), window.innerHeight), width, height);
+        slots.forEach(async (slot) => {
+            slot.style.setProperty('--deck-scale', String(Math.min(1, from.width / slot.offsetWidth)));
+            aimAt(slot, from);
+            await animated(slot, 'flying', true);
+            slot.classList.remove('flying');
+        });
+    }
+    async keepCard({ location, newPosition }) {
+        document.getElementById('keepCards')?.classList.add('leaving');
+        waitForDisappearance('#keepCards .location').then(() => this.keepPopup.close());
+        const element = document.getElementById(`location_${location.id}`) ?? this.addLocation(location, byId('deckBlock'), true);
+        await slide(this.bga, element, 'handLocations', { phantom: true, targetPos: newPosition });
+        addTemporaryClass(element, 'justPickedSlide', 2000);
+        this.updateOverlap();
+    }
     showLookout(args, onCard) {
         this.lookoutShown = this.placeLookout(args, onCard);
     }
@@ -201,9 +231,18 @@ export class Board {
         this.updateOverlap();
         byId('board').classList.remove('discarding');
     }
+    withFront(location) {
+        const element = document.getElementById(`location_${location.id}`);
+        if (element?.dataset.hidden === undefined)
+            return element;
+        const { parentElement, nextSibling } = element;
+        element.remove();
+        const card = this.addLocation({ ...location, isRuined: true }, parentElement);
+        parentElement.insertBefore(card, nextSibling);
+        return card;
+    }
     async moveToDiscard(location, newDiscardCount, playerId, reshuffles = this.reshuffles) {
-        const element = document.getElementById(`location_${location.id}`) ??
-            this.addLocation(location, getPlayerBoard(this.bga, playerId), true);
+        const element = this.withFront(location) ?? this.addLocation(location, getPlayerBoard(this.bga, playerId), true);
         this.removeWreckage(element);
         if (document.querySelector('#deckConnectionsBlock.collapsed')) {
             await slide(this.bga, element, 'discardHeader', { destroy: false });

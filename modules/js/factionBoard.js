@@ -119,6 +119,12 @@ export class FactionBoards {
         this.board.removeWreckage(card);
         destroyAll(`#location_${locationId} .resourceIcon`);
     }
+    addRuins({ player_id, ruinsId }) {
+        const card = document.getElementById(`location_${ruinsId}`) ??
+            this.board.addLocation({ id: ruinsId, isRuined: true }, getPlayerBoard(this.bga, player_id), true);
+        card.classList.add('back');
+        slide(this.bga, card, single(`#faction_${player_id} .feature`), { phantomEnd: true });
+    }
     async placeResourcesOnLocation(locationId, resources) {
         await waitForDisappearance('.moving');
         resources.forEach((type) => {

@@ -100,7 +100,7 @@ final class Validate
             $failures[] = sprintf('%d Connections, the decks have %d', count($connections), $expected);
         }
 
-        $held = [LOCATION_HAND, LOCATION_BOARD, LOCATION_DEALS];
+        $held = [LOCATION_HAND, LOCATION_BOARD, LOCATION_DEALS, LOCATION_KEEP];
         $known = [LOCATION_DECK, LOCATION_DISCARD, LOCATION_LOOKOUT];
         $inHand = array_fill_keys(array_keys($players), 0);
         foreach (array_keys($players) as $pId) {
@@ -200,19 +200,20 @@ final class Validate
             $byId[$id] = $row;
             $onBoard = str_starts_with($row['location_location'], LOCATION_BOARD . '_');
             foreach (['is_defended', 'is_ruined'] as $flag) {
-                if (!in_array((int) $row[$flag], [0, 1], true)) {
+                $allowed = $flag === 'is_ruined' ? [0, 1, Locations::RUINED_FROM_HAND] : [0, 1];
+                if (!in_array((int) $row[$flag], $allowed, true)) {
                     $failures[] = "Location {$id}: {$flag} = {$row[$flag]}";
                 }
-                if ((int) $row[$flag] === 1 && !$onBoard) {
+                if ((int) $row[$flag] !== 0 && !$onBoard) {
                     $failures[] = "Location {$id}: {$flag} in '{$row['location_location']}'";
                 }
             }
-            if ((int) $row['is_defended'] === 1 && (int) $row['is_ruined'] === 1) {
+            if ((int) $row['is_defended'] === 1 && (int) $row['is_ruined'] !== 0) {
                 $failures[] = "Location {$id} is a defended Ruin";
             }
             $wrecked = (int) $row['wrecked_icons'];
             if ($wrecked !== 0) {
-                if (!$onBoard || (int) $row['is_ruined'] === 1) {
+                if (!$onBoard || (int) $row['is_ruined'] !== 0) {
                     $failures[] = "Location {$id}: Wreckage on a card that is not face up in a State";
                 }
                 $allowed = 0;
@@ -240,7 +241,7 @@ final class Validate
             $row = $byId[$id] ?? null;
             if ($row === null
                 || !str_starts_with($row['location_location'], LOCATION_BOARD . '_')
-                || (int) $row['is_ruined'] === 1
+                || (int) $row['is_ruined'] !== 0
                 || !$cards[$id] instanceof FeatureStorage) {
                 $failures[] = "Goods {$resource['type']} stored on Location {$id}, which cannot hold them";
             }
