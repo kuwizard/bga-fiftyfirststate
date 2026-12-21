@@ -11,6 +11,10 @@
  *
  * Tests wait with `idle()`, never with timeouts. See doc/plans/R2.md.
  */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test as base, expect, type BrowserContext, type Frame, type FrameLocator, type Locator, type Page } from '@playwright/test';
 
 /** `BGA_CLIENT_SLOW=1`: animations and notification pauses as a player has them, to watch a run with `--headed`. */
@@ -256,7 +260,62 @@ export class Table {
     }
 }
 
-export const test = base.extend<{ table: Table }>({
+const clientDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const BASE_PORT = Number(process.env.BGA_CLIENT_TEST_PORT ?? 8097);
+
+/**
+ * One server per worker (server.php), so tables of parallel workers never meet:
+ * its own port, database schema and state folder, all by the worker's index.
+ */
+export const test = base.extend<{ table: Table }, { server: string }>({
+    server: [async ({}, use, workerInfo) => {
+        const n = workerInfo.parallelIndex;
+        const port = BASE_PORT + n;
+        const stateDir = path.join(clientDir, 'cache', n === 0 ? 'test' : `test-${n}`);
+        fs.mkdirSync(stateDir, { recursive: true });
+        const url = `http://127.0.0.1:${port}`;
+        const child = spawn('php', ['-S', `127.0.0.1:${port}`, 'server.php'], {
+            cwd: clientDir,
+            // php -S logs every request on stderr; check failures come back through /harness/failures
+            stdio: 'ignore',
+            env: {
+                ...process.env,
+                // The SSE stream holds one worker per open tab
+                PHP_CLI_SERVER_WORKERS: '8',
+                XDEBUG_MODE: 'off',
+                BGA_CLIENT_TEST: '1',
+                BGA_CLIENT_SCHEMA: n === 0 ? 'bga_harness_fs_client_test' : `bga_harness_fs_client_test_${n}`,
+                BGA_CLIENT_STATE: stateDir,
+                // As the PHP tests' tables: no Studio-only pauses
+                BGA_CLIENT_ENV: 'prod',
+            },
+        });
+        const exited = new Promise<never>((_, reject) => child.once('exit', (code) => reject(new Error(`php -S on port ${port} exited (${code}): is the port taken?`))));
+        const up = (async () => {
+            for (let i = 0; i < 150; i++) {
+                try {
+                    await fetch(`${url}/`);
+                    return;
+                } catch {
+                    await new Promise((resolve) => setTimeout(resolve, 200));
+                }
+            }
+            throw new Error(`php -S on port ${port} did not come up`);
+        })();
+        try {
+            await Promise.race([up, exited]);
+            exited.catch(() => {});
+            await use(url);
+        } finally {
+            child.removeAllListeners('exit');
+            child.kill();
+        }
+    }, { scope: 'worker', timeout: 60_000 }],
+
+    baseURL: async ({ server }, use) => {
+        await use(server);
+    },
+
     table: async ({ context, baseURL }, use) => {
         const table = new Table(context, baseURL!);
         await table.routeLocalOnly();

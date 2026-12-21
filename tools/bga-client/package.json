@@ -8,7 +8,7 @@
     "capture": "node capture.mjs",
     "serve": "PHP_CLI_SERVER_WORKERS=8 php -S 127.0.0.1:8096 server.php",
     "test": "playwright test --grep-invert @slow",
-    "test:slow": "playwright test --grep @slow"
+    "test:slow": "BGA_CLIENT_WORKERS=${BGA_CLIENT_WORKERS:-5} playwright test --grep @slow"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
