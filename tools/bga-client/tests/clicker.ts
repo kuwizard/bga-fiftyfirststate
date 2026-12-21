@@ -133,8 +133,19 @@ export class Clicker {
         // A dialog fades out after its click, and must not be offered again. A timeout here is a slow
         // browser or a dialog that never closes: the message says which click it was.
         if (chosen.label === 'I confirm') {
-            await target.waitFor({ state: 'hidden', timeout: DIALOG_CLOSES_IN }).catch((error: Error) => {
-                throw new Error(`the confirmation dialog stayed open ${DIALOG_CLOSES_IN / 1000} s after its click, the last: ${this.tail}\n${error.message}`);
+            await target.waitFor({ state: 'hidden', timeout: DIALOG_CLOSES_IN }).catch(async (error: Error) => {
+                // BGA removes the dialog when its fade ends: tell a fade that never ran from one that hangs
+                const left = await target.evaluate((el) => {
+                    const popin = el.closest('.standard_popin');
+
+                    return {
+                        page: document.visibilityState,
+                        opacity: popin && getComputedStyle(popin).opacity,
+                        dialogs: [...document.querySelectorAll('.standard_popin')].map((d) => d.id),
+                    };
+                }, undefined, { timeout: 1_000 }).catch(() => 'gone by now');
+                throw new Error(`the confirmation dialog stayed open ${DIALOG_CLOSES_IN / 1000} s after its click, the last: ${this.tail}\n`
+                    + `left: ${JSON.stringify(left)}\n${error.message}`);
             });
         }
     }

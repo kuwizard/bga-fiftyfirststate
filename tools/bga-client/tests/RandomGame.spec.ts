@@ -38,7 +38,9 @@ async function play(table: Table, options: Required<Pick<NewTable, 'variant' | '
     return clicker.clicks;
 }
 
-test.setTimeout(1_200_000);
+// A 4-player game is over 1000 clicks, over a second each with `test:slow`'s workers side by side
+const TIMEOUT: Record<2 | 4, number> = { 2: 1_200_000, 4: 2_400_000 };
+test.setTimeout(TIMEOUT[2]);
 // A trace of this many clicks takes hundreds of MB
 test.use({ trace: 'off' });
 
@@ -46,6 +48,7 @@ for (const variant of ['base', 'new'] as const) {
     for (const players of [2, 4]) {
         for (const seed of [1, 2, 3]) {
             test(`${variant}, ${players} players, seed ${seed}`, { tag: '@slow' }, async ({ table }, testInfo) => {
+                test.setTimeout(TIMEOUT[players as 2 | 4]);
                 const clicks = await play(table, { variant, players, seed });
                 await testInfo.attach('clicks', { body: clicks.join('\n'), contentType: 'text/plain' });
                 testInfo.annotations.push({ type: 'clicks', description: String(clicks.length) });
