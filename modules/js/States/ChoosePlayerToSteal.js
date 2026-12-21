@@ -9,7 +9,7 @@ export class ChoosePlayerToSteal {
         args.players?.forEach(({ playerId, playerName, resources }) => {
             actions.button(`buttonPlayer${playerId}`, playerName, () => actions.perform('actChoosePlayerToSteal', { pId: playerId }));
             const panel = bga.playerPanels.getElement(playerId);
-            selection.panelResources(panel, playerId, resources, 'actChoosePlayerAndResourceToSteal');
+            selection.panelResources(panel, resources, 'actChoosePlayerAndResourceToSteal', (resource) => ({ pId: playerId, resource }));
         });
         actions.undoButton();
     }

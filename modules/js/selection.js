@@ -91,12 +91,12 @@ export class Selection {
         this.unselectableLocations('.connection');
         this.locations(`#faction_${this.model.currentPlayerId} .location`, action, allowed);
     }
-    panelResources(panel, playerId, resources, action) {
+    panelResources(panel, resources, action, argsOf) {
         all('.resource', panel).forEach((element) => {
             const resource = Array.from(element.classList).find((name) => resources.includes(name));
             if (resource) {
                 this.selectable(element);
-                this.onClick(element, () => this.actions.perform(action, { pId: playerId, resource }));
+                this.onClick(element, () => this.actions.perform(action, argsOf(resource)));
             }
         });
     }

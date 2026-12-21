@@ -19,6 +19,12 @@ async function play(table: Table, options: Required<Pick<NewTable, 'variant' | '
     while ((await table.page(players[0]!)).stateId !== END_STATE) {
         expect(clicker.clicks.length, `still playing, the last: ${clicker.tail}`).toBeLessThan(MAX_CLICKS);
         await clicker.click();
+        // Stop at the click that broke it, not at the end of the game
+        expect(
+            table.problems,
+            `after click ${clicker.clicks.length} (${options.variant}, ${options.players} players, seed ${options.seed}), the last: ${clicker.tail}`
+                + `\nagain: npx playwright test RandomGame -g "${options.variant}, ${options.players} players, seed ${options.seed}"`,
+        ).toEqual([]);
     }
 
     const { gamedatas } = await table.page(players[0]!);

@@ -10,6 +10,9 @@ export const END_STATE = 99;
 /** How often a click may be one offered to a player who is not to move. */
 const OUT_OF_TURN_CHANCE = 0.05;
 
+/** How long a confirmation dialog may take to fade out; a loaded machine (a test run beside it) is slow. */
+const DIALOG_CLOSES_IN = 30_000;
+
 /** This many identical clicks in a row: the click does nothing. */
 const STUCK = 40;
 
@@ -127,7 +130,12 @@ export class Clicker {
             return shown >= 2 ? { x: shown / 2, y: r.height / 2 } : undefined;
         });
         await chosen.tab.click(target, position);
-        // A dialog fades out after its click, and must not be offered again
-        if (chosen.label === 'I confirm') await target.waitFor({ state: 'hidden' });
+        // A dialog fades out after its click, and must not be offered again. A timeout here is a slow
+        // browser or a dialog that never closes: the message says which click it was.
+        if (chosen.label === 'I confirm') {
+            await target.waitFor({ state: 'hidden', timeout: DIALOG_CLOSES_IN }).catch((error: Error) => {
+                throw new Error(`the confirmation dialog stayed open ${DIALOG_CLOSES_IN / 1000} s after its click, the last: ${this.tail}\n${error.message}`);
+            });
+        }
     }
 }

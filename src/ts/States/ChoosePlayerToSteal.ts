@@ -12,7 +12,7 @@ export class ChoosePlayerToSteal implements StateClass<FsChoosePlayerToStealArgs
                 actions.perform('actChoosePlayerToSteal', { pId: playerId }),
             );
             const panel = bga.playerPanels.getElement(playerId);
-            selection.panelResources(panel, playerId, resources, 'actChoosePlayerAndResourceToSteal');
+            selection.panelResources(panel, resources, 'actChoosePlayerAndResourceToSteal', (resource) => ({ pId: playerId, resource }));
         });
         actions.undoButton();
     }

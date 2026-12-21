@@ -9,7 +9,7 @@ export class ChooseResourceToSteal {
         const { playerId, resources = [] } = args;
         if (playerId !== undefined) {
             const panel = bga.playerPanels.getElement(playerId);
-            selection.panelResources(panel, playerId, resources, 'actChooseResourceToSteal');
+            selection.panelResources(panel, resources, 'actChooseResourceToSteal', (resourceName) => ({ resourceName }));
         }
         resources.forEach((resource) => actions.resourceButton(resource, 'actChooseResourceToSteal'));
         actions.undoButton();
