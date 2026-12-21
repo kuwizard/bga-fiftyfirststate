@@ -9,7 +9,6 @@ class DB_Manager
 {
     protected static $table = null;
     protected static $primary = null;
-    protected static $log = null;
 
     protected static function cast($row)
     {
@@ -40,14 +39,12 @@ class DB_Manager
             $table = static::$table;
         }
 
-        $log = null;
         return new QueryBuilder(
             $table,
             function ($row) {
                 return static::cast($row);
             },
-            static::$primary,
-            $log
+            static::$primary
         );
     }
 }

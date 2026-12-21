@@ -254,14 +254,9 @@ class Locations extends Pieces
             ][$expansion];
     }
 
-    public static function getAll()
-    {
-        return self::DB()->get();
-    }
-
     public static function get(?int $id = null, bool $raiseExceptionIfNotEnough = true): Location
     {
-        return self::DB()
+        return self::getSelectQuery()
             ->where($id)
             ->getSingle();
     }
@@ -345,7 +340,7 @@ class Locations extends Pieces
     public static function putWreckageInHand(int $pId, int $from, int $count): void
     {
         foreach (array_slice(array_keys(self::$wreckageCardTypes), max($from, 1) - 1, max($count, 0)) as $type) {
-            $card = self::DB()->where('type', $type)->get()->first();
+            $card = self::getSelectQuery()->where('type', $type)->get()->first();
             if ($card === null) {
                 self::create(
                     [['type' => $type, 'activated_times' => 0, 'is_ruined' => 0, 'is_defended' => 0, 'wrecked_icons' => 0]],

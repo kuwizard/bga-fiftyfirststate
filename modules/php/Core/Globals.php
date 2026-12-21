@@ -48,10 +48,6 @@ class Globals extends DB_Manager
 
     public static function fetch()
     {
-        // Turn of LOG to avoid infinite loop (Globals::isLogging() calling itself for fetching)
-        $tmp = self::$log;
-        self::$log = false;
-
         foreach (
             self::DB()
                 ->select(['value', 'name'])
@@ -63,7 +59,6 @@ class Globals extends DB_Manager
             }
         }
         self::$initialized = true;
-        self::$log = $tmp;
     }
 
     /** @return array<string, mixed> every global in the DB, decoded */
@@ -187,10 +182,5 @@ class Globals extends DB_Manager
         $passObject[$pId] = $status;
         self::setPassNextTurn($passObject);
         Notifications::passStatusChanged($pId, $status);
-    }
-
-    public static function enabledStackLogger()
-    {
-        return false;
     }
 }

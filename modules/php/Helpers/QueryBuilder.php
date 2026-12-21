@@ -18,17 +18,13 @@ class QueryBuilder
         $isOrWhere = false,
         $limit,
         $orderBy,
-        $log,
-        $insertPrimaryIndex,
-        $operation,
-        $operationDatas;
+        $insertPrimaryIndex;
 
-    public function __construct($table, $cast = null, $primary = 'id', $log = false)
+    public function __construct($table, $cast = null, $primary = 'id')
     {
         $this->table = $table;
         $this->cast = $cast;
         $this->primary = $primary;
-        $this->log = $log;
         $this->columns = null;
         $this->sql = null;
         $this->limit = null;
@@ -109,14 +105,12 @@ class QueryBuilder
     public function delete($id = null)
     {
         $this->sql = "DELETE FROM `{$this->table}`";
-        $this->operation = 'delete';
         return $this;
     }
 
     public function deleteSingle()
     {
         $this->sql = "DELETE FROM `{$this->table}`";
-        $this->operation = 'delete';
         return $this->limit(1);
     }
 
@@ -131,8 +125,6 @@ class QueryBuilder
             $values[] = "`$column` = " . (is_null($field) ? 'NULL' : "'$field'");
         }
 
-        $this->operation = 'update';
-        $this->operationDatas = array_keys($fields);
         $this->sql = "UPDATE `{$this->table}` SET " . implode(',', $values);
         return isset($id) ? $this->run($id) : $this;
     }
@@ -148,8 +140,6 @@ class QueryBuilder
             $values[] = "`$column` = `$column` + $field";
         }
 
-        $this->operation = 'update';
-        $this->operationDatas = array_keys($fields);
         $this->sql = "UPDATE `{$this->table}` SET " . implode(',', $values);
         return isset($id) ? $this->run($id) : $this;
     }
@@ -161,24 +151,6 @@ class QueryBuilder
     {
         if (isset($id)) {
             $this->computeWhereClause([[$id]]);
-        }
-
-        if ($this->log) {
-            // Log module is on
-            $tmp = $this->sql;
-
-            if ($this->operation === 'delete') {
-                $this->sql = "SELECT * FROM `{$this->table}`";
-            } elseif ($this->operation === 'update') {
-                if (!in_array($this->primary, $this->operationDatas)) {
-                    $this->operationDatas[] = $this->primary;
-                }
-                $columns = implode(',', $this->operationDatas);
-                $this->sql = "SELECT {$columns} FROM `{$this->table}`";
-            }
-
-            $this->assembleQueryClauses();
-            $this->sql = $tmp;
         }
 
         $this->assembleQueryClauses();

@@ -60,7 +60,6 @@ class Stats
     public static function setupNewGame()
     {
         Game::get()->bga->playerStats->init(static::$stats['common'], 0, true);
-//        Game::get()->bga->tableStats->init(static::$stats['table'], 0);
         Game::get()->bga->playerStats->init(static::$stats['player'], 0);
     }
 
@@ -170,5 +169,3 @@ class Stats
         }
     }
 }
-
-?>

@@ -208,9 +208,4 @@ class Game extends Table
     {
         return self::get()->getCurrentPlayerId();
     }
-
-    public static function a()
-    {
-//        var_dump(Stack::get());
-    }
 }

@@ -46,10 +46,6 @@ class Location implements \JsonSerializable
 
     public function __construct($params = [])
     {
-        if (isset($params['location_id'])) {
-            // TODO: Find out why it could be id in some cases (getAllDatas) and location_id at others (actUseLocation)
-            $params['id'] = $params['location_id'];
-        }
         $this->id = isset($params['id']) ? (int) $params['id'] : null;
         $this->type = $params['type'] ?? null;
         $this->buildingBonus = [];

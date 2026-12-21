@@ -13,7 +13,6 @@ class Preferences extends DB_Manager
 {
     protected static $table = 'user_preferences';
     protected static $primary = 'id';
-    protected static $log = false; // Turn off log to avoid undoing changes in this table
 
     protected static function cast($row)
     {

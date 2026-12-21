@@ -37,10 +37,6 @@ class ChooseResourceSource extends GameState
         if (isset($sources['joker'])) {
             $sources['jokerIcon'] = ResourcesHelper::getResourceName($sources['joker']);
         }
-        // TODO: Remove this "if" after 24/11/2024
-        if (isset($sources['locations'])) {
-            $sources['locations'] = array_values($sources['locations']);
-        }
         return [
             'resourceIcon' => ResourcesHelper::getResourceName($resource),
             'resourcesList' => ResourcesHelper::getResourceNames($toSpend),

@@ -37,11 +37,4 @@ class Faction
     {
         return $this->actions;
     }
-
-//    public function jsonSerialize()
-//    {
-//        return [
-//            'id' => $this->id,
-//        ];
-//    }
 }

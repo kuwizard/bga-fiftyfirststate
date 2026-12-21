@@ -81,10 +81,6 @@ class Stack
         $stack = self::get();
         array_unshift($stack, $atom);
         self::set($stack);
-        if (Globals::enabledStackLogger()) {
-            var_dump('[Stack logger] Inserted a new atom on top and now Stack looks like this:');
-            var_dump(self::get());
-        }
     }
 
     public static function insertOnTopAndFinish(int $state, array $options = []): void
@@ -123,37 +119,14 @@ class Stack
     public static function finishState(bool $resolve = true, bool $deleteCtxFromStack = true): void
     {
         $ctx = self::getCtx();
-        if (self::isSuspended($ctx) || !$deleteCtxFromStack) {
-            if (Globals::enabledStackLogger()) {
-                var_dump('finishState() is called however the ctx atom is suspended or $deleteCtxFromStack is false');
-                var_dump('CTX:');
-                var_dump($ctx);
-            }
-        } else {
+        if (!self::isSuspended($ctx) && $deleteCtxFromStack) {
             $ctxIndex = self::getAtomIndexByUid($ctx['uid']);
             $currentStack = self::get();
-            if (Globals::enabledStackLogger()) {
-                var_dump('CTX:');
-                var_dump($ctx);
-                var_dump('INDEX:');
-                var_dump($ctxIndex);
-            }
             array_splice($currentStack, $ctxIndex, 1);
-            if (Globals::enabledStackLogger()) {
-                var_dump('NEW STACK:');
-                var_dump($currentStack);
-            }
             self::set($currentStack);
-        }
-        if (Globals::enabledStackLogger()) {
-            var_dump('FINISHED WITH FINISHING!');
         }
 
         $atom = self::top();
-        if (Globals::enabledStackLogger()) {
-            var_dump('[Stack logger] This atom is going to be resolved now:');
-            var_dump($atom);
-        }
         if (!$atom) {
             throw new SystemException('Stack engine is empty !');
         }

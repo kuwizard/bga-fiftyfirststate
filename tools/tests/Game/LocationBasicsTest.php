@@ -159,4 +159,20 @@ final class LocationBasicsTest extends TestCase
         $this->actAs(self::A, 'actConfirmTurnEnd');
         $this->assertContains($id, $this->board(self::A));
     }
+
+    /** Location takes its id from `id` alone, so every query for one has to name it so. */
+    public function testEveryReadGivesTheLocationItsId(): void
+    {
+        $this->startGame(2, BASE_GAME);
+        $id = $this->toHand(self::A, CARD_ARCHIVE);
+
+        $read = $this->h->read(static fn(): array => [
+            'get' => Locations::get($id)->getId(),
+            'getMany' => Locations::getMany([$id])->first()->getId(),
+            'getAll' => Locations::getAll()[$id]->getId(),
+        ]);
+
+        $this->assertSame(['get' => $id, 'getMany' => $id, 'getAll' => $id], $read);
+        $this->assertContains($id, $this->h->read(static fn(): array => Locations::getHand(self::A)->getIds()));
+    }
 }

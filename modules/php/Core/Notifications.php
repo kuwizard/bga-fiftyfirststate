@@ -419,7 +419,6 @@ class Notifications
         array $wrecked = []): void
     {
         if ($activatorId === 0) {
-            debug_print_backtrace();
             throw new VisibleSystemException('$activatorId is 0');
         }
         $location = $activatorId >= FACTION_NEW_YORK && $activatorId <= FACTION_MERCHANTS + 3
@@ -709,5 +708,3 @@ class Notifications
         }
     }
 }
-
-?>
