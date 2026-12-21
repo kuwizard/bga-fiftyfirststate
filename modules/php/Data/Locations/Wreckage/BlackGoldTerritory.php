@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace Bga\Games\Fiftyfirststate\Data\Locations\Wreckage;
 
-use Bga\Games\Fiftyfirststate\Models\Production;
+use Bga\Games\Fiftyfirststate\Models\RowVarietyProduction;
 
-class BlackGoldTerritory extends Production
+class BlackGoldTerritory extends RowVarietyProduction
 {
     public function __construct($params = [])
     {
@@ -16,6 +16,7 @@ class BlackGoldTerritory extends Production
         $this->spoils = [RESOURCE_CARD, RESOURCE_FUEL, RESOURCE_FUEL, RESOURCE_VP];
         $this->icons = [ICON_VP];
         $this->deals = [RESOURCE_VP];
+        $this->countedRow = 'feature';
         $this->text = [
             ...$this->getText(),
             TEXT_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} for each different Type in your Feature row'),

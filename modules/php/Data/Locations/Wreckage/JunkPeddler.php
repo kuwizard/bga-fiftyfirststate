@@ -3,9 +3,10 @@ declare(strict_types=1);
 
 namespace Bga\Games\Fiftyfirststate\Data\Locations\Wreckage;
 
-use Bga\Games\Fiftyfirststate\Models\Action;
+use Bga\Games\Fiftyfirststate\Models\CountingAction;
+use Bga\Games\Fiftyfirststate\Models\Player;
 
-class JunkPeddler extends Action
+class JunkPeddler extends CountingAction
 {
     public function __construct($params = [])
     {
@@ -20,5 +21,11 @@ class JunkPeddler extends Action
             ...$this->getText(),
             TEXT_DESCRIPTION => clienttranslate('Spend 1 {workerIcon} to gain 1 {scoreIcon} for every Type you have more than 4 of in your State'),
         ];
+    }
+
+    /** Per qualifying Type, not per Location (WR p.3) */
+    protected function getGain(Player $player): array
+    {
+        return array_fill(0, $player->countTypesAbove(4), RESOURCE_VP);
     }
 }

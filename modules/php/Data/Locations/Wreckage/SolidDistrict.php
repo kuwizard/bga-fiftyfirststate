@@ -3,10 +3,15 @@ declare(strict_types=1);
 
 namespace Bga\Games\Fiftyfirststate\Data\Locations\Wreckage;
 
-use Bga\Games\Fiftyfirststate\Models\Action;
+use Bga\Games\Fiftyfirststate\Models\ChoosesType;
+use Bga\Games\Fiftyfirststate\Models\CountingAction;
+use Bga\Games\Fiftyfirststate\Models\PaysForBestType;
+use Bga\Games\Fiftyfirststate\Models\Player;
 
-class SolidDistrict extends Action
+class SolidDistrict extends CountingAction implements ChoosesType
 {
+    use PaysForBestType;
+
     public function __construct($params = [])
     {
         parent::__construct($params);
@@ -20,5 +25,10 @@ class SolidDistrict extends Action
             ...$this->getText(),
             TEXT_DESCRIPTION => clienttranslate('Spend 1 {workerIcon} to choose 1 Type and gain 1 {scoreIcon} for each of that Type you have more than 2 of in your State'),
         ];
+    }
+
+    protected function getGain(Player $player): array
+    {
+        return $this->payForBestType($player);
     }
 }

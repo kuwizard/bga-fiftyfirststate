@@ -376,6 +376,32 @@ class Player extends DB_Manager implements JsonSerializable
         return array_intersect($allIcons, [$icon]);
     }
 
+    /**
+     * @param string|null $row only the Locations of one row, as {@see Location::getFactionRow()} names it
+     * @return array<int, int> how many icons of each active Type the State holds
+     */
+    public function countTypes(?string $row = null): array
+    {
+        $counts = [];
+        foreach ($this->getBoard() as $location) {
+            if ($row !== null && $location->getFactionRow() !== $row) {
+                continue;
+            }
+            foreach ($location->getIcons() as $icon) {
+                if ($icon !== ICON_VOID) {
+                    $counts[$icon] = ($counts[$icon] ?? 0) + 1;
+                }
+            }
+        }
+        return $counts;
+    }
+
+    /** How many different Types the State holds more than `$threshold` of (WR p.3) */
+    public function countTypesAbove(int $threshold): int
+    {
+        return count(array_filter($this->countTypes(), static fn(int $count): bool => $count > $threshold));
+    }
+
     /** Ruins, cards printed without a Type and cards with every Type Wrecked (WR p.3) */
     public function countTypelessLocations(): int
     {

@@ -4,6 +4,7 @@ namespace Bga\Games\Fiftyfirststate\Core;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Rules\Wreck;
 use Bga\Games\Fiftyfirststate\Models\Action;
+use Bga\Games\Fiftyfirststate\Models\ChoosesType;
 use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
@@ -350,7 +351,13 @@ class Notifications
         } else {
             return;
         }
+        $typeIcon = null;
+        if ($location instanceof ChoosesType) {
+            $msg = clienttranslate('${locationName} has a building bonus: ${player_name} chooses the ${typeIcon} Type and gets ${resourcesList}');
+            $typeIcon = self::TYPE_ACONS[$location->chosenType($player)] ?? '';
+        }
         self::message($msg, [
+            'typeIcon' => $typeIcon,
             'player' => $player,
             'location' => $location,
             'resourcesList' => ResourcesHelper::getResourceNames($resourcesList),
@@ -409,6 +416,10 @@ class Notifications
                     '${player_name} uses ${from}, spends ${spendList} and a deal giving ${dealResource} to gain ${resourcesList}'
                 );
             }
+        } else if ($location instanceof ChoosesType) {
+            $msg = clienttranslate(
+                '${player_name} uses ${from}, spends ${spendList}, chooses the ${typeIcon} Type and gains ${resourcesList}'
+            );
         } else if (empty($bonus)) {
             $msg = clienttranslate('${player_name} uses ${from}, spends ${spendList}');
         } else {
@@ -427,6 +438,9 @@ class Notifications
             'dealResource' => $isDeal ? ResourcesHelper::getResourceNames($deal->getDeals()) : null,
             'i18n' => ['from'],
         ];
+        if ($location instanceof ChoosesType) {
+            $data['typeIcon'] = self::TYPE_ACONS[$location->chosenType($player)] ?? '';
+        }
         if ($wrecked !== []) {
             $removes = $location instanceof Action && $location->getWrecks() === [Wreck::REMOVE];
             [$msg, $wreckData] = self::actionWithWrecks($player, $wrecked, !empty($bonus), $removes);
