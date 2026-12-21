@@ -4,6 +4,7 @@ namespace Bga\Games\Fiftyfirststate\Models;
 
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Stats;
+use Bga\Games\Fiftyfirststate\Game;
 use JsonSerializable;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Preferences;
@@ -57,7 +58,7 @@ class Player extends DB_Manager implements JsonSerializable
             $this->color = $row['player_color'];
             $this->faction = $this->getFaction();
             $this->factionSide = $row['player_faction_side'];
-            $this->score = (int) $row['player_score'];
+            $this->score = Game::get()->bga->playerScore->get($this->id);
             $this->zombie = (int) $row['player_zombie'] === 1;
             $this->fuel = (int) $row['player_fuel'];
             $this->gun = (int) $row['player_gun'];
@@ -442,7 +443,12 @@ class Player extends DB_Manager implements JsonSerializable
         } else {
             $newAmount = $this->{$name} + $amount;
             $this->{$name} = $newAmount;
-            $this->updateResource(ResourcesHelper::getDBName($type), $newAmount);
+            if ($type === RESOURCE_VP) {
+                // The client is told by the game's own notifications
+                Game::get()->bga->playerScore->set($this->id, $newAmount, null);
+            } else {
+                $this->updateResource(ResourcesHelper::getDBName($type), $newAmount);
+            }
             if ($type === RESOURCE_VP && $newAmount >= GLOBAL_END_OF_GAME_VP) {
                 if (!Globals::isLastRound()) {
                     Globals::setLastRound(true);

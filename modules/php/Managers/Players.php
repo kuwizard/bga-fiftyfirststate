@@ -218,10 +218,7 @@ class Players extends DB_Manager
 
     public static function setScoreAux(int $pId, int $value): void
     {
-        self::DB()
-            ->update(['player_score_aux' => $value])
-            ->wherePlayer($pId)
-            ->run();
+        Game::get()->bga->playerScoreAux->set($pId, $value, null);
     }
 
     public static function assignNewPreferredColorsToPlayers()

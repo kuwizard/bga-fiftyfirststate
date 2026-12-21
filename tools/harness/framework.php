@@ -229,14 +229,45 @@ namespace Bga\GameFramework {
         }
     }
 
+    /** BGA's score counters, kept in their `player` columns. A `$message` is not modelled. */
+    class PlayerCounter
+    {
+        public function __construct(private string $column) {}
+
+        public function initDb(array $playerIds, int $initialValue = 0): void
+        {
+            foreach ($playerIds as $playerId) {
+                $this->set((int) $playerId, $initialValue, null);
+            }
+        }
+
+        public function get(int $playerId): int
+        {
+            $value = Db::value("SELECT `{$this->column}` FROM `player` WHERE `player_id` = {$playerId}");
+
+            return (int) ($value ?? throw new \BgaSystemException("Unknown player {$playerId}"));
+        }
+
+        public function set(int $playerId, int $value, mixed $message = null): int
+        {
+            Db::query("UPDATE `player` SET `{$this->column}` = {$value} WHERE `player_id` = {$playerId}");
+
+            return $value;
+        }
+    }
+
     class Bga
     {
+        public PlayerCounter $playerScore;
+        public PlayerCounter $playerScoreAux;
         public Notify $notify;
         public TableStats $tableStats;
         public PlayerStats $playerStats;
 
         public function __construct()
         {
+            $this->playerScore = new PlayerCounter('player_score');
+            $this->playerScoreAux = new PlayerCounter('player_score_aux');
             $this->notify = new Notify();
             $this->tableStats = new TableStats();
             $this->playerStats = new PlayerStats($this->tableStats);
@@ -359,6 +390,14 @@ namespace Bga\GameFramework {
             $id = $this->getCurrentMainStateId();
 
             return $id === null ? null : $this->stateFor($id);
+        }
+
+        /** As BGA: the current state as an object, of which the game reads `name`. */
+        public function getCurrentMainState(): ?object
+        {
+            $state = $this->current();
+
+            return $state === null ? null : (object) ['id' => $state['id'], 'name' => $state['name'], 'type' => $state['type']];
         }
 
         /** As BGA's legacy API: the state array, its args computed. */

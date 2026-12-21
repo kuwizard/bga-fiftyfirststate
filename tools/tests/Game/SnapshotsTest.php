@@ -58,7 +58,7 @@ final class SnapshotsTest extends TestCase
             Db::query("DELETE FROM `{$table}` LIMIT 1");
         }
         Db::query("UPDATE `locations` SET `location_location` = 'discard', `is_ruined` = 1, `activated_times` = 1");
-        foreach (Snapshots::PLAYER_COLUMNS as $column) {
+        foreach ([...Snapshots::PLAYER_COLUMNS, 'player_score', 'player_score_aux'] as $column) {
             $value = $column === 'player_color' ? "'123456'" : "`{$column}` + 1";
             Db::query("UPDATE `player` SET `{$column}` = {$value}");
         }

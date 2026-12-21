@@ -47,7 +47,6 @@ export class Game {
     chooser!: FactionChooser;
 
     constructor(public readonly bga: FsBga) {
-        bga.gameui.default_viewport = 'width=990';
         const register = (name: keyof FsStateArgs | 'phaseTwoProduction', state: StateClass<any>) =>
             bga.states.register(name, state);
         register('chooseFaction', new ChooseFaction(this));

@@ -37,8 +37,6 @@ class Snapshots extends DB_Manager
         'player_defence',
         'player_devel',
         'player_passed',
-        'player_score',
-        'player_score_aux',
         'player_is_multiactive',
     ];
 
@@ -50,7 +48,10 @@ class Snapshots extends DB_Manager
         $seats = [];
         foreach (Players::rawRows() as $row) {
             $seats[$row['player_id']] = self::SEAT . $row['player_no'];
-            $players[] = array_intersect_key($row, array_flip(['player_id', ...self::PLAYER_COLUMNS]));
+            $players[] = array_intersect_key($row, array_flip(['player_id', ...self::PLAYER_COLUMNS])) + [
+                'score' => Game::get()->bga->playerScore->get((int) $row['player_id']),
+                'scoreAux' => Game::get()->bga->playerScoreAux->get((int) $row['player_id']),
+            ];
         }
 
         $data = self::translate([
@@ -111,7 +112,10 @@ class Snapshots extends DB_Manager
         $multiactive = [];
         foreach ($data['players'] as $player) {
             $id = (int) $player['player_id'];
-            unset($player['player_id']);
+            // The scores are BGA counters, not columns to write
+            Game::get()->bga->playerScore->set($id, (int) $player['score'], null);
+            Game::get()->bga->playerScoreAux->set($id, (int) $player['scoreAux'], null);
+            unset($player['player_id'], $player['score'], $player['scoreAux']);
             Players::DB()->update($player, $id);
             if ((int) $player['player_is_multiactive'] === 1) {
                 $multiactive[] = $id;

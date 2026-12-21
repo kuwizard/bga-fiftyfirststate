@@ -99,5 +99,8 @@
         "max": null,
     },
 
-    "db_undo_support": true
+    "db_undo_support": true,
+
+    // A PHP warning stops the request instead of going unnoticed
+    "exception_on_warning": true
 }

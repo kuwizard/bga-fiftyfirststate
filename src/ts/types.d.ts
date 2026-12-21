@@ -505,10 +505,8 @@ interface DojoAnimation {
     onEnd: (...args: unknown[]) => void;
 }
 
-// bga-framework.d.ts leaves these out: the first is the width the page is scaled to on a phone,
-// the second the tooltips made by addTooltipHtml(), by element id
+// bga-framework.d.ts leaves this out: the tooltips made by addTooltipHtml(), by element id
 interface GameGui<P extends Player = Player, G extends Gamedatas<P> = Gamedatas<P>> {
-    default_viewport?: string;
     tooltips: { [id: string]: { open(element: Element): void; close(): void } };
 }
 

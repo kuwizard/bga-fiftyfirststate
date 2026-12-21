@@ -37,7 +37,6 @@ import { StudioGameOver } from './States/StudioGameOver.js';
 export class Game {
     constructor(bga) {
         this.bga = bga;
-        bga.gameui.default_viewport = 'width=990';
         const register = (name, state) => bga.states.register(name, state);
         register('chooseFaction', new ChooseFaction(this));
         register('discardCardsGameStart', new DiscardCardsGameStart(this));

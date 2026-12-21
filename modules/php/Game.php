@@ -44,6 +44,8 @@ class Game extends Table
     protected function setupNewGame($players, $options = [])
     {
         Players::setupNewGame($players, $options);
+        $this->bga->playerScore->initDb(array_keys($players));
+        $this->bga->playerScoreAux->initDb(array_keys($players));
         Locations::setupNewGame();
         Connections::setupNewGame();
         Preferences::setupNewGame($players, $this->player_preferences);
@@ -85,13 +87,13 @@ class Game extends Table
             })->toArray()
         );
         if ($maxVP >= 25) {
-            if ($this->gamestate->state()['name'] === 'gameEnd') {
+            if ($this->gamestate->getCurrentMainState()->name === 'gameEnd') {
                 return 100;
             } else {
                 return 99;
             }
         } else if ($maxVP === 0) {
-            return match ($this->gamestate->state()['name']) {
+            return match ($this->gamestate->getCurrentMainState()->name) {
                 'discardCardsGameStart' => 0,
                 'phaseOneLookoutChoose' => 1,
                 default => 2,
