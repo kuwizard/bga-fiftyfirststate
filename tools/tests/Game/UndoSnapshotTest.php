@@ -55,6 +55,7 @@ final class UndoSnapshotTest extends TestCase
         'openProductionOrRaze' => ['actOptionOpenProduction'],
         'razeOrOpenProduction' => ['actOptionRaze'],
         'storage' => ['actChooseResourceToStore', 'actPassStoringResource'],
+        'wreck' => ['actChooseWreckTarget'],
     ];
 
     /** @var array<string, true> */
@@ -347,6 +348,16 @@ final class UndoSnapshotTest extends TestCase
         $this->actAs(self::A, 'actUndo');
         $this->actAs(self::A, 'actEnablePlaceDefenceState');
         $this->actAs(self::A, 'actPlaceDefence', ['id' => $card]);
+    }
+
+    private function wreck(): void
+    {
+        $this->actionTurn();
+        $card = $this->build(self::A, CARD_GUNSMITH);
+        $this->h->debug(self::A, 'debug_wreck', ['own', '2']);
+
+        $this->actAs(self::A, 'actChooseWreckTarget', ['locationId' => $card, 'position' => 0]);
+        $this->actAs(self::A, 'actChooseWreckTarget', ['locationId' => $card, 'position' => 1]);
     }
 
     private function workers(): void

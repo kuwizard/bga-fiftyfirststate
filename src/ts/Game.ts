@@ -224,6 +224,10 @@ export class Game {
         this.factions.placeResourcesOnLocation(args.location.id, ['defence']);
     }
 
+    notif_locationWrecked(args: FsNotifications['locationWrecked']): void {
+        this.tooltips.logEntry(args.location);
+    }
+
     notif_passStatusChanged(args: FsNotifications['passStatusChanged']): void {
         this.actions.passStatusChanged(args);
     }

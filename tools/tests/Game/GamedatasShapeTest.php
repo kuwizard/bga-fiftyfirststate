@@ -47,6 +47,7 @@ final class GamedatasShapeTest extends TestCase
         'activateSpendWorkersAgain' => 'atActivateSpendWorkersAgain',
         'activateProduction' => 'atActivateProduction',
         'placeDefence' => 'atPlaceDefence',
+        'chooseWreckTarget' => 'atChooseWreckTarget',
         'confirmTurnEnd' => 'atConfirmTurnEnd',
     ];
 
@@ -363,6 +364,15 @@ final class GamedatasShapeTest extends TestCase
         $this->giveGoods(self::A, ['defence' => 1]);
         $this->build(self::A, CARD_SHELTER);
         $this->actAs(self::A, 'actEnablePlaceDefenceState');
+        yield self::A;
+    }
+
+    private function atChooseWreckTarget(): iterable
+    {
+        $this->startGame(2, environment: 'studio');
+        $this->toActionPhase(self::A);
+        $this->build(self::A, CARD_SHELTER);
+        $this->h->debug(self::A, 'debug_wreck', ['own', '1']);
         yield self::A;
     }
 

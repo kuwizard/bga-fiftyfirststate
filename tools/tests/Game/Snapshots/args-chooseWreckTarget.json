@@ -1,0 +1,13 @@
+{
+    "locations": {
+        "*": {
+            "*": "int"
+        }
+    },
+    "remaining": "int",
+    "scope": "string",
+    "source": "null",
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

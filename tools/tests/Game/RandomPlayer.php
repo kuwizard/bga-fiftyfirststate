@@ -29,6 +29,7 @@ final class RandomPlayer
         'actChooseResourceToSteal',
         'actChooseResourceToStore',
         'actChooseSource',
+        'actChooseWreckTarget',
         'actConfirmTurnEnd',
         'actDevelop',
         'actDevelopChooseDestination',
@@ -273,6 +274,14 @@ final class RandomPlayer
                     $moves[] = $this->offer('actPlaceDefence', ['id' => $id]);
                 }
                 $undo = 'actUndo';
+                break;
+            case 'chooseWreckTarget':
+                foreach ($args['locations'] as $id => $positions) {
+                    foreach ($positions as $position) {
+                        $moves[] = $this->offer('actChooseWreckTarget', ['locationId' => $id, 'position' => $position]);
+                    }
+                }
+                $undo = 'actResetTurn';
                 break;
             case 'confirmTurnEnd':
                 $moves[] = $this->offer('actConfirmTurnEnd');

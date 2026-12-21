@@ -255,7 +255,16 @@ interface FsChooseLocationArgs extends FsTurnArgs {
     locations: FsIdMap<boolean>;
 }
 
+/** Location id => positions of the Type icons that may be Wrecked now */
+interface FsChooseWreckTargetArgs extends FsTurnArgs {
+    locations: FsIdMap<number[]>;
+    scope: 'own' | 'opponent' | 'any' | null;
+    remaining: number;
+    source: number | null;
+}
+
 interface FsStateArgs {
+    chooseWreckTarget: FsChooseWreckTargetArgs;
     chooseFaction: FsChooseFactionArgs;
     discardCardsGameStart: FsConfirmTurnEndArgs;
     phaseOneLookoutChoose: FsPhaseOneLookoutChooseArgs;
@@ -458,6 +467,16 @@ interface FsLocationDefendedArgs extends FsPlayerNotifArgs {
     spendList: FsResourceName[];
 }
 
+interface FsLocationWreckedArgs extends FsPlayerNotifArgs {
+    ownerId: number;
+    locationId: number;
+    /** Of the Wrecked icon, among the printed ones */
+    position: number;
+    location: FsLocation;
+    locationName: string;
+    typeIcon: string;
+}
+
 /** Sent to that player only */
 interface FsPassStatusChangedArgs {
     status: boolean;
@@ -495,6 +514,7 @@ interface FsNotifications {
     firstPlayerChanged: FsPlayerNotifArgs;
     applyFactions: FsApplyFactionsArgs;
     locationDefended: FsLocationDefendedArgs;
+    locationWrecked: FsLocationWreckedArgs;
     passStatusChanged: FsPassStatusChangedArgs;
 }
 

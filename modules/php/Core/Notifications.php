@@ -11,6 +11,12 @@ use Bga\Games\Fiftyfirststate\Models\Player;
 
 class Notifications
 {
+    /** The Types that have an icon in the log, by the client's `{...Acon}` names. No Wreckage card has the gas mask */
+    private const TYPE_ACONS = [
+        ICON_FUEL => 'fuel', ICON_GUN => 'gun', ICON_IRON => 'iron', ICON_BRICK => 'brick', ICON_CARD => 'card',
+        ICON_WORKER => 'worker', ICON_VP => 'score', ICON_CHURCH => 'church', ICON_ARROW => 'arrow', ICON_AMMO => 'ammo',
+    ];
+
     /*************************
      **** GENERIC METHODS ****
      *************************/
@@ -476,6 +482,25 @@ class Notifications
             'location' => $location,
             'spendList' => ResourcesHelper::getResourceNames([RESOURCE_DEFENCE]),
         ]);
+    }
+
+    public static function locationWrecked(Player $actor, Player $owner, Location $location, int $position): void
+    {
+        $data = [
+            'player' => $actor,
+            'ownerId' => $owner->getId(),
+            'locationId' => $location->getId(),
+            'position' => $position,
+            'location' => $location,
+            'typeIcon' => self::TYPE_ACONS[$location->getPrintedIcons()[$position]] ?? '',
+        ];
+        if ($owner->getId() === $actor->getId()) {
+            $msg = clienttranslate('${player_name} Wrecks the ${typeIcon} Type on ${locationName}');
+        } else {
+            $msg = clienttranslate('${player_name} Wrecks the ${typeIcon} Type on ${victim_name}\'s ${locationName}');
+            $data['victim'] = $owner;
+        }
+        self::notifyAll('locationWrecked', $msg, $data);
     }
 
     public static function passStatusChanged(int $pId, bool $status): void

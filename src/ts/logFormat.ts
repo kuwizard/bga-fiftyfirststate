@@ -1,4 +1,4 @@
-import { tplResourceIconLog } from './tpls.js';
+import { tplResourceAconLog, tplResourceIconLog } from './tpls.js';
 import { Model } from './model.js';
 
 function logIcons(resources: FsResourceName[]): string {
@@ -24,6 +24,9 @@ export function formatLog(model: Model, log: string, args: any): { log: string; 
             });
             if (args.dealResource && log.includes('${dealResource}')) {
                 args.dealResource = tplResourceIconLog({ type: args.dealResource });
+            }
+            if (args.typeIcon && log.includes('${typeIcon}')) {
+                args.typeIcon = tplResourceAconLog({ type: args.typeIcon });
             }
             if (args.player_name && !args.player_name.includes('style="color:#')) {
                 args.player_name = model.coloredPlayerName(args.player_id, args.player_name);

@@ -181,6 +181,9 @@ export class Game {
     notif_locationDefended(args) {
         this.factions.placeResourcesOnLocation(args.location.id, ['defence']);
     }
+    notif_locationWrecked(args) {
+        this.tooltips.logEntry(args.location);
+    }
     notif_passStatusChanged(args) {
         this.actions.passStatusChanged(args);
     }
