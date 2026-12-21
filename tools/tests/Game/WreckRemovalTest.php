@@ -31,7 +31,8 @@ final class WreckRemovalTest extends TestCase
         $lines = $this->lines($notifications);
         $this->assertCount(1, $lines);
         $this->assertStringContainsString('remove the Wreckage', $lines[0]['log']);
-        $this->assertStringNotContainsString('victim_name', $lines[0]['log']);
+        $this->assertSame('${locationName}', $lines[0]['args']['target']['log']);
+        $this->assertSame($mine, $lines[0]['args']['target']['args']['location']->getId());
         $this->assertSame($id, $lines[0]['args']['fromLocation']->getId());
         $this->assertSame($mine, $lines[0]['args']['location']->getId());
         $this->assertSame('confirmTurnEnd', $this->state());
@@ -47,8 +48,9 @@ final class WreckRemovalTest extends TestCase
         $lines = $this->lines($this->choose($theirs, 0));
 
         $this->assertSame([], $this->wrecked($theirs));
-        $this->assertStringContainsString("\${victim_name}'s", $lines[0]['log']);
-        $this->assertSame(self::B, $lines[0]['args']['victim_id']);
+        $this->assertStringContainsString('${target}', $lines[0]['log']);
+        $this->assertStringContainsString("\${victim_name}'s", $lines[0]['args']['target']['log']);
+        $this->assertSame(self::B, $lines[0]['args']['target']['args']['victim_id']);
     }
 
     public function testOnlyATokenMayBePicked(): void

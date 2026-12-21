@@ -500,6 +500,8 @@ interface FsMessageArgs {
     spendList?: FsResourceName[];
     resourcesList?: FsResourceName[];
     dealResource?: FsResourceName[] | null;
+    target?: FsWreckTargetLog;
+    target2?: FsWreckTargetLog;
 }
 
 interface FsEndOfGameVPGainedArgs extends FsPlayerNotifArgs {
@@ -521,6 +523,12 @@ interface FsLocationDefendedArgs extends FsPlayerNotifArgs {
     spendList: FsResourceName[];
 }
 
+/** A log inside a log line: the card, after its owner's name if it is an opponent's */
+interface FsWreckTargetLog {
+    log: string;
+    args: Partial<FsVictimNotifArgs> & { location: FsLocation; locationName: string };
+}
+
 interface FsLocationWreckedArgs extends FsPlayerNotifArgs {
     ownerId: number;
     locationId: number;
@@ -529,6 +537,7 @@ interface FsLocationWreckedArgs extends FsPlayerNotifArgs {
     location: FsLocation;
     locationName: string;
     typeIcon: string;
+    target: FsWreckTargetLog;
 }
 
 interface FsWreckageRemovedArgs extends FsPlayerNotifArgs {
@@ -541,6 +550,8 @@ interface FsWreckageMovedArgs extends FsPlayerNotifArgs {
     location: FsLocation;
     /** Where it arrived, likewise */
     location2: FsLocation;
+    target: FsWreckTargetLog;
+    target2: FsWreckTargetLog;
 }
 
 /** Sent to that player only */

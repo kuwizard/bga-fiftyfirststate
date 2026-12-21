@@ -56,7 +56,9 @@ final class WreckMoveTest extends TestCase
         $notifications = $this->move(self::A, $theirs, 0, $mine, 0);
 
         $this->assertSame([[], [0]], [$this->wrecked($theirs), $this->wrecked($mine)]);
-        $this->assertStringContainsString("\${victim_name}'s", implode(' ', array_column($notifications, 'log')));
+        $moved = array_column($notifications, 'args', 'type')['wreckageMoved'];
+        $this->assertStringContainsString("\${victim_name}'s", $moved['target']['log']);
+        $this->assertSame('${locationName}', $moved['target2']['log']);
     }
 
     /** RB p.11 */

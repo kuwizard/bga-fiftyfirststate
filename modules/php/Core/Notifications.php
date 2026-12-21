@@ -70,9 +70,7 @@ class Notifications
         self::message(clienttranslate('${player_name} keeps 1 of the ${amount} cards drawn with ${from}'), [
             'player' => $player,
             'amount' => $drawn,
-            'from' => $source->getName(),
-            'fromLocation' => $source,
-            'i18n' => ['from'],
+            ...self::fromCard($source),
         ]);
         self::notify($player, 'cardKept', '', [
             'player' => $player,
@@ -95,10 +93,8 @@ class Notifications
         self::notifyAll('ruinsAdded', $msg, [
             'player' => $player,
             'ruinsId' => $ruins->getId(),
-            'from' => $source->getName(),
-            'fromLocation' => $source,
             'resourcesList' => ResourcesHelper::getResourceNames(array_fill(0, $points, RESOURCE_VP)),
-            'i18n' => ['from'],
+            ...self::fromCard($source),
         ]);
     }
 
@@ -426,11 +422,9 @@ class Notifications
             debug_print_backtrace();
             throw new VisibleSystemException('$activatorId is 0');
         }
-        // A card goes along whole: the client draws its name in the log bold, with the card as a tooltip
         $location = $activatorId >= FACTION_NEW_YORK && $activatorId <= FACTION_MERCHANTS + 3
             ? null
             : Locations::get($activatorId);
-        $from = $location?->getName() ?? clienttranslate('a faction action');
         $spendList = [];
         $deal = null;
         foreach ($spend as $item) {
@@ -468,13 +462,11 @@ class Notifications
 
         $data = [
             'player' => $player,
-            'from' => $from,
-            'fromLocation' => $location,
             'spendList' => ResourcesHelper::getResourceNames($spendList),
             'resourcesList' => ResourcesHelper::getResourceNames($bonus),
             'victim' => $victim,
             'dealResource' => $isDeal ? ResourcesHelper::getResourceNames($deal->getDeals()) : null,
-            'i18n' => ['from'],
+            ...self::fromCard($location),
         ];
         if ($location instanceof ChoosesType) {
             $data['typeIcon'] = self::TYPE_ACONS[$location->chosenType($player)] ?? '';
@@ -495,52 +487,58 @@ class Notifications
      */
     private static function actionWithWrecks(Player $player, array $wrecked, bool $gains, bool $removes): array
     {
-        [$ownerId, $locationId, $position] = $wrecked[0];
-        $location = Locations::get($locationId);
-        $data = [
-            'location' => $location,
-            'typeIcon' => self::typeAcon($location, $position),
-            'i18n' => ['from', 'locationName', 'locationName2'],
-        ];
-        $isOwn = $ownerId === $player->getId();
-        if (!$isOwn) {
-            $data['victim'] = Players::get($ownerId);
+        $data = [];
+        foreach ($wrecked as $i => [$ownerId, $locationId, $position]) {
+            $location = Locations::get($locationId);
+            $suffix = $i === 0 ? '' : $i + 1;
+            $data["location{$suffix}"] = $location;
+            $data["typeIcon{$suffix}"] = self::typeAcon($location, $position);
+            $data["target{$suffix}"] = self::wreckTarget($player, Players::get($ownerId), $location);
         }
 
-        if ($removes) {
-            $msg = $isOwn
-                ? clienttranslate('${player_name} uses ${from}, spends ${spendList} to remove the Wreckage from the ${typeIcon} Type on ${locationName}')
-                : clienttranslate('${player_name} uses ${from}, spends ${spendList} to remove the Wreckage from the ${typeIcon} Type on ${victim_name}\'s ${locationName}');
-
-            return [$msg, $data];
-        }
-
-        // Two Wrecks: one's own, then an opponent's (Rick)
-        if (count($wrecked) === 2) {
-            [$ownerId, $locationId, $position] = $wrecked[1];
-            $location2 = Locations::get($locationId);
-            $data['location2'] = $location2;
-            $data['typeIcon2'] = self::typeAcon($location2, $position);
-            $data['victim'] = Players::get($ownerId);
-
-            return [
-                clienttranslate(
-                    '${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${locationName} and the ${typeIcon2} Type on ${victim_name}\'s ${locationName2}'
-                ),
-                $data,
-            ];
-        }
-        if ($isOwn) {
-            $msg = $gains
-                ? clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${locationName} and gain ${resourcesList}')
-                : clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${locationName}');
-        } else {
-            $msg = $gains
-                ? clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${victim_name}\'s ${locationName} and gain ${resourcesList}')
-                : clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${victim_name}\'s ${locationName}');
-        }
+        $msg = match (true) {
+            $removes => clienttranslate('${player_name} uses ${from}, spends ${spendList} to remove the Wreckage from the ${typeIcon} Type on ${target}'),
+            count($wrecked) === 2 => clienttranslate(
+                '${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${target} and the ${typeIcon2} Type on ${target2}'
+            ),
+            $gains => clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${target} and gain ${resourcesList}'),
+            default => clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${target}'),
+        };
 
         return [$msg, $data];
+    }
+
+    /**
+     * The args of "with this card". The card goes along whole: the client draws its name in the log bold, with the
+     * card as a tooltip.
+     *
+     * @param ?Location $source null for a faction action
+     */
+    private static function fromCard(?Location $source): array
+    {
+        return [
+            'from' => $source?->getName() ?? clienttranslate('a faction action'),
+            'fromLocation' => $source,
+            'i18n' => ['from'],
+        ];
+    }
+
+    /**
+     * A card with a Wreckage token, as a log of its own inside a line: an opponent's comes with their name.
+     *
+     * @return array{log: string, args: array<string, mixed>}
+     */
+    private static function wreckTarget(Player $actor, Player $owner, Location $location): array
+    {
+        $args = ['location' => $location, 'locationName' => $location->getName(), 'i18n' => ['locationName']];
+        if ($owner->getId() === $actor->getId()) {
+            return ['log' => '${locationName}', 'args' => $args];
+        }
+
+        return [
+            'log' => clienttranslate('${victim_name}\'s ${locationName}'),
+            'args' => $args + ['victim_id' => $owner->getId(), 'victim_name' => $owner->getName()],
+        ];
     }
 
     private static function typeAcon(Location $location, int $position): string
@@ -613,21 +611,16 @@ class Notifications
 
     public static function locationWrecked(Player $actor, Player $owner, Location $location, int $position, bool $logged = true): void
     {
-        $data = [
+        $msg = $logged ? clienttranslate('${player_name} Wrecks the ${typeIcon} Type on ${target}') : '';
+        self::notifyAll('locationWrecked', $msg, [
             'player' => $actor,
             'ownerId' => $owner->getId(),
             'locationId' => $location->getId(),
             'position' => $position,
             'location' => $location,
             'typeIcon' => self::typeAcon($location, $position),
-        ];
-        if ($owner->getId() === $actor->getId()) {
-            $msg = clienttranslate('${player_name} Wrecks the ${typeIcon} Type on ${locationName}');
-        } else {
-            $msg = clienttranslate('${player_name} Wrecks the ${typeIcon} Type on ${victim_name}\'s ${locationName}');
-            $data['victim'] = $owner;
-        }
-        self::notifyAll('locationWrecked', $logged ? $msg : '', $data);
+            'target' => self::wreckTarget($actor, $owner, $location),
+        ]);
     }
 
     public static function wreckageRemoved(Player $actor, Location $location): void
@@ -644,23 +637,20 @@ class Notifications
         Location $to,
         int $toPosition): void
     {
-        $data = [
+        $msg = clienttranslate(
+            '${player_name} uses ${from} to move Wreckage from the ${typeIcon} Type on ${target} to the ${typeIcon2} Type on ${target2}'
+        );
+        self::notifyAll('wreckageMoved', $msg, [
             'player' => $player,
-            'from' => $source->getName(),
-            'fromLocation' => $source,
             'location' => $from,
             'location2' => $to,
             'typeIcon' => self::typeAcon($from, $fromPosition),
             'typeIcon2' => self::typeAcon($to, $toPosition),
-            'i18n' => ['from', 'locationName', 'locationName2'],
-        ];
-        if ($owner->getId() === $player->getId()) {
-            $msg = clienttranslate('${player_name} uses ${from} to move Wreckage from the ${typeIcon} Type on ${locationName} to the ${typeIcon2} Type on ${locationName2}');
-        } else {
-            $msg = clienttranslate('${player_name} uses ${from} to move Wreckage from the ${typeIcon} Type on ${victim_name}\'s ${locationName} to the ${typeIcon2} Type on ${locationName2}');
-            $data['victim'] = $owner;
-        }
-        self::notifyAll('wreckageMoved', $msg, $data);
+            'target' => self::wreckTarget($player, $owner, $from),
+            // A token only lands in the player's own State
+            'target2' => self::wreckTarget($player, $player, $to),
+            ...self::fromCard($source),
+        ]);
     }
 
     public static function actionPhaseStarted(): void
@@ -672,9 +662,7 @@ class Notifications
     {
         self::message(clienttranslate('${player_name} does not move any Wreckage with ${from}'), [
             'player' => $player,
-            'from' => $source->getName(),
-            'fromLocation' => $source,
-            'i18n' => ['from'],
+            ...self::fromCard($source),
         ]);
     }
 

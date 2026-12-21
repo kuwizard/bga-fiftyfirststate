@@ -25,12 +25,13 @@ async function hoverShowsCard(tab: PlayerTab, line: RegExp, nth = 0): Promise<vo
 }
 
 test('Location names in the log show the card on hover, after F5 too', async ({ table }) => {
-    const [a] = await table.create({ variant: 'wreckage' });
+    const [a, b] = await table.create({ variant: 'wreckage' });
     await table.arrange('answerUntil', 'phaseOneLookoutChoose');
     await table.arrange('setFaction', a, NEW_YORK);
     await table.arrange('toActionPhase', a);
     const school = await table.arrange<number>('build', a, 'school');
     const gunsmith = await table.arrange<number>('build', a, 'gunsmith');
+    const arena = await table.arrange<number>('build', b, 'arena');
     await table.arrange('giveGoods', a, { defence: 1 });
     const tab = await table.open(a);
     // BGA's tooltip icon, which the capture has none of
@@ -47,6 +48,15 @@ test('Location names in the log show the card on hover, after F5 too', async ({ 
     }, gunsmith);
     await table.idle();
     await hoverShowsCard(tab, /Wrecks the/);
+
+    // An opponent's card: its owner's name and its own are a log inside the line
+    await table.arrange('toWreckPick', 'opponent');
+    await tab.reload();
+    await tab.frame.evaluate((locationId) => {
+        (window as any).gameui.bgaPerformAction('actChooseWreckTarget', { locationId, position: 0 });
+    }, arena);
+    await table.idle();
+    await hoverShowsCard(tab, /Wrecks the.*'s Arena/);
 
     // Paid with the player's one Worker, so the line has no source to choose
     const snitch = await table.arrange<number>('build', a, 'mike_the_snitch');
@@ -65,7 +75,8 @@ test('Location names in the log show the card on hover, after F5 too', async ({ 
 
     await tab.reload();
     await hoverShowsCard(tab, /places a/);
-    await hoverShowsCard(tab, /Wrecks the/);
+    await hoverShowsCard(tab, /Wrecks the.*Gunsmith/);
+    await hoverShowsCard(tab, /Wrecks the.*'s Arena/);
     await hoverShowsCard(tab, /uses Mike the Snitch/);
     await hoverShowsCard(tab, /uses Mike the Snitch/, 1);
 });
