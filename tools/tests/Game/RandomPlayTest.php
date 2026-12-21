@@ -64,13 +64,13 @@ final class RandomPlayTest extends TestCase
     {
         $root = dirname(__DIR__, 3);
         // Read without a Harness, which the list of tests is built without
-        $options = Jsonc::gameFile($root, 'gameoptions')['101']['values'];
+        $variants = BotRuns::variants();
         $gameinfos = Jsonc::gameFile($root, 'gameinfos');
 
         foreach (BotRuns::parseSeeds(getenv('BOT_SEEDS') ?: '1') as $seed) {
-            foreach ($options as $option => $value) {
+            foreach ($variants as $option => $name) {
                 foreach ($gameinfos['players'] as $count) {
-                    yield "{$value['name']}, {$count}p, seed {$seed}" => [(int) $option, $count, $seed];
+                    yield "{$name}, {$count}p, seed {$seed}" => [$option, $count, $seed];
                 }
             }
         }

@@ -20,7 +20,6 @@ declare(strict_types=1);
  * `new:N` is resolved here, once: each ParaTest worker builds the test list again, while the log grows.
  */
 
-use BgaTools\Harness\Jsonc;
 use BgaTools\Tests\Game\BotCoverage;
 use BgaTools\Tests\Game\BotRemote;
 use BgaTools\Tests\Game\BotRuns;
@@ -133,7 +132,7 @@ function report(array $entries): void
 
         return;
     }
-    $options = Jsonc::gameFile(dirname(__DIR__), 'gameoptions')['101']['values'];
+    $variants = BotRuns::variants();
     $byCode = [];
     foreach ($entries as $entry) {
         $byCode[$entry['code']][] = $entry;
@@ -151,7 +150,7 @@ function report(array $entries): void
         printf("  %s\n  Rounds: %s\n  Ends:   %s\n", summary($games), tally($games, 'rounds'), tally($games, 'end'));
         $byVariant = [];
         foreach ($games as $entry) {
-            $byVariant[sprintf('%s, %dp', $options[$entry['option']]['name'] ?? $entry['option'], $entry['players'])][] = $entry;
+            $byVariant[sprintf('%s, %dp', $variants[$entry['option']] ?? $entry['option'], $entry['players'])][] = $entry;
         }
         ksort($byVariant);
         foreach ($byVariant as $variant => $of) {

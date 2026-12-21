@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use BgaTools\Harness\Jsonc;
+
 /**
  * What the random-play bot keeps between runs, in `tools/bot-runs/` (gitignored): `runs.jsonl`, one
  * line per game, and `failures/`, one file per failed game.
@@ -16,7 +18,18 @@ final class BotRuns
     public const END_STUCK  = 'stuck';
     public const END_FAILED = 'failed';
 
+    /** Played though `gameoptions.jsonc` does not offer them yet. Numbers: the game's constants may not be loaded. */
+    private const UNRELEASED = [1013 => 'Wreckage'];
+
     private static ?string $code = null;
+
+    /** @return array<int, string> the expansion option's values the bot plays => their names */
+    public static function variants(): array
+    {
+        $values = Jsonc::gameFile(dirname(__DIR__, 3), 'gameoptions')['101']['values'];
+
+        return array_map(fn(array $value): string => $value['name'], $values) + self::UNRELEASED;
+    }
 
     /** `BOT_RUNS_DIR` moves it, for the tests of this class. */
     public static function dir(): string
