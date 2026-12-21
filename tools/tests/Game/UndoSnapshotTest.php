@@ -57,6 +57,7 @@ final class UndoSnapshotTest extends TestCase
         'storage' => ['actChooseResourceToStore', 'actPassStoringResource'],
         'wreck' => ['actChooseWreckTarget'],
         'moveWreckage' => ['actMoveWreckage', 'actPassMoveWreckage'],
+        'gain' => ['actChooseGain'],
     ];
 
     /** @var array<string, true> */
@@ -373,6 +374,22 @@ final class UndoSnapshotTest extends TestCase
             $this->actAs(self::A, $answer, $answer === 'actMoveWreckage'
                 ? ['fromId' => $from, 'fromPosition' => 0, 'toId' => $to, 'toPosition' => 0]
                 : []);
+            $this->h->dropTable();
+        }
+    }
+
+    private function gain(): void
+    {
+        foreach (['arrowGrey', 'card'] as $resource) {
+            $this->newTable(2, WRECKAGE);
+            $this->toActionPhase(self::A);
+            $this->build(self::A, CARD_PROSPERITY_PLANNER);
+            $card = $this->toHand(self::A, CARD_CHURCH);
+            $this->give(self::A, [RESOURCE_ARROW_GREY => 3]);
+            $this->actAs(self::A, 'actUseLocation', ['id' => $card]);
+            $this->actAs(self::A, 'actLocationBuild');
+            $this->payAll();
+            $this->actAs(self::A, 'actChooseGain', ['resourceName' => $resource]);
             $this->h->dropTable();
         }
     }

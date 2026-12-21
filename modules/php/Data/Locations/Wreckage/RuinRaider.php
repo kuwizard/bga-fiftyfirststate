@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\Fiftyfirststate\Data\Locations\Wreckage;
 
+use Bga\Games\Fiftyfirststate\Models\Act;
 use Bga\Games\Fiftyfirststate\Models\Action;
 
 class RuinRaider extends Action
@@ -17,6 +18,10 @@ class RuinRaider extends Action
         $this->icons = [ICON_CARD];
         $this->deals = [RESOURCE_WORKER];
         $this->activationsMax = 2;
+        $this->action = new Act(
+            [RESOURCE_WORKER],
+            [RESOURCE_CARD],
+        );
         $this->text = [
             ...$this->getText(),
             TEXT_DESCRIPTION => clienttranslate('Spend 1 {workerIcon} to gain 1 {cardIcon}'),

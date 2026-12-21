@@ -11,6 +11,7 @@ use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
+use Bga\Games\Fiftyfirststate\Rules\NewTypeRules;
 use Bga\Games\Fiftyfirststate\Rules\ResourceSourceRules;
 use Bga\Games\Fiftyfirststate\Rules\Wreck;
 
@@ -143,11 +144,13 @@ class ProcessSourceMap extends GameState
                 if ($drew) {
                     Snapshots::savepoint();
                 }
-                Stack::insertOnTopAndFinish(ST_CHOOSE_WRECK_TARGET, [
+                Stack::insertOnTop(ST_CHOOSE_WRECK_TARGET, [
                     'picks' => $built->getBuildingWrecks(),
                     'source' => $built->getId(),
                     'then' => ['spend' => [], 'bonus' => $built->getGainAfterBuildingWrecks(), 'activatorId' => null],
                 ]);
+                NewTypeRules::offerGains($player, $built);
+                Stack::finishState();
 
                 return;
             }
@@ -163,6 +166,7 @@ class ProcessSourceMap extends GameState
             // A Production produces when built (RB p.9)
             if ($built !== null) {
                 Wreck::offerMove($player, $built);
+                NewTypeRules::offerGains($player, $built);
             }
             Stack::finishState();
         }

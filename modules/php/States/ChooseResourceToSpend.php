@@ -47,7 +47,8 @@ class ChooseResourceToSpend extends GameState
         $resourceType = ResourcesHelper::getResourceType($resourceName);
         $ctx = Stack::getCtx();
         $spend = empty($ctx['sourcesRaw']) ? [] : array_map('key', $ctx['sourcesRaw']);
-        ResourceSourceRules::addAtomToContinueProcessResources($ctx, [], ['spend' => array_merge($spend, [$resourceType])]);
+        // Paid before the rest: a second "any of" (Map Trader) must not offer the same Good again
+        ResourceSourceRules::addAtomToContinueProcessResources($ctx, [], ['spend' => array_merge([$resourceType], $spend)]);
     }
 
     public function zombie(int $playerId): void

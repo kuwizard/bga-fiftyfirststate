@@ -16,6 +16,7 @@ class EmptyLot extends Feature
         $this->spoils = [RESOURCE_WORKER];
         $this->icons = [ICON_VOID];
         $this->deals = [RESOURCE_WORKER];
+        $this->buildingBonus = [RESOURCE_WORKER];
         $this->text = [
             ...$this->getText(true),
             TEXT_DESCRIPTION => '-',

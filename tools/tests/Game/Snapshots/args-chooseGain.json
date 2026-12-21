@@ -1,0 +1,9 @@
+{
+    "resources": {
+        "*": "string"
+    },
+    "source": "int",
+    "willPlayNextTurn": {
+        "*": "bool"
+    }
+}

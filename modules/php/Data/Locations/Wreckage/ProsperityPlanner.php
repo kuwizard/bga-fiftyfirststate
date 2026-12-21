@@ -21,4 +21,9 @@ class ProsperityPlanner extends FeaturePassiveAbility
             TEXT_DESCRIPTION => clienttranslate('Each time you build a Location with a Type not already in your State, gain 1 {cardIcon} or 1 {arrowGreyIcon}'),
         ];
     }
+
+    public function getGainsOnNewType(): array
+    {
+        return [RESOURCE_CARD, RESOURCE_ARROW_GREY];
+    }
 }

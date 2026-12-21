@@ -34,6 +34,7 @@ import { ActivateProduction } from './States/ActivateProduction.js';
 import { PlaceDefence } from './States/PlaceDefence.js';
 import { ChooseWreckTarget } from './States/ChooseWreckTarget.js';
 import { ProductionMoveWreckage } from './States/ProductionMoveWreckage.js';
+import { ChooseGain } from './States/ChooseGain.js';
 import { ConfirmTurnEnd } from './States/ConfirmTurnEnd.js';
 import { StudioGameOver } from './States/StudioGameOver.js';
 export class Game {
@@ -64,6 +65,7 @@ export class Game {
         register('placeDefence', new PlaceDefence(this));
         register('chooseWreckTarget', new ChooseWreckTarget(this));
         register('productionMoveWreckage', new ProductionMoveWreckage(this));
+        register('chooseGain', new ChooseGain(this));
         register('confirmTurnEnd', new ConfirmTurnEnd(this));
         register('studioGameOver', new StudioGameOver());
     }

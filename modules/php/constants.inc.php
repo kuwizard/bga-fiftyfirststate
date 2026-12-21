@@ -34,6 +34,7 @@ define('ST_ACTIVATE_SPEND_WORKERS_AGAIN', 47);
 define('ST_ACTIVATE_PRODUCTION', 48);
 define('ST_PLACE_DEFENCE', 49);
 define('ST_CHOOSE_WRECK_TARGET', 50);
+define('ST_CHOOSE_GAIN', 53);
 define('ST_PHASE_FOUR_CLEANUP', 95);
 define('ST_CONFIRM_TURN_END', 96);
 define('ST_STUDIO_GAME_OVER', 97);
@@ -284,6 +285,8 @@ define('LOCATION_ACTION_BUILD', 'build');
 define('LOCATION_ACTION_RAZE_OTHER', 'razeOtherPlayer');
 define('LOCATION_ACTION_DEVELOP', 'develop');
 define('LOCATION_ACTION_WRECK', 'wreck');
+/** A Build or Develop that brings a Type the State did not have */
+define('LOCATION_ACTION_NEW_TYPE', 'newType');
 
 /*
  * Texts types

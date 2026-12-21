@@ -188,6 +188,12 @@ class Location implements \JsonSerializable
         Locations::setWreckedIcons($this->id, $this->wreckedIcons);
     }
 
+    /** @return int[] what its owner picks one of after a Build or Develop that brings a new Type (Prosperity Planner) */
+    public function getGainsOnNewType(): array
+    {
+        return [];
+    }
+
     /** Whether its Production is a move of a Wreckage token (Rubble Crew) */
     public function movesWreckage(): bool
     {

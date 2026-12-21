@@ -216,6 +216,9 @@ class ResourceSourceRules
                     $gotNewLocations = true;
                 }
             }
+            if ($built = self::getBuiltLocation($ctx)) {
+                $resourcesChanged = array_merge($resourcesChanged, NewTypeRules::apply($player, $built));
+            }
         }
         if (isset($ctx['bonus']) && $ctx['bonus']) {
             /** @var int[] $bonuses */

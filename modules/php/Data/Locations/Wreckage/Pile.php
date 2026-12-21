@@ -16,6 +16,7 @@ class Pile extends Feature
         $this->spoils = [RESOURCE_BRICK];
         $this->icons = [ICON_VOID];
         $this->deals = [RESOURCE_BRICK];
+        $this->buildingBonus = [RESOURCE_BRICK, RESOURCE_BRICK];
         $this->text = [
             ...$this->getText(true),
             TEXT_DESCRIPTION => '-',

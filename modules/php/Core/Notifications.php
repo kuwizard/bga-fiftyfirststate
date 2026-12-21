@@ -220,13 +220,14 @@ class Notifications
         ]);
     }
 
-    public static function passiveAbilityApplied(Player $player, Location $location, int $resource)
+    /** @param int[] $resources */
+    public static function passiveAbilityApplied(Player $player, Location $location, array $resources)
     {
         $msg = clienttranslate('The ability of ${locationName} was activated. ${player_name} gets ${resourcesList}');
         self::message($msg, [
             'player' => $player,
             'location' => $location,
-            'resourcesList' => [ResourcesHelper::getResourceName($resource)],
+            'resourcesList' => ResourcesHelper::getResourceNames($resources),
         ]);
     }
 

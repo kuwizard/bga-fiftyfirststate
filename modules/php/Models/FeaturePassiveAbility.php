@@ -20,9 +20,12 @@ class FeaturePassiveAbility extends Feature
         $resourcesGained = [];
         foreach ($this->passiveAbilities as $trigger => $bonus) {
             if ($locationAction === $trigger) {
-                $player->increaseResource($bonus);
-                Notifications::passiveAbilityApplied($player, $this, $bonus);
-                $resourcesGained[] = $bonus;
+                $resources = (array) $bonus;
+                foreach ($resources as $resource) {
+                    $player->increaseResource($resource);
+                }
+                Notifications::passiveAbilityApplied($player, $this, $resources);
+                array_push($resourcesGained, ...$resources);
                 Stats::incPlayer($player, STAT_PLAYER_FEATURES_ACTIVATED);
             }
         }

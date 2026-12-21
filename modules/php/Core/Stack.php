@@ -237,6 +237,17 @@ class Stack
         return $ctxIndex;
     }
 
+    /** Drops the atom that would resolve after the current one, if it is of this state */
+    public static function removeNextIfState(int $state): void
+    {
+        $stack = self::get();
+        $next = self::getAtomIndexByUid(self::getCtx()['uid']) + 1;
+        if (($stack[$next]['state'] ?? null) === $state) {
+            array_splice($stack, $next, 1);
+            self::set($stack);
+        }
+    }
+
     public static function removeAllAtomsWithState($state)
     {
         $stack = Stack::get();

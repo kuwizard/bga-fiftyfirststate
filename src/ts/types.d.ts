@@ -274,7 +274,14 @@ interface FsProductionMoveWreckageArgs extends FsTurnArgs {
     inTurn: boolean;
 }
 
+/** chooseGain: what may be picked, and the card that gives it */
+interface FsChooseGainArgs extends FsTurnArgs {
+    resources: FsResourceName[];
+    source: number | null;
+}
+
 interface FsStateArgs {
+    chooseGain: FsChooseGainArgs;
     productionMoveWreckage: FsProductionMoveWreckageArgs;
     chooseWreckTarget: FsChooseWreckTargetArgs;
     chooseFaction: FsChooseFactionArgs;

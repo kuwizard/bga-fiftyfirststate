@@ -396,6 +396,19 @@ class Player extends DB_Manager implements JsonSerializable
         return $counts;
     }
 
+    /** Whether `$location`, just put into the State, has an active Type no other Location there has (`[H9]`) */
+    public function bringsNewType(Location $location): bool
+    {
+        $others = [ICON_VOID];
+        foreach ($this->getBoard() as $other) {
+            if ($other->getId() !== $location->getId()) {
+                array_push($others, ...$other->getIcons());
+            }
+        }
+
+        return array_diff($location->getIcons(), $others) !== [];
+    }
+
     /** How many different Types the State holds more than `$threshold` of (WR p.3) */
     public function countTypesAbove(int $threshold): int
     {

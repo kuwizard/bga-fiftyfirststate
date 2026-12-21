@@ -16,6 +16,7 @@ class MilitaryDistrict extends FeaturePassiveAbility
         $this->spoils = [RESOURCE_CARD, RESOURCE_GUN, RESOURCE_GUN, RESOURCE_VP];
         $this->icons = [ICON_VP];
         $this->deals = [RESOURCE_VP];
+        $this->passiveAbilities = [LOCATION_ACTION_WRECK => RESOURCE_VP];
         $this->text = [
             ...$this->getText(),
             TEXT_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} each time you Wreck a Location'),

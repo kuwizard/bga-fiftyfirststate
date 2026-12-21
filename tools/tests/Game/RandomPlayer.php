@@ -23,6 +23,7 @@ final class RandomPlayer
         'actChooseCardLookout',
         'actChooseDeal',
         'actChooseFactionsPreferences',
+        'actChooseGain',
         'actChoosePlayerAndResourceToSteal',
         'actChoosePlayerToSteal',
         'actChooseResourceToSpend',
@@ -282,6 +283,12 @@ final class RandomPlayer
                     foreach ($positions as $position) {
                         $moves[] = $this->offer('actChooseWreckTarget', ['locationId' => $id, 'position' => $position]);
                     }
+                }
+                $undo = 'actResetTurn';
+                break;
+            case 'chooseGain':
+                foreach ($args['resources'] as $resource) {
+                    $moves[] = $this->offer('actChooseGain', ['resourceName' => $resource]);
                 }
                 $undo = 'actResetTurn';
                 break;
