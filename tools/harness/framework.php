@@ -276,7 +276,9 @@ namespace Bga\GameFramework {
             self::$machinestates[$h->gameDir] ??= (static function (string $file): array {
                 // Set by the file
                 $machinestates = [];
-                require $file;
+                if (is_file($file)) {
+                    require $file;
+                }
 
                 return $machinestates;
             })($h->gameDir . '/states.inc.php');

@@ -12,6 +12,7 @@ use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
+use Bga\Games\Fiftyfirststate\Rules\ResourceSourceRules;
 use Bga\Games\Fiftyfirststate\Game;
 
 class ChooseDealToLose extends GameState
@@ -44,7 +45,7 @@ class ChooseDealToLose extends GameState
         $player = Players::getActive();
         $discarded = Locations::discardByDeal(ResourcesHelper::getResourceType($resourceName), $player->getId());
         Notifications::dealDiscarded($player, $discarded, Locations::countInLocation(LOCATION_DISCARD), $resourceName);
-        $this->game->addAtomToContinueProcessResources(Stack::getCtx(), [$discarded], ['isDeal' => true]);
+        ResourceSourceRules::addAtomToContinueProcessResources(Stack::getCtx(), [$discarded], ['isDeal' => true]);
     }
 
     /** Undo is valid in several states, so it stays on Game; a class state must list it itself. */

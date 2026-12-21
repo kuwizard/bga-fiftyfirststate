@@ -8,7 +8,7 @@ use Bga\GameFramework\States\PossibleAction;
 
 /**
  * Every state of the game, by id, whether it is still an array in `states.inc.php` or already a class
- * in `States/` (M2). Class states come in the arrays' shape: `args` is `getArgs`, `possibleactions` the
+ * in `States/` (M2; no array is left after its commit 5). Class states come in the arrays' shape: `args` is `getArgs`, `possibleactions` the
  * `#[PossibleAction]` methods. The game's classes must be loaded (a Harness exists).
  */
 final class StateList
@@ -19,7 +19,9 @@ final class StateList
     public static function all(): array
     {
         $machinestates = [];
-        require self::ROOT . '/states.inc.php';
+        if (is_file(self::ROOT . '/states.inc.php')) {
+            require self::ROOT . '/states.inc.php';
+        }
 
         foreach (glob(self::ROOT . '/modules/php/States/*.php') as $file) {
             $class = 'Bga\\Games\\Fiftyfirststate\\States\\' . basename($file, '.php');
@@ -40,7 +42,8 @@ final class StateList
             $machinestates[$object->id] = [
                 'name' => $object->name ?? $reflection->getShortName(),
                 'type' => $object->type->value,
-                'args' => $reflection->hasMethod('getArgs') ? 'getArgs' : 'argNoNotify',
+                // A game state's only args are `_no_notify`, as `argNoNotify` was
+                'args' => $reflection->hasMethod('getArgs') && $object->type->value !== 'game' ? 'getArgs' : 'argNoNotify',
                 'possibleactions' => $actions,
             ];
         }

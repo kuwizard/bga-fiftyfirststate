@@ -10,6 +10,7 @@ use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
+use Bga\Games\Fiftyfirststate\Rules\ResourceSourceRules;
 use Bga\Games\Fiftyfirststate\Game;
 
 class ChooseResourceToSpend extends GameState
@@ -46,7 +47,7 @@ class ChooseResourceToSpend extends GameState
         $resourceType = ResourcesHelper::getResourceType($resourceName);
         $ctx = Stack::getCtx();
         $spend = empty($ctx['sourcesRaw']) ? [] : array_map('key', $ctx['sourcesRaw']);
-        $this->game->addAtomToContinueProcessResources($ctx, [], ['spend' => array_merge($spend, [$resourceType])]);
+        ResourceSourceRules::addAtomToContinueProcessResources($ctx, [], ['spend' => array_merge($spend, [$resourceType])]);
     }
 
     public function zombie(int $playerId): void

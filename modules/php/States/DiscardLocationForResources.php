@@ -11,6 +11,7 @@ use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
+use Bga\Games\Fiftyfirststate\Rules\ResourceSourceRules;
 use Bga\Games\Fiftyfirststate\Game;
 
 class DiscardLocationForResources extends GameState
@@ -37,7 +38,7 @@ class DiscardLocationForResources extends GameState
         $location = Locations::get($id);
         Notifications::locationDiscarded($player, $location);
         $this->game->giveExtraTime($player->getId());
-        $this->game->addAtomToContinueProcessResources(Stack::getCtx(), [$location]);
+        ResourceSourceRules::addAtomToContinueProcessResources(Stack::getCtx(), [$location]);
     }
 
     #[PossibleAction]
@@ -50,7 +51,7 @@ class DiscardLocationForResources extends GameState
         Notifications::connectionDiscarded($player, $id);
         $this->game->giveExtraTime($player->getId());
         Notifications::resourcesChanged($player, ['card' => $player->getHandAmount()]);
-        $this->game->addAtomToContinueProcessResources(Stack::getCtx(), []);
+        ResourceSourceRules::addAtomToContinueProcessResources(Stack::getCtx(), []);
     }
 
     public function zombie(int $playerId): void

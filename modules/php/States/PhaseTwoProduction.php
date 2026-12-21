@@ -1,25 +1,35 @@
 <?php
 
-namespace Bga\Games\Fiftyfirststate\StateTraits;
+namespace Bga\Games\Fiftyfirststate\States;
 
+use Bga\GameFramework\StateType;
+use Bga\GameFramework\States\GameState;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
-use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
+use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Players;
-use Bga\Games\Fiftyfirststate\Managers\Resources;
-use Bga\Games\Fiftyfirststate\Models\FeatureStorageMultiple;
-use Bga\Games\Fiftyfirststate\Models\Location;
 use Bga\Games\Fiftyfirststate\Models\Player;
+use Bga\Games\Fiftyfirststate\Rules\StorageRules;
 
-trait PhaseTwoProductionTrait
+class PhaseTwoProduction extends GameState
 {
-    public function stPhaseTwoProduction()
+    public function __construct(protected Game $game)
+    {
+        parent::__construct(
+            $game,
+            id: ST_PHASE_TWO_PRODUCTION,
+            type: StateType::GAME,
+            name: 'phaseTwoProduction',
+        );
+    }
+
+    public function onEnteringState(): void
     {
         Notifications::message(clienttranslate('{highlight}Phase 2: Production'));
         /** @var Player $player */
         foreach (Players::getAll() as $player) {
-            $resourcesFromCards = $this->getResourcesFromCards($player, true);
+            $resourcesFromCards = StorageRules::getResourcesFromCards($player, true);
             $factionProd = $player->getFactionProduction();
             $dealsProd = $player->getDeals();
             $prodLocations = $player->getProduction();
@@ -45,30 +55,5 @@ trait PhaseTwoProductionTrait
         }
         Notifications::message(clienttranslate('{highlight}Phase 3: Action'));
         Stack::finishState();
-    }
-
-    public function getResourcesFromCards(Player $player, bool $sendNotification = false)
-    {
-        $storageLocations = $player->getBoard()->filter(function ($location) {
-            return $location instanceof FeatureStorageMultiple;
-        });
-        $resourcesFromCards = [];
-        /** @var FeatureStorageMultiple $location */
-        foreach ($storageLocations as $location) {
-            $resources = $location->getResources();
-            if (!empty($resources)) {
-                ResourcesHelper::increaseResourcesAfterAction($player, $resources);
-                Resources::deleteAll($location->getId());
-                $resourcesToNotify = [];
-                foreach (array_count_values($resources) as $resource => $amount) {
-                    $resourcesFromCards[$resource] = ($resourcesFromCards[$resource] ?? 0) + $amount;
-                    $resourcesToNotify[ResourcesHelper::getResourceName($resource)] = $amount;
-                }
-                if ($sendNotification) {
-                    Notifications::playerGotResourcesFromStorage($player, $location, $resourcesToNotify);
-                }
-            }
-        }
-        return $resourcesFromCards;
     }
 }

@@ -11,6 +11,7 @@ use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
+use Bga\Games\Fiftyfirststate\Rules\ResourceSourceRules;
 
 class ChooseResourceSource extends GameState
 {
@@ -67,13 +68,13 @@ class ChooseResourceSource extends GameState
         }
         $this->game->checkOffered($id, $offered);
         $resourceToSpend = in_array($id, ALL_RESOURCES_LIST) ? $id : $ctx['resourceIcon'];
-        $this->game->decreaseResource(
+        ResourceSourceRules::decreaseResource(
             $id,
             Players::getActive(),
             $resourceToSpend,
             $ctx['activatorId']
         );
-        $this->game->addAtomToContinueProcessResources($ctx, [$resourceToSpend]);
+        ResourceSourceRules::addAtomToContinueProcessResources($ctx, [$resourceToSpend]);
     }
 
     /** Valid in several states, so it stays on Game; a class state must list it itself. */

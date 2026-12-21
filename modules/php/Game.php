@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate;
 
+use Bga\GameFramework\Actions\CheckAction;
 use Bga\GameFramework\Table;
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
@@ -19,11 +20,6 @@ require_once __DIR__ . '/constants.inc.php';
 
 class Game extends Table
 {
-    use StateTraits\RoundTrait;
-    use StateTraits\PhaseOneLookoutTrait;
-    use StateTraits\PhaseTwoProductionTrait;
-    use StateTraits\PhaseFourCleanupTrait;
-    use StateTraits\ChooseResourceSourceTrait;
     use Core\DebugTrait;
 
     public static $instance = null;
@@ -52,6 +48,7 @@ class Game extends Table
         Connections::setupNewGame();
         Preferences::setupNewGame($players, $this->player_preferences);
         Stats::setupNewGame();
+        return ST_CHOOSE_FACTION;
     }
 
     /*
@@ -140,6 +137,20 @@ class Game extends Table
     {
         Snapshots::take();
         Stack::insertOnTopAndFinish(ST_PLACE_DEFENCE);
+    }
+
+    #[CheckAction(false)]
+    public function actPassNextTurn(): void
+    {
+        Snapshots::take();
+        Globals::updatePassNextTurn(Players::getCurrentId(), true);
+    }
+
+    #[CheckAction(false)]
+    public function actCancelPassNextTurn(): void
+    {
+        Snapshots::take();
+        Globals::updatePassNextTurn(Players::getCurrentId(), false);
     }
 
     function actChangePreference($pref, $value)

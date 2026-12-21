@@ -1,27 +1,37 @@
 <?php
 
-namespace Bga\Games\Fiftyfirststate\StateTraits;
+namespace Bga\Games\Fiftyfirststate\States;
 
-use Bga\GameFramework\Actions\CheckAction;
+use Bga\GameFramework\StateType;
+use Bga\GameFramework\States\GameState;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Core\Stats;
+use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Players;
-use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\Player;
+use Bga\Games\Fiftyfirststate\Rules\StorageRules;
 
-trait RoundTrait
+class NextRound extends GameState
 {
-    public function argNoNotify()
+    public function __construct(protected Game $game)
     {
-        return [
-            '_no_notify' => true,
-        ];
+        parent::__construct(
+            $game,
+            id: ST_NEXT_ROUND,
+            type: StateType::GAME,
+            name: 'nextRound',
+        );
     }
 
-    public function stNextRound()
+    public function getArgs(): array
+    {
+        return ['_no_notify' => true];
+    }
+
+    public function onEnteringState(): void
     {
         $firstPlayer = Globals::getFirstPlayerId();
         if ($firstPlayer === 0) {
@@ -49,12 +59,12 @@ trait RoundTrait
             $this->setTieBreakersAndVPForLocations();
             Globals::setLastRound(false);
             Notifications::removeLastRound();
-            $stack = [$this->getBgaEnvironment() === 'studio' ? ST_STUDIO_GAME_OVER : ST_END_GAME];
+            $stack = [$this->game->getBgaEnvironment() === 'studio' ? ST_STUDIO_GAME_OVER : ST_END_GAME];
         } else {
             Globals::incRoundNumber();
             Notifications::roundChanged(Globals::getRoundNumber());
             $this->gamestate->changeActivePlayer($nextPlayerId);
-            self::giveExtraTime($nextPlayerId);
+            $this->game->giveExtraTime($nextPlayerId);
         }
         Stack::setup($stack);
         Stack::finishState();
@@ -65,7 +75,7 @@ trait RoundTrait
         /** @var Player $player */
         foreach (Players::getAll() as $player) {
             $resourcesCount = $player->getTotalResourcesCount();
-            $resourcesCount = $resourcesCount + array_sum(array_values($this->getResourcesFromCards($player)));
+            $resourcesCount = $resourcesCount + array_sum(array_values(StorageRules::getResourcesFromCards($player)));
             $locationsCount = $player->getBoard()->count();
             $player->setTieBreaker(intval($resourcesCount . str_pad((string) $locationsCount, 2, '0', STR_PAD_LEFT)));
             $totalAmount = $player->increaseResource(RESOURCE_VP, $locationsCount, true);
@@ -73,19 +83,5 @@ trait RoundTrait
             Stats::incPlayer($player, STAT_PLAYER_SCORE_LOCATIONS, $locationsCount);
             Stats::incPlayer($player, STAT_PLAYER_TOTAL_SCORE, $totalAmount);
         }
-    }
-
-    #[CheckAction(false)]
-    public function actPassNextTurn(): void
-    {
-        Snapshots::take();
-        Globals::updatePassNextTurn(Players::getCurrentId(), true);
-    }
-
-    #[CheckAction(false)]
-    public function actCancelPassNextTurn(): void
-    {
-        Snapshots::take();
-        Globals::updatePassNextTurn(Players::getCurrentId(), false);
     }
 }

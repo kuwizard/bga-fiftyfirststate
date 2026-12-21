@@ -1,6 +1,6 @@
 <?php
 
-namespace Bga\Games\Fiftyfirststate\StateTraits;
+namespace Bga\Games\Fiftyfirststate\Rules;
 
 use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
@@ -11,16 +11,15 @@ use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
-use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\FeaturePassiveAbility;
 use Bga\Games\Fiftyfirststate\Models\FeatureStorage;
 use Bga\Games\Fiftyfirststate\Models\FeatureStorageSingle;
 use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Models\Production;
 
-trait ChooseResourceSourceTrait
+class ResourceSourceRules
 {
-    private function getPlayerLocationsWithResource($resource, $player)
+    public static function getPlayerLocationsWithResource($resource, $player)
     {
         $locations = Resources::getLocationIdsByResource($resource);
         $playerLocations = $player->getBoard()->getIds();
@@ -29,140 +28,7 @@ trait ChooseResourceSourceTrait
         }, array_intersect($locations, $playerLocations)));
     }
 
-    public function stCreateResourceSourceMap()
-    {
-        $ctx = Stack::getCtx();
-        $spend = $ctx['spend'];
-        $player = Players::getActive();
-        $sources = [];
-        foreach ($spend as $resource) {
-            if ($resource === RESOURCE_DEAL || $resource === RESOURCE_CARD) {
-                $sources[] = [$resource => ['faction' => true]];
-            } else {
-                $joker = Resources::getJokerFor($resource);
-                $sourcesSingle = [
-                    'faction' => $player->getResource($resource) === 0 ? null : true,
-                    'joker' => is_null($joker) || $player->getResource($joker) === 0 ? null : $joker,
-                    'locations' => $this->getPlayerLocationsWithResource($resource, $player),
-                    'locationsWithJoker' => is_null($joker) ? null : $this->getPlayerLocationsWithResource($joker, $player),
-                ];
-                foreach (array_keys($sourcesSingle) as $source) {
-                    if (!$sourcesSingle[$source]) {
-                        unset($sourcesSingle[$source]);
-                    }
-                }
-                $sources[] = [$resource => $sourcesSingle];
-            }
-        }
-        Stack::insertOnTopAndFinish(
-            ST_PROCESS_SOURCE_MAP,
-            $this->getCommonChooseResourceData($ctx, $sources, $ctx['processed'] ?? null)
-        );
-    }
-
-    public function stProcessSourceMap()
-    {
-        $ctx = Stack::getCtx();
-        $sourcesRaw = $ctx['sourcesRaw'] ?? null;
-        $processed = $ctx['processed'] ?? [];
-        $player = Players::getActive();
-        while (count($sourcesRaw) > 0) {
-            $sourceRaw = array_shift($sourcesRaw);
-            $resource = array_key_first($sourceRaw);
-            $sources = $sourceRaw[$resource];
-
-            $onlyNotLocation = count($sources) === 1 && !isset($sources['locations']);
-            $onlyLocation = count($sources) === 1 && isset($sources['locations']) && count($sources['locations']) === 1;
-            $onlyJokerOnLocation = count($sources) === 1 && isset($sources['locationsWithJoker']) && count(
-                    $sources['locationsWithJoker']
-                ) === 1;
-            if ($onlyNotLocation || $onlyLocation || $onlyJokerOnLocation) {
-                if (isset($sources['faction'])) {
-                    $sourceId = 0;
-                } else if (isset($sources['locations'])) {
-                    $sourceId = $sources['locations'][0]->getId();
-                } else if (isset($sources['joker'])) {
-                    $sourceId = $sources['joker'];
-                } else {
-                    $sourceId = $sources['locationsWithJoker'][0]->getId();
-                    $resource = Resources::getJokerFor($resource);
-                }
-                if (!in_array($resource, [RESOURCE_DEAL, RESOURCE_ANY_OF_MAIN])) {
-                    $processed[] = $sources['joker'] ?? $resource;
-                }
-                if ($resource === RESOURCE_DEAL) {
-                    Stack::insertOnTopAndFinish(
-                        ST_CHOOSE_DEAL_TO_LOSE,
-                        $this->getCommonChooseResourceData($ctx, $sourcesRaw, $processed)
-                    );
-                    break;
-                } else if ($resource === RESOURCE_ANY_OF_MAIN) {
-                    Stack::insertOnTopAndFinish(
-                        ST_CHOOSE_RESOURCE_TO_SPEND,
-                        [
-                            'resources' => MAIN_RESOURCES_LIST,
-                            ...$this->getCommonChooseResourceData($ctx, $sourcesRaw, $processed),
-                        ]
-                    );
-                    break;
-                } else if ($resource === RESOURCE_CARD) {
-                    Stack::insertOnTopAndFinish(
-                        ST_DISCARD_LOCATION_FOR_RESOURCES,
-                        $this->getCommonChooseResourceData($ctx, $sourcesRaw, $processed)
-                    );
-                    break;
-                } else {
-                    $this->decreaseResource($sourceId, $player, $resource, $ctx['activatorId']);
-                }
-            } else {
-                Stack::insertOnTopAndFinish(ST_CHOOSE_RESOURCE_SOURCE, [
-                    'resourceIcon' => $resource,
-                    'sources' => $sources,
-                    ...$this->getCommonChooseResourceData($ctx, $sourcesRaw, $processed),
-                ]);
-                break;
-            }
-        }
-        if (empty($sourcesRaw)
-            && !Stack::isSomeAtomsIn(
-                [
-                    ST_CHOOSE_RESOURCE_SOURCE,
-                    ST_CHOOSE_DEAL_TO_LOSE,
-                    ST_CHOOSE_RESOURCE_TO_SPEND,
-                    ST_DISCARD_LOCATION_FOR_RESOURCES,
-                ]
-            )) {
-            $gotNewLocations = $this->postActions($player, $processed);
-            if ($ctx['activatorId']) {
-                if ($ctx['activatorId'] < FACTION_NEW_YORK) {
-                    $owner = Players::getOwner($ctx['activatorId']);
-                    if ($owner->getId() !== $player->getId()) {
-                        $victim = $owner;
-                    }
-                }
-                Notifications::actionUsed(
-                    $player,
-                    $ctx['activatorId'],
-                    $processed,
-                    $ctx['bonus'],
-                    $victim ?? null,
-                    $ctx['isDeal'] ?? null
-                );
-            }
-            if ($gotNewLocations || $this->gotNewLocations($ctx)) {
-                Snapshots::savepoint();
-            } else {
-                if (Stack::isSomeAtomsIn([ST_ACTIVATE_SECOND_TIME, ST_ACTIVATE_SPEND_WORKERS_AGAIN])) {
-                    Globals::setAddConfirmTurnEnd(true);
-                } else {
-                    Stack::insertOnTop(ST_CONFIRM_TURN_END);
-                }
-            }
-            Stack::finishState();
-        }
-    }
-
-    private function getCommonChooseResourceData(array $ctx, array $sourcesRaw, array|null $processed): array
+    public static function getCommonChooseResourceData(array $ctx, array $sourcesRaw, array|null $processed): array
     {
         return [
             'bonus' => $ctx['bonus'],
@@ -174,7 +40,7 @@ trait ChooseResourceSourceTrait
         ];
     }
 
-    private function gotNewLocations(array $ctx): bool
+    public static function gotNewLocations(array $ctx): bool
     {
         $location = isset($ctx['postActions']['id']) ? Locations::get($ctx['postActions']['id']) : null;
         return (isset($ctx['postActions']['type'])
@@ -184,7 +50,7 @@ trait ChooseResourceSourceTrait
             || in_array(RESOURCE_CARD, $ctx['bonus']);
     }
 
-    public function addAtomToContinueProcessResources(array $ctx, array $newResource, array $additionalData = []): void
+    public static function addAtomToContinueProcessResources(array $ctx, array $newResource, array $additionalData = []): void
     {
         Stack::insertOnTopAndFinish(ST_CREATE_RESOURCE_SOURCE_MAP, [
             'bonus' => $ctx['bonus'],
@@ -201,7 +67,7 @@ trait ChooseResourceSourceTrait
     /**
      * @throws VisibleSystemException
      */
-    public function decreaseResource(int $sourceId, Player $player, int $resource, int|null $activatorId): void
+    public static function decreaseResource(int $sourceId, Player $player, int $resource, int|null $activatorId): void
     {
         if (in_array($sourceId, ALL_RESOURCES_LIST)) {
             $resource = $sourceId;
@@ -226,28 +92,28 @@ trait ChooseResourceSourceTrait
             Notifications::resourcesLocationChanged($player, $sourceId, ResourcesHelper::getResourceName($resource));
         }
         if (!is_null($activatorId)) {
-            if ($this->isFactionAction($activatorId)) {
+            if (self::isFactionAction($activatorId)) {
                 $actionId = $activatorId - $player->getFaction();
                 // We need to show a token from requirements there, not ammo
                 $actionChosen = $player->getFactionActions()[$actionId];
                 Notifications::resourcesSpentFaction($player, [$actionChosen->getSpendRequirementsUIRemoveCard()[0]], $actionId);
-            } else if (!$this->isWorkersAction($activatorId)) {
+            } else if (!self::isWorkersAction($activatorId)) {
                 Notifications::resourcesPlacedOnLocation($player, $activatorId, [ResourcesHelper::getResourceName($resource)]);
             }
         }
     }
 
-    private function isFactionAction(int $activatorId): bool
+    public static function isFactionAction(int $activatorId): bool
     {
         return $activatorId >= FACTION_NEW_YORK && $activatorId <= FACTION_MERCHANTS + 2 && $activatorId % 10 <= 2;
     }
 
-    private function isWorkersAction(int $activatorId): bool
+    public static function isWorkersAction(int $activatorId): bool
     {
         return $activatorId >= FACTION_NEW_YORK && $activatorId <= FACTION_MERCHANTS + 3 && $activatorId % 10 === 3;
     }
 
-    private function postActions(Player $player, array $processed): bool
+    public static function postActions(Player $player, array $processed): bool
     {
         $ctx = Stack::getCtx();
         $resourcesChanged = [];
@@ -275,7 +141,7 @@ trait ChooseResourceSourceTrait
                     Locations::resetActivatedTimes([$oldLocation->getId()]);
                     Notifications::locationDiscarded($player, $oldLocation, $resourcesPlaced);
                     Notifications::locationBuilt($player, $location, $processed, $ctx['postActions']['resource'], $oldLocation);
-                    $gotNewLocations = $this->getProductionAfterBuildAndPlaceResources($location, $player);
+                    $gotNewLocations = self::getProductionAfterBuildAndPlaceResources($location, $player);
                     $resourcesChanged[] = RESOURCE_CARD;
                     Stats::incPlayer($player, STAT_LOCATIONS_DEVELOPED);
                     break;
@@ -289,7 +155,7 @@ trait ChooseResourceSourceTrait
                 case LOCATION_ACTION_BUILD:
                     Notifications::locationBuilt($player, $location, $processed);
                     Locations::move($location->getId(), [LOCATION_BOARD, $player->getId()]);
-                    $gotNewLocations = $this->getProductionAfterBuildAndPlaceResources($location, $player);
+                    $gotNewLocations = self::getProductionAfterBuildAndPlaceResources($location, $player);
                     $resourcesChanged[] = RESOURCE_CARD;
                     Stats::locationBuilt($player, $location);
                     break;
@@ -367,7 +233,7 @@ trait ChooseResourceSourceTrait
         return $gotNewLocations;
     }
 
-    public function getProductionAfterBuildAndPlaceResources($location, $player): bool
+    public static function getProductionAfterBuildAndPlaceResources($location, $player): bool
     {
         $resourcesChanged = [];
         // Gain resources (production or building bonus)
