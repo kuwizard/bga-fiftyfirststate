@@ -1,5 +1,4 @@
 import type { Game } from '../Game.js';
-import { byId } from '../dom.js';
 
 /** Two clicks: the token to move, then the Type icon of another Location to put it on */
 export class ProductionMoveWreckage implements StateClass<FsProductionMoveWreckageArgs> {
@@ -13,7 +12,9 @@ export class ProductionMoveWreckage implements StateClass<FsProductionMoveWrecka
 
     private chooseToken(args: FsProductionMoveWreckageArgs): void {
         this.reset(_('${you} may choose a Wreckage token to move'), args);
-        this.targets(args.from, (locationId, position) => this.chooseDestination(args, locationId, position));
+        this.game.selection.wreckTargets(args.from, (locationId, position) =>
+            this.chooseDestination(args, locationId, position),
+        );
         this.commonButtons(args);
     }
 
@@ -22,38 +23,23 @@ export class ProductionMoveWreckage implements StateClass<FsProductionMoveWrecka
         this.reset(_('${you} must choose where to move the Wreckage'), args);
 
         const others = Object.fromEntries(Object.entries(args.to).filter(([id]) => Number(id) !== fromId));
-        this.targets(others, (toId, toPosition) =>
+        selection.wreckTargets(others, (toId, toPosition) =>
             actions.perform('actMoveWreckage', { fromId, fromPosition, toId, toPosition }),
         );
         // The picked token stays marked, a click on it takes the pick back
-        const card = byId(`location_${fromId}`);
-        card.classList.remove('unselectable');
-        selection.allSelectedAndClickable(this.game.board.addWreckTargets(card, [fromPosition]), () =>
-            this.chooseToken(args),
-        );
+        selection.wreckTargets({ [fromId]: [fromPosition] }, () => this.chooseToken(args), 'selected');
         actions.button('buttonCancelWreckageMove', _('Cancel'), () => this.chooseToken(args), 'secondary');
         this.commonButtons(args);
     }
 
     private reset(title: string, args: FsProductionMoveWreckageArgs): void {
-        const { selection, actions, board, bga } = this.game;
+        const { selection, actions, bga } = this.game;
         selection.clear();
-        board.removeWreckTargets();
+        selection.removeWreckTargets();
         actions.removeButtons();
         selection.unselectableLocations('.location');
         selection.unselectableLocations('.connection');
         bga.statusBar.setTitle(title, args);
-    }
-
-    private targets(locations: FsIdMap<number[]>, callback: (locationId: number, position: number) => void): void {
-        const { selection, board } = this.game;
-        Object.entries(locations).forEach(([id, positions]) => {
-            const card = byId(`location_${id}`);
-            card.classList.remove('unselectable');
-            selection.allSelectableAndClickable(board.addWreckTargets(card, positions), (target) =>
-                callback(Number(id), Number(target.dataset.position)),
-            );
-        });
     }
 
     private commonButtons(args: FsProductionMoveWreckageArgs): void {
@@ -63,6 +49,6 @@ export class ProductionMoveWreckage implements StateClass<FsProductionMoveWrecka
     }
 
     onLeavingState(): void {
-        this.game.board.removeWreckTargets();
+        this.game.selection.removeWreckTargets();
     }
 }

@@ -1,6 +1,8 @@
 import { withResourceIcons } from './lexemes.js';
 import { tplConnection, tplConnectionText, tplLocation, tplLocationText } from './tpls.js';
-const EXPANSION_CLASSES = { 1012: ' era', 1013: ' wreckage' };
+const NEW_ERA = 1012;
+const WRECKAGE = 1013;
+const EXPANSION_CLASSES = { [NEW_ERA]: ' era', [WRECKAGE]: ' wreckage' };
 const LOG_NAME = '.locationName[data-log-location]';
 export function locationCard(location) {
     return tplLocation({

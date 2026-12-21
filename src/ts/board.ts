@@ -23,7 +23,6 @@ import {
     tplHeader,
     tplKeepCard,
     tplWreckageToken,
-    tplWreckTarget,
 } from './tpls.js';
 
 /** The board itself: deck, discard pile, Connections and Lookout, and how cards move between them */
@@ -127,15 +126,6 @@ export class Board {
     private placeWreckage(element: HTMLElement, positions: number[]): void {
         this.removeWreckage(element);
         positions.forEach((position) => place(tplWreckageToken({ position }), element));
-    }
-
-    /** A clickable area over each of those Type icons */
-    addWreckTargets(element: HTMLElement, positions: number[]): HTMLElement[] {
-        return positions.map((position) => place(tplWreckTarget({ position }), element));
-    }
-
-    removeWreckTargets(): void {
-        destroyAll('.wreckTarget');
     }
 
     addConnection(connection: FsConnection | null, destination: HTMLElement): void {

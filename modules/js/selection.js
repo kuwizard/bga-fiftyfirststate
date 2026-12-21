@@ -1,4 +1,5 @@
-import { all, single } from './dom.js';
+import { all, byId, destroyAll, place, single } from './dom.js';
+import { tplWreckTarget } from './tpls.js';
 function extractId(element, prefix) {
     return parseInt(element.id.replace(`${prefix}_`, ''), 10);
 }
@@ -55,6 +56,20 @@ export class Selection {
             this.selected(element);
             this.onClick(element, () => callback(element));
         });
+    }
+    wreckTargets(locations, callback, className = 'selectable') {
+        Object.entries(locations).forEach(([id, positions]) => {
+            const card = byId(`location_${id}`);
+            card.classList.remove('unselectable');
+            positions.forEach((position) => {
+                const target = place(tplWreckTarget({ position }), card);
+                this.mark(target, className);
+                this.onClick(target, () => callback(Number(id), position));
+            });
+        });
+    }
+    removeWreckTargets() {
+        destroyAll('.wreckTarget');
     }
     locations(locator, action, allowed) {
         const drawsCard = allowed;

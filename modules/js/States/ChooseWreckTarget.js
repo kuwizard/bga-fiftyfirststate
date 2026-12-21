@@ -1,4 +1,3 @@
-import { byId } from '../dom.js';
 export class ChooseWreckTarget {
     constructor(game) {
         this.game = game;
@@ -7,17 +6,10 @@ export class ChooseWreckTarget {
         this.setTitle(args, isActive);
         if (!isActive)
             return;
-        const { selection, actions, board } = this.game;
+        const { selection, actions } = this.game;
         selection.unselectableLocations('.location');
         selection.unselectableLocations('.connection');
-        Object.entries(args.locations).forEach(([id, positions]) => {
-            const card = byId(`location_${id}`);
-            card.classList.remove('unselectable');
-            selection.allSelectableAndClickable(board.addWreckTargets(card, positions), (target) => actions.perform('actChooseWreckTarget', {
-                locationId: Number(id),
-                position: Number(target.dataset.position),
-            }));
-        });
+        selection.wreckTargets(args.locations, (locationId, position) => actions.perform('actChooseWreckTarget', { locationId, position }));
         actions.resetTurnButton();
     }
     setTitle(args, isActive) {
@@ -41,10 +33,25 @@ export class ChooseWreckTarget {
                 _('${actplayer} must choose a Wreckage token to remove'),
             ],
         };
-        const title = titles[args.scope][isActive ? 0 : 1];
-        this.game.bga.statusBar.setTitle(args.remaining > 1 ? `${title} (${args.remaining})` : title, args);
+        const titlesOfSeveral = {
+            own: [
+                _('${you} must choose a Location Type to Wreck in your State (${remaining})'),
+                _('${actplayer} must choose a Location Type to Wreck in their State (${remaining})'),
+            ],
+            opponent: [
+                _("${you} must choose a Location Type to Wreck in an opponent's State (${remaining})"),
+                _("${actplayer} must choose a Location Type to Wreck in an opponent's State (${remaining})"),
+            ],
+            any: [
+                _('${you} must choose a Location Type to Wreck in any State (${remaining})'),
+                _('${actplayer} must choose a Location Type to Wreck in any State (${remaining})'),
+            ],
+            remove: titles.remove,
+        };
+        const [mine, others] = (args.remaining > 1 ? titlesOfSeveral : titles)[args.scope];
+        this.game.bga.statusBar.setTitle(isActive ? mine : others, args);
     }
     onLeavingState() {
-        this.game.board.removeWreckTargets();
+        this.game.selection.removeWreckTargets();
     }
 }

@@ -4,7 +4,7 @@ import { getConnectionsSpendLexeme, getDeckLexeme, getDiscardLexeme, getRoundLex
 import { getPlayerBoard } from './playerPanels.js';
 import { aimAt, animated, Popup } from './popup.js';
 import { locationCard } from './tooltips.js';
-import { tplArrowUp, tplBoard, tplCollapsedText, tplConnection, tplDeckConnections, tplEye, tplHeader, tplKeepCard, tplWreckageToken, tplWreckTarget, } from './tpls.js';
+import { tplArrowUp, tplBoard, tplCollapsedText, tplConnection, tplDeckConnections, tplEye, tplHeader, tplKeepCard, tplWreckageToken, } from './tpls.js';
 export class Board {
     constructor(bga, model, tooltips) {
         this.bga = bga;
@@ -90,12 +90,6 @@ export class Board {
     placeWreckage(element, positions) {
         this.removeWreckage(element);
         positions.forEach((position) => place(tplWreckageToken({ position }), element));
-    }
-    addWreckTargets(element, positions) {
-        return positions.map((position) => place(tplWreckTarget({ position }), element));
-    }
-    removeWreckTargets() {
-        destroyAll('.wreckTarget');
     }
     addConnection(connection, destination) {
         if (connection === null) {

@@ -1,6 +1,7 @@
 import { Actions } from './actions.js';
-import { all, single } from './dom.js';
+import { all, byId, destroyAll, place, single } from './dom.js';
 import { Model } from './model.js';
+import { tplWreckTarget } from './tpls.js';
 
 function extractId(element: Element, prefix: 'location' | 'connection'): number {
     return parseInt(element.id.replace(`${prefix}_`, ''), 10);
@@ -77,6 +78,27 @@ export class Selection {
             this.selected(element);
             this.onClick(element, () => callback(element));
         });
+    }
+
+    /** A clickable area over each of those Type icons; their Locations are not greyed out */
+    wreckTargets(
+        locations: FsIdMap<number[]>,
+        callback: (locationId: number, position: number) => void,
+        className: 'selectable' | 'selected' = 'selectable',
+    ): void {
+        Object.entries(locations).forEach(([id, positions]) => {
+            const card = byId(`location_${id}`);
+            card.classList.remove('unselectable');
+            positions.forEach((position) => {
+                const target = place(tplWreckTarget({ position }), card);
+                this.mark(target, className);
+                this.onClick(target, () => callback(Number(id), position));
+            });
+        });
+    }
+
+    removeWreckTargets(): void {
+        destroyAll('.wreckTarget');
     }
 
     /** Clicking an allowed Location sends the action with its id; the others are greyed out */
