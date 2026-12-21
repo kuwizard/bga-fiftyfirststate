@@ -74,6 +74,11 @@ export class Board {
         this.placeWreckage(element, location.wreckedIcons ?? []);
         return element;
     }
+    renumber(oldId, location) {
+        this.tooltips.remove(`location_${oldId}`);
+        byId(`location_${oldId}`).id = `location_${location.id}`;
+        this.tooltips.location(location);
+    }
     setWreckage({ id, wreckedIcons }) {
         const element = document.getElementById(`location_${id}`);
         if (element)

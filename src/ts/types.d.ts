@@ -374,6 +374,12 @@ interface FsCardKeptArgs extends FsPlayerNotifArgs {
     location: FsLocation;
 }
 
+/** To the owner only, before ruinsAdded: the hand card that becomes those Ruins */
+interface FsHandCardRuinedArgs extends FsPlayerNotifArgs {
+    handId: number;
+    ruins: FsLocation;
+}
+
 interface FsRuinsAddedArgs extends FsPlayerNotifArgs {
     ruinsId: number;
 }
@@ -550,6 +556,7 @@ interface FsNotifications {
     resourcesLocationChanged: FsResourcesLocationChangedArgs;
     locationsDrawn: FsLocationsDrawnArgs;
     cardKept: FsCardKeptArgs;
+    handCardRuined: FsHandCardRuinedArgs;
     ruinsAdded: FsRuinsAddedArgs;
     deckChanged: FsDeckChangedArgs;
     locationPicked: FsLocationPickedArgs;

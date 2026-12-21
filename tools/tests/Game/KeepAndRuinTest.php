@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
+use Bga\Games\Fiftyfirststate\Models\Location;
 use BgaTools\Tests\Game\Checks\Watch;
 use PHPUnit\Framework\TestCase;
 
@@ -13,6 +15,8 @@ final class KeepAndRuinTest extends TestCase
     use PlaysTheGame;
 
     private const DRAWN = [CARD_CHURCH, CARD_ARENA, CARD_GUNSMITH];
+
+    private const MARKED = 400;
 
     private int $source;
 
@@ -100,10 +104,10 @@ final class KeepAndRuinTest extends TestCase
         });
         $score = $this->score(self::A);
 
-        $this->actAs(self::A, 'actChooseCardToRuin', ['id' => $held]);
+        $ruins = $this->ruinFromHand($held);
 
-        $this->assertContains($held, $this->board(self::A));
-        $this->assertTrue($this->h->read(fn() => Locations::get($held)->isRuined()));
+        $this->assertSame(CARD_MILITARY_DISTRICT, $this->cardType($ruins));
+        $this->assertTrue($this->h->read(fn() => Locations::get($ruins)->isRuined()));
         $this->assertSame($score + 1, $this->score(self::A));
         $this->assertSame('confirmTurnEnd', $this->state());
     }
@@ -128,17 +132,17 @@ final class KeepAndRuinTest extends TestCase
             $this->activate(CARD_ROBERT_THE_FIXER, ['gun' => 1], function () use ($card, &$held): void {
                 $held = $this->toHand(self::A, $card);
             });
-            $this->actAs(self::A, 'actChooseCardToRuin', ['id' => $held]);
+            $id = $this->ruinFromHand($held);
 
-            $ruins = function (int $viewer) use ($held): array {
+            $ruins = function (int $viewer) use ($id): array {
                 $row = $this->h->loadPage($viewer)['gamedatas']['players'][self::A]['locations']['feature'];
 
-                return array_values(array_filter($row, fn(array $location) => $location['id'] === $held))[0];
+                return array_values(array_filter($row, fn(array $location) => $location['id'] === $id))[0];
             };
             $this->assertArrayHasKey('name', $ruins(self::A));
             foreach ([self::B, Watch::SPECTATOR] as $viewer) {
                 $this->assertSame(
-                    ['id' => $held, 'isRuined' => true, 'isDefended' => false, 'wreckedIcons' => []],
+                    ['id' => $id, 'isRuined' => true, 'isDefended' => false, 'wreckedIcons' => []],
                     $ruins($viewer),
                 );
             }
@@ -164,7 +168,7 @@ final class KeepAndRuinTest extends TestCase
         $this->activate(CARD_ROBERT_THE_FIXER, ['gun' => 1], function () use (&$held): void {
             $held = $this->toHand(self::A, CARD_CLAY_PIT);
         });
-        $this->actAs(self::A, 'actChooseCardToRuin', ['id' => $held]);
+        $ruins = $this->ruinFromHand($held);
         $this->actAs(self::A, 'actConfirmTurnEnd');
         $this->actAs(self::B, 'actActionPass');
         $new = $this->toHand(self::A, CARD_CHURCH);
@@ -172,11 +176,92 @@ final class KeepAndRuinTest extends TestCase
 
         $this->actAs(self::A, 'actDevelop', ['resourceName' => 'devel']);
         $this->actAs(self::A, 'actDevelopChooseFromHand', ['id' => $new]);
-        $this->actAs(self::A, 'actDevelopChooseDestination', ['id' => $held]);
+        $sent = $this->actAs(self::A, 'actDevelopChooseDestination', ['id' => $ruins]);
 
         $this->assertContains($new, $this->board(self::A));
-        $this->assertContains($held, $this->cardsIn(LOCATION_DISCARD));
-        $this->assertFalse($this->h->read(fn() => Locations::get($held)->isRuined()));
+        $this->assertContains($ruins, $this->cardsIn(LOCATION_DISCARD));
+        $this->assertFalse($this->h->read(fn() => Locations::get($ruins)->isRuined()));
+        // Everybody is shown the front of the discarded card
+        $over = array_column(array_column(array_filter($sent, fn(array $n) => $n['player'] === null), 'args'), 'location2');
+        $this->assertSame([[$ruins, 'Clay Pit']], array_map(fn(Location $card) => [$card->getId(), $card->getName()], $over));
+        $top = $this->h->loadPage(self::B)['gamedatas']['discardLastLocation'];
+        $this->assertSame([$ruins, 'Clay Pit'], [$top['id'], $top['name']]);
+    }
+
+    /** Everybody may know the card's id from a Lookout pick: nothing public may link the Ruins to it. */
+    public function testOnlyTheOwnerIsToldWhichHandCardTheRuinsWas(): void
+    {
+        $this->activate(CARD_ROBERT_THE_FIXER, ['gun' => 1], $this->markCardInHand(...));
+
+        $sent = $this->actAs(self::A, 'actChooseCardToRuin', ['id' => self::MARKED]);
+
+        $named = [];
+        foreach ($sent as $n) {
+            // The state args' private part goes to the active player alone
+            unset($n['args']['args']['_private']);
+            if ($this->namesMarked($n)) {
+                $named[] = [$n['player'], $n['type']];
+            }
+        }
+        $this->assertSame([[self::A, 'handCardRuined']], $named);
+        $types = array_column($sent, 'type');
+        $this->assertLessThan(array_search('ruinsAdded', $types, true), array_search('handCardRuined', $types, true));
+        foreach ([self::A, self::B, Watch::SPECTATOR] as $viewer) {
+            $this->assertFalse($this->namesMarked($this->h->loadPage($viewer)), "{$viewer}'s page");
+        }
+        $flow = $this->h->read(fn() => [Globals::getStack(), Globals::getStackCtx()]);
+        $this->assertFalse($this->namesMarked($flow), 'the Stack');
+    }
+
+    public function testResetTurnPutsTheCardBackInTheHand(): void
+    {
+        $this->activate(CARD_ROBERT_THE_FIXER, ['gun' => 1], $this->markCardInHand(...));
+        $hand = $this->hand(self::A);
+        $board = $this->board(self::A);
+        $this->ruinFromHand(self::MARKED);
+
+        $this->actAs(self::A, 'actResetTurn');
+
+        $this->assertEqualsCanonicalizing($hand, $this->hand(self::A));
+        $this->assertEqualsCanonicalizing($board, $this->board(self::A));
+        $this->assertSame(CARD_CLAY_PIT, $this->cardType(self::MARKED));
+    }
+
+    public function testRuinsFromHandCannotBeRazed(): void
+    {
+        $this->activate(CARD_ROBERT_THE_FIXER, ['gun' => 1]);
+        $ruins = $this->ruinFromHand($this->hand(self::A)[0]);
+        $this->actAs(self::A, 'actConfirmTurnEnd');
+        $this->giveGoods(self::B, ['arrowRed' => 5]);
+
+        $locations = $this->h->loadPage(self::B)['args']['locations'] ?? [];
+        $this->assertArrayNotHasKey($ruins, $locations);
+        $this->assertActionRefused(self::B, 'actUseLocation', ['id' => $ruins], '');
+    }
+
+    /** A Clay Pit in A's hand, with an id that stands for nothing else in what is sent */
+    private function markCardInHand(): void
+    {
+        $held = $this->toHand(self::A, CARD_CLAY_PIT);
+        $this->arranged(fn() => Locations::DB()->update(['location_id' => self::MARKED], $held));
+    }
+
+    private function namesMarked(array $sent): bool
+    {
+        return preg_match('/\b' . self::MARKED . '\b/', json_encode($sent, JSON_THROW_ON_ERROR)) === 1;
+    }
+
+    /** @return int the id of the Ruins, a new one */
+    private function ruinFromHand(int $handId): int
+    {
+        $board = $this->board(self::A);
+        $this->actAs(self::A, 'actChooseCardToRuin', ['id' => $handId]);
+        $new = array_values(array_diff($this->board(self::A), $board));
+        $this->assertCount(1, $new);
+        $this->assertNotSame($handId, $new[0]);
+        $this->assertNotContains($handId, $this->hand(self::A));
+
+        return $new[0];
     }
 
     /** @param array<string, int> $goods */

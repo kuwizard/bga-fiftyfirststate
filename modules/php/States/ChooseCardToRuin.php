@@ -53,13 +53,13 @@ class ChooseCardToRuin extends GameState
         $player = Players::getActive();
         $this->game->checkOffered($id, $player->getHand()->getIds());
 
-        Locations::ruinFromHand($id, $player->getId());
+        $ruinsId = Locations::ruinFromHand($id, $player->getId());
         // Counted after the Ruins is placed (WR p.3)
         $points = $player->countTypesAbove(self::TYPE_THRESHOLD);
         if ($points > 0) {
             $player->increaseResource(RESOURCE_VP, $points);
         }
-        Notifications::ruinsAdded($player, $id, Locations::get(Stack::getCtx()['source']), $points);
+        Notifications::ruinsAdded($player, $id, Locations::get($ruinsId), Locations::get(Stack::getCtx()['source']), $points);
         Notifications::resourcesChanged($player, $player->getResourcesWithNames([RESOURCE_CARD, RESOURCE_VP]));
         if (Globals::getLastRoundNotify()) {
             Globals::setLastRoundNotify(false);

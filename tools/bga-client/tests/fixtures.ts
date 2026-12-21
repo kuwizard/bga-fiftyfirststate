@@ -120,7 +120,11 @@ export class PlayerTab {
             if (running.length > 0) return `${running.length} animation(s)`;
 
             return null;
-        }, lastPacket);
+        }, lastPacket).catch((error: Error) => {
+            // Reset turn reloads every page
+            if (error.message.includes('Execution context was destroyed')) return 'the page to reload';
+            throw error;
+        });
 
         return busy === null ? null : `player ${this.playerId}: ${busy}`;
     }

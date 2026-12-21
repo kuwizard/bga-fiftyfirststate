@@ -63,14 +63,42 @@ test('Robert: the Ruins shows its front to nobody else', async ({ table }) => {
     await player.click(player.game.locator(`#location_${card}`));
     await table.idle();
 
+    // The Ruins has an id of its own: the card's old one is nowhere, and only its owner has a tooltip on it
+    const ruinsId = await player.game.locator(`#faction_${a} .feature .location.back`).getAttribute('id');
+    expect(ruinsId).not.toBe(`location_${card}`);
+    // removeTooltip() leaves the destroyed one in the list
+    const tooltips = (tab: typeof player) =>
+        tab.frame.evaluate(
+            (ids) => ids.map((id) => {
+                const tooltip = (window as any).gameui.tooltips[id];
+                return tooltip !== undefined && !tooltip._destroyed;
+            }),
+            [`location_${card}`, ruinsId!],
+        );
+    expect(await tooltips(player)).toEqual([false, true]);
+    expect(await tooltips(other)).toEqual([false, false]);
     for (const tab of [player, other]) {
-        await expect(tab.game.locator(`#faction_${a} .feature #location_${card}.back`)).toHaveCount(1);
+        await expect(tab.game.locator(`#location_${card}`)).toHaveCount(0);
+        await expect(tab.game.locator(`#faction_${a} .feature #${ruinsId}.back`)).toHaveCount(1);
         await expect(tab.game.locator('#logs')).toContainText('adds a card from hand to their State as Ruins');
     }
-    await expect(other.game.locator(`#location_${card}[data-hidden]`)).toHaveCount(1);
+    await expect(other.game.locator(`#${ruinsId}[data-hidden]`)).toHaveCount(1);
+    // Reset turn: the card is back in the hand under its old id, and can be picked again
+    await player.click('Reset turn');
+    await table.idle();
+    await expect(player.game.locator(`#handLocations #location_${card}:not(.back)`)).toHaveCount(1);
+    for (const tab of [player, other]) {
+        await expect(tab.game.locator(`#${ruinsId}`)).toHaveCount(0);
+    }
+    expect((await tooltips(player))[0]).toBe(true);
+    await player.click(player.game.locator(`#location_${robert}`));
+    await table.idle();
+    await player.click(player.game.locator(`#location_${card}`));
+    await table.idle();
+    await expect(player.game.locator(`#faction_${a} .feature #${ruinsId}.back`)).toHaveCount(1);
     // F5: still hidden from the other player, and still in the same row
     await other.reload();
-    await expect(other.game.locator(`#faction_${a} .feature #location_${card}[data-hidden]`)).toHaveCount(1);
+    await expect(other.game.locator(`#faction_${a} .feature #${ruinsId}[data-hidden]`)).toHaveCount(1);
 
     // Developed over: its front is seen in the discard pile
     await player.click('End turn');
@@ -79,10 +107,10 @@ test('Robert: the Ruins shows its front to nobody else', async ({ table }) => {
     if (await confirm.isVisible()) await other.click(confirm);
     await player.click(player.game.locator('#buttonDevelopbrick'));
     await player.click(player.game.locator(`#handLocations #location_${church}`));
-    await player.click(player.game.locator(`#faction_${a} #location_${card}`));
-    const sprite = await player.game.locator(`#location_${card} .locationImage`).getAttribute('data-sprite');
+    await player.click(player.game.locator(`#faction_${a} #${ruinsId}`));
+    const sprite = await player.game.locator(`#${ruinsId} .locationImage`).getAttribute('data-sprite');
     for (const tab of [player, other]) {
-        const discarded = tab.game.locator(`#discard #location_${card}:not(.back)`);
+        const discarded = tab.game.locator(`#discard #${ruinsId}:not(.back)`);
         await expect(discarded).toHaveCount(1);
         await expect(discarded.locator('.locationImage')).toHaveAttribute('data-sprite', sprite!);
     }

@@ -198,6 +198,10 @@ final class Validate
         foreach ($locations as $row) {
             $id = (int) $row['location_id'];
             $byId[$id] = $row;
+            // `activatorId` is a Location below it and a faction from it on
+            if ($id >= FACTION_NEW_YORK) {
+                $failures[] = "Location {$id} has the id of a faction";
+            }
             $onBoard = str_starts_with($row['location_location'], LOCATION_BOARD . '_');
             foreach (['is_defended', 'is_ruined'] as $flag) {
                 $allowed = $flag === 'is_ruined' ? [0, 1, Locations::RUINED_FROM_HAND] : [0, 1];

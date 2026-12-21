@@ -107,6 +107,13 @@ export class Board {
         return element;
     }
 
+    /** The card on the table has got a new id: its element and tooltip go by that one from now on */
+    renumber(oldId: number, location: FsLocation): void {
+        this.tooltips.remove(`location_${oldId}`);
+        byId(`location_${oldId}`).id = `location_${location.id}`;
+        this.tooltips.location(location);
+    }
+
     /** Redraws the Wreckage tokens of a Location that is on the table */
     setWreckage({ id, wreckedIcons }: FsLocation): void {
         const element = document.getElementById(`location_${id}`);

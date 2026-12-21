@@ -392,11 +392,18 @@ class Locations extends Pieces
         self::updateWhereLocationId(['is_ruined' => 1, 'wrecked_icons' => 0], $location->getId());
     }
 
-    /** WR p.3: a hand card put face down into the State */
-    public static function ruinFromHand(int $locationId, int $pId): void
+    /**
+     * WR p.3: a hand card put face down into the State. It gets an id nobody has seen: a Lookout pick
+     * or an earlier discard has shown everybody the old one with the card's name.
+     * @return int the new id
+     */
+    public static function ruinFromHand(int $locationId, int $pId): int
     {
         self::move($locationId, [LOCATION_BOARD, $pId]);
-        self::updateWhereLocationId(['is_ruined' => self::RUINED_FROM_HAND], $locationId);
+        $ruinsId = self::DB()->max('location_id') + 1;
+        self::updateWhereLocationId(['location_id' => $ruinsId, 'is_ruined' => self::RUINED_FROM_HAND], $locationId);
+
+        return $ruinsId;
     }
 
     public static function unruin(Location $location): void

@@ -147,6 +147,10 @@ export class Game {
         return this.board.keepCard(args);
     }
 
+    notif_handCardRuined(args: FsNotifications['handCardRuined']): void {
+        this.board.renumber(args.handId, args.ruins);
+    }
+
     notif_ruinsAdded(args: FsNotifications['ruinsAdded']): void {
         this.factions.addRuins(args);
     }

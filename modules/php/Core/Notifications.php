@@ -82,15 +82,20 @@ class Notifications
         ]);
     }
 
-    /** The card itself is not named: it lies face down, and nobody else has seen it */
-    public static function ruinsAdded(Player $player, int $ruinsId, Location $source, int $points): void
+    /** The card itself is not named: it lies face down. Which hand card it was goes to its owner only, and first */
+    public static function ruinsAdded(Player $player, int $handId, Location $ruins, Location $source, int $points): void
     {
+        self::notify($player, 'handCardRuined', '', [
+            'player' => $player,
+            'handId' => $handId,
+            'ruins' => $ruins->getFullData(),
+        ]);
         $msg = $points > 0
             ? clienttranslate('${player_name} adds a card from hand to their State as Ruins with ${from} and gains ${resourcesList}')
             : clienttranslate('${player_name} adds a card from hand to their State as Ruins with ${from}');
         self::notifyAll('ruinsAdded', $msg, [
             'player' => $player,
-            'ruinsId' => $ruinsId,
+            'ruinsId' => $ruins->getId(),
             'from' => $source->getName(),
             'fromLocation' => $source,
             'resourcesList' => ResourcesHelper::getResourceNames(array_fill(0, $points, RESOURCE_VP)),

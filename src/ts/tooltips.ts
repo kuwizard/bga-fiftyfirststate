@@ -47,6 +47,10 @@ export class Tooltips {
         this.bga.gameui.addTooltipHtml(id, html);
     }
 
+    remove(id: string): void {
+        this.bga.gameui.removeTooltip(id);
+    }
+
     action(id: string, html: string): void {
         this.bga.gameui.addTooltip(id, '', html);
     }
