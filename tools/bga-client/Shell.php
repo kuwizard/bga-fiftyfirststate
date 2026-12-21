@@ -20,7 +20,8 @@ use BgaTools\Harness\Jsonc;
  *   plus the keys BGA's framework adds to `getAllDatas()` itself;
  * - the preferences are `$playerId`'s own ({@see Prefs}), not the capturing
  *   Studio user's;
- * - BGA's "Go to next table" button, which leads to the Studio lobby, is hidden.
+ * - BGA's "Go to next table" button, which leads to the Studio lobby, is hidden;
+ * - the frame draws its own top bar (logo to the start page, preferences menu), see {@see useFrameTopbar()}.
  *
  * See tools/README.md, "The BGA client in a browser".
  */
@@ -48,6 +49,7 @@ final class Shell
         $html = $this->neutralizeConfig($html);
         $html = $this->replaceSetup($html, $playerId);
         $html = $this->hideMainSiteButtons($html);
+        $html = $this->useFrameTopbar($html);
 
         return $html;
     }
@@ -60,6 +62,19 @@ final class Shell
     private function hideMainSiteButtons(string $html): string
     {
         return str_replace('</head>', "<style>#gotonexttable_wrap { display: none !important; }</style>\n</head>", $html);
+    }
+
+    /**
+     * On Studio the top bar (BGA logo, the menu with the preferences) is the main site's, drawn
+     * around the frame (`ingame_topbar`). There is no main site here, so the flag goes down and
+     * the frame draws its own bar, the one BGA's pages without a main site use. Its logo leads
+     * to the start page, in place of Studio's table page.
+     */
+    private function useFrameTopbar(string $html): string
+    {
+        $html = str_replace("flags['ingame_topbar']=true", "flags['ingame_topbar']=false", $html);
+
+        return preg_replace('#(<a id="logoicon(?:_inprogress)?"[^>]*?href=")[^"]*(")#', '$1/$2', $html);
     }
 
     private function rewriteUrls(string $html): string
