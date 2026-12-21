@@ -35,14 +35,14 @@ class DevelopChooseDestination extends GameState
         $locationToBuildId = Stack::getCtx()['newLocationId'];
         $locationToBuild = Locations::get($locationToBuildId);
         $player = Players::getActive();
-        $isToBuildVoid = in_array(ICON_VOID, $locationToBuild->getIcons());
-        if (ResourcesHelper::getResourceType(Stack::getCtx()['resource']) === RESOURCE_DEVELOPMENT || $isToBuildVoid) {
+        $isToBuildTypeless = $locationToBuild->isTypeless();
+        if (ResourcesHelper::getResourceType(Stack::getCtx()['resource']) === RESOURCE_DEVELOPMENT || $isToBuildTypeless) {
             $possibleDestinations = $player->getBoard(true);
         } else {
             $possibleDestinations = $player->getBoard(true)->filter(
                 function (Location $location) use ($locationToBuild) {
                     return $location->isRuined()
-                        || in_array(ICON_VOID, $location->getIcons())
+                        || $location->isTypeless()
                         || !empty(array_intersect($location->getIcons(), $locationToBuild->getIcons()));
                 }
             );

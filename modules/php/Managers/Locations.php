@@ -285,6 +285,8 @@ class Locations extends Pieces
         foreach ($cardIds as $cardId) {
             self::insertOnTop($cardId, LOCATION_DISCARD);
             self::removeDefence($cardId);
+            // WR p.2: a replaced Location returns its Wreckage tokens to the supply
+            self::setWreckedIcons($cardId, 0);
         }
     }
 

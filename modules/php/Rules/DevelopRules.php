@@ -16,10 +16,10 @@ class DevelopRules
         $isRuins = !$board->filter(function (Location $location) {
             return $location->isRuined();
         })->empty();
-        $isVoidIconOnBoard = !$board->filter(function (Location $location) {
-            return in_array(ICON_VOID, $location->getIcons());
+        $isTypelessOnBoard = !$board->filter(function (Location $location) {
+            return $location->isTypeless();
         })->empty();
-        if ($resource === RESOURCE_DEVELOPMENT || $isRuins || $isVoidIconOnBoard) {
+        if ($resource === RESOURCE_DEVELOPMENT || $isRuins || $isTypelessOnBoard) {
             $possibleHandLocations = $player->getHand();
         } else {
             $possibleHandLocations = $player->getHand()->filter(function (Location $location) use ($board) {
@@ -28,8 +28,7 @@ class DevelopRules
                     return $location->getIcons();
                 })->toArray()
                 );
-                $locationIsVoid = in_array(ICON_VOID, $location->getIcons());
-                return !empty(array_intersect($location->getIcons(), $iconsOnBoard)) || $locationIsVoid;
+                return !empty(array_intersect($location->getIcons(), $iconsOnBoard)) || $location->isTypeless();
             });
         }
         return $possibleHandLocations;

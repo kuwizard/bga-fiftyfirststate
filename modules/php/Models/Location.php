@@ -115,10 +115,16 @@ class Location implements \JsonSerializable
         return $this->buildingBonus;
     }
 
-    /** @return int[] */
+    /** @return int[] the Types the card has now: a Wrecked one is gone for every purpose (WR p.1) */
     public function getIcons(): array
     {
-        return $this->icons;
+        return array_values(array_diff_key($this->getPrintedIcons(), array_flip($this->getWreckedPositions())));
+    }
+
+    /** Printed without a Type, or every Type Wrecked: any Type matches it when Developing (WR p.1, p.3). */
+    public function isTypeless(): bool
+    {
+        return array_diff($this->getIcons(), [ICON_VOID]) === [];
     }
 
     /** @return int[] the Type icons on the card face, wrecked ones included */
