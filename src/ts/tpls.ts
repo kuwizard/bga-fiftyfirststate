@@ -72,7 +72,22 @@ export const tplPlayerBoard = ({ pId, card, iron, gun, fuel, brick, arrowGrey, a
         </div>
     </div>`;
 
+/** The Virtual Player's: it has no Goods to show */
+export const tplVirtualPlayerPanel = (): string => `<div class="playerResourcesWrapper"><div class="cardsAndStuff"></div></div>`;
+
 export const tplBoard = (): string => `<div id="board"><div id="toTop"></div></div>`;
+
+const tplNameAndCards = (): string => `<div class="nameCardsWrapper">
+            <div class="name"></div>
+            <div class="cards">
+                <div class="production cardsBlock"></div>
+                <div class="feature cardsBlock"></div>
+                <div class="actions cardsBlock"></div>
+            </div>
+        </div>`;
+
+/** The Virtual Player's State: it has no Faction board */
+export const tplVirtualPlayerBoard = ({ id }: { id: number }): string => `<div id="faction_${id}" class="factionBoard">${tplNameAndCards()}</div>`;
 
 export const tplFactionBoard = ({ id, faction }: { id: string | number; faction: string | number }): string => `
     <div id="faction_${id}" class="factionBoard">
@@ -89,14 +104,7 @@ export const tplFactionBoard = ({ id, faction }: { id: string | number; faction:
                 <div id="spendWorkersArea_${id}" class="spendWorkersArea"></div>
             </div>
         </div>
-        <div class="nameCardsWrapper">
-            <div class="name"></div>
-            <div class="cards">
-                <div class="production cardsBlock"></div>
-                <div class="feature cardsBlock"></div>
-                <div class="actions cardsBlock"></div>
-            </div>
-        </div>
+        ${tplNameAndCards()}
     </div>
     `;
 

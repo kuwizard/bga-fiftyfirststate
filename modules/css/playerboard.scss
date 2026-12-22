@@ -101,6 +101,11 @@ $resources: (
   }
 }
 
+// The solo opponent's avatar, in BGA's own panel for an automata
+.virtualPlayerIcon {
+  background: url(img/back.jpg) center / cover;
+}
+
 #firstPlayer {
   background-image: url(img/firstplayer.png);
   background-size: 100% 100%;

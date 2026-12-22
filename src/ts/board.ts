@@ -265,6 +265,18 @@ export class Board {
         }
     }
 
+    /** From the Lookout or the deck to its State. The next notification waits, so that cards arrive one by one */
+    async giveToVirtualPlayer(args: FsVirtualPlayerGetsLocationArgs): Promise<void> {
+        const { player_id, location, factionRow, source, deckCount } = args;
+        await waitForDisappearance('.moving');
+        if (source === 'lookout') await this.lookoutShown;
+        const card =
+            document.getElementById(`location_${location.id}`) ?? this.addLocation(location, byId('deckBlock'), true);
+        this.setDeckCount(deckCount);
+        await slide(this.bga, card, single(`#faction_${player_id} .${factionRow}`), { phantomEnd: true });
+        this.updateOverlap();
+    }
+
     reshuffle({ deckCount, discardCount }: FsLocationsReshuffleArgs): void {
         this.setDeckCount(deckCount);
         this.setDiscardCount(discardCount);

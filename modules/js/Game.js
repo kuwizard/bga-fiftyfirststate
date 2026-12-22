@@ -140,6 +140,9 @@ export class Game {
     notif_locationPicked(args) {
         this.board.pickLocation(args);
     }
+    notif_virtualPlayerGetsLocation(args) {
+        return this.board.giveToVirtualPlayer(args);
+    }
     notif_resourcesSpentFaction(args) {
         this.factions.spendOnFactionAction(args.player_id, args.order, args.resources);
     }

@@ -118,8 +118,12 @@ interface FsGamedatas extends Gamedatas<FsPlayer> {
     virtualPlayer: FsVirtualPlayer | null;
 }
 
-/** The solo opponent, who is not in `players` */
+/** The solo opponent, whom PHP does not list in `players`: see Panels.addVirtualPlayer() */
 interface FsVirtualPlayer {
+    /** Always 0 */
+    id: number;
+    name: string;
+    color: string;
     /** The value of the "Solo opponent" table option */
     opponent: number;
     score: number;
@@ -399,6 +403,14 @@ interface FsRuinsAddedArgs extends FsPlayerNotifArgs {
     ruinsId: number;
 }
 
+interface FsVirtualPlayerGetsLocationArgs extends FsPlayerNotifArgs {
+    location: FsLocation;
+    locationName: string;
+    factionRow: FsFactionRow;
+    source: 'lookout' | 'deck';
+    deckCount: number;
+}
+
 interface FsResourcesSpentFactionArgs extends FsPlayerNotifArgs {
     /** Faction action number */
     order: number;
@@ -586,6 +598,7 @@ interface FsNotifications {
     ruinsAdded: FsRuinsAddedArgs;
     deckChanged: FsDeckChangedArgs;
     locationPicked: FsLocationPickedArgs;
+    virtualPlayerGetsLocation: FsVirtualPlayerGetsLocationArgs;
     resourcesSpentFaction: FsResourcesSpentFactionArgs;
     locationBuilt: FsLocationBuiltArgs;
     locationDealMade: FsLocationDealMadeArgs;

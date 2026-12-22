@@ -11,6 +11,7 @@ use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
 
 class PhaseOneLookoutSetup extends GameState
 {
@@ -33,6 +34,10 @@ class PhaseOneLookoutSetup extends GameState
     {
         Connections::flipForNewRound();
         Notifications::newConnections(Connections::getBothAvailable()->toArray());
+        if (Players::isSolo()) {
+            $this->setupSolo();
+            return;
+        }
         $firstPlayer = Players::get(Globals::getFirstPlayerId());
         $players = Players::getPlayerIdsSortedByNo($firstPlayer);
         Stack::insertOnTop(ST_PHASE_ONE_LOOKOUT_DISCARD);
@@ -45,5 +50,17 @@ class PhaseOneLookoutSetup extends GameState
             Stack::insertOnTop(ST_PHASE_ONE_LOOKOUT_CHOOSE, ['pId' => $pId]);
         }
         Stack::insertOnTopAndFinish(ST_PHASE_ONE_LOOKOUT_DRAW, ['amount' => count($players) + 1]);
+    }
+
+    /** RB p.13, steps 2-7: one draw of 4 cards, which the player and the Virtual Player share */
+    private function setupSolo(): void
+    {
+        $pId = Globals::getFirstPlayerId();
+        Stack::insertOnTop(ST_PHASE_ONE_LOOKOUT_VIRTUAL_PLAYER, ['fromDeck' => VirtualPlayer::getLookoutDraw()]);
+        for ($i = 0; $i < 2; $i++) {
+            Stack::insertOnTop(ST_PHASE_ONE_LOOKOUT_VIRTUAL_PLAYER);
+            Stack::insertOnTop(ST_PHASE_ONE_LOOKOUT_CHOOSE, ['pId' => $pId]);
+        }
+        Stack::insertOnTopAndFinish(ST_PHASE_ONE_LOOKOUT_DRAW, ['amount' => 4]);
     }
 }

@@ -1,6 +1,6 @@
 import { slide, wait } from './anim.js';
 import { all, byId, place, single, waitForDisappearance } from './dom.js';
-import { tplFirstPlayer, tplKeyhole, tplPlayerBoard } from './tpls.js';
+import { tplFirstPlayer, tplKeyhole, tplPlayerBoard, tplVirtualPlayerPanel } from './tpls.js';
 export function getPlayerBoard(bga, playerId) {
     return bga.playerPanels.getElement(playerId).closest('.player-board');
 }
@@ -20,6 +20,19 @@ export class Panels {
     }
     create() {
         this.model.orderedPlayers().forEach((player) => this.addPlayer(player));
+        if (this.model.data.virtualPlayer)
+            this.addVirtualPlayer(this.model.data.virtualPlayer);
+    }
+    addVirtualPlayer({ id, name, color, score }) {
+        this.bga.playerPanels.addAutomataPlayerPanel(id, _(name), { color, score, iconClass: 'virtualPlayerIcon' });
+        this.model.data.players[id] = { id, name: _(name), color };
+        const panel = place(tplVirtualPlayerPanel(), this.bga.playerPanels.getElement(id));
+        this.addKeyhole(id, single('.cardsAndStuff', panel));
+    }
+    addKeyhole(playerId, parent) {
+        place(tplKeyhole({ pId: playerId }), parent).addEventListener('click', () => {
+            single(`#faction_${playerId}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
     }
     addPlayer(player) {
         this.setPassed(player.id, player.passed);
@@ -45,10 +58,7 @@ export class Panels {
             });
         }
         else {
-            const keyhole = place(tplKeyhole({ pId: player.id }), single('.cardsAndStuff', panel));
-            keyhole.addEventListener('click', () => {
-                single(`#faction_${player.id}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
-            });
+            this.addKeyhole(player.id, single('.cardsAndStuff', panel));
         }
         if (player.isFirst) {
             place(tplFirstPlayer(), single('.firstPlayerWrapper', panel));

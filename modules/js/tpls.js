@@ -71,7 +71,17 @@ export const tplPlayerBoard = ({ pId, card, iron, gun, fuel, brick, arrowGrey, a
             </div>
         </div>
     </div>`;
+export const tplVirtualPlayerPanel = () => `<div class="playerResourcesWrapper"><div class="cardsAndStuff"></div></div>`;
 export const tplBoard = () => `<div id="board"><div id="toTop"></div></div>`;
+const tplNameAndCards = () => `<div class="nameCardsWrapper">
+            <div class="name"></div>
+            <div class="cards">
+                <div class="production cardsBlock"></div>
+                <div class="feature cardsBlock"></div>
+                <div class="actions cardsBlock"></div>
+            </div>
+        </div>`;
+export const tplVirtualPlayerBoard = ({ id }) => `<div id="faction_${id}" class="factionBoard">${tplNameAndCards()}</div>`;
 export const tplFactionBoard = ({ id, faction }) => `
     <div id="faction_${id}" class="factionBoard">
         <div class="factionWrapper">
@@ -87,14 +97,7 @@ export const tplFactionBoard = ({ id, faction }) => `
                 <div id="spendWorkersArea_${id}" class="spendWorkersArea"></div>
             </div>
         </div>
-        <div class="nameCardsWrapper">
-            <div class="name"></div>
-            <div class="cards">
-                <div class="production cardsBlock"></div>
-                <div class="feature cardsBlock"></div>
-                <div class="actions cardsBlock"></div>
-            </div>
-        </div>
+        ${tplNameAndCards()}
     </div>
     `;
 export const tplLocation = ({ additionalClass, id, expansionClass, sprite }) => `<div class="locationWrapper location${additionalClass}" id="location_${id}">

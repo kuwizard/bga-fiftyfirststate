@@ -1,7 +1,7 @@
 import { slide, wait } from './anim.js';
 import { all, byId, place, single, waitForDisappearance } from './dom.js';
 import { Model } from './model.js';
-import { tplFirstPlayer, tplKeyhole, tplPlayerBoard } from './tpls.js';
+import { tplFirstPlayer, tplKeyhole, tplPlayerBoard, tplVirtualPlayerPanel } from './tpls.js';
 
 type Counters = Record<string, Counter>;
 
@@ -30,6 +30,22 @@ export class Panels {
 
     create(): void {
         this.model.orderedPlayers().forEach((player) => this.addPlayer(player));
+        if (this.model.data.virtualPlayer) this.addVirtualPlayer(this.model.data.virtualPlayer);
+    }
+
+    /** BGA's own panel for an automata, whose score counter then works as a player's */
+    private addVirtualPlayer({ id, name, color, score }: FsVirtualPlayer): void {
+        this.bga.playerPanels.addAutomataPlayerPanel(id, _(name), { color, score, iconClass: 'virtualPlayerIcon' });
+        // BGA looks the names in the log up here. Only now: it makes a panel for everyone in it at the start
+        this.model.data.players[id] = { id, name: _(name), color } as FsPlayer;
+        const panel = place(tplVirtualPlayerPanel(), this.bga.playerPanels.getElement(id));
+        this.addKeyhole(id, single('.cardsAndStuff', panel));
+    }
+
+    private addKeyhole(playerId: number, parent: HTMLElement): void {
+        place(tplKeyhole({ pId: playerId }), parent).addEventListener('click', () => {
+            single(`#faction_${playerId}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
     }
 
     private addPlayer(player: FsPlayer): void {
@@ -55,10 +71,7 @@ export class Panels {
                 this.scrollPending = true;
             });
         } else {
-            const keyhole = place(tplKeyhole({ pId: player.id }), single('.cardsAndStuff', panel));
-            keyhole.addEventListener('click', () => {
-                single(`#faction_${player.id}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
-            });
+            this.addKeyhole(player.id, single('.cardsAndStuff', panel));
         }
         if (player.isFirst) {
             place(tplFirstPlayer(), single('.firstPlayerWrapper', panel));

@@ -10,12 +10,15 @@ export class Model {
         return this.data.players[playerId];
     }
     get playerCount() {
-        return Object.keys(this.data.players).length;
+        return this.realPlayers().length;
+    }
+    realPlayers() {
+        return Object.values(this.data.players).filter((player) => player.id !== this.data.virtualPlayer?.id);
     }
     orderedPlayers() {
         const playerIds = this.data.playerorder.length === this.playerCount
             ? this.data.playerorder
-            : Object.values(this.data.players)
+            : this.realPlayers()
                 .sort((a, b) => a.no - b.no)
                 .map((player) => player.id);
         return playerIds.map((playerId) => this.player(Number(playerId)));

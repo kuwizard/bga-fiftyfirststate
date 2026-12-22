@@ -10,7 +10,7 @@ import {
 import { Model } from './model.js';
 import { getPlayerBoard } from './playerPanels.js';
 import { Tooltips } from './tooltips.js';
-import { tplFactionBoard, tplResourceBlock, tplResourceIcon } from './tpls.js';
+import { tplFactionBoard, tplResourceBlock, tplResourceIcon, tplVirtualPlayerBoard } from './tpls.js';
 
 const PREFERENCE_SCROLLABLE = 402;
 const SCROLLABLE_DISABLED = 0;
@@ -41,21 +41,29 @@ export class FactionBoards {
 
     create(): void {
         this.model.orderedPlayers().forEach((player) => this.addPlayer(player));
+        const { virtualPlayer } = this.model.data;
+        if (virtualPlayer) {
+            this.addNameAndLocations(place(tplVirtualPlayerBoard(virtualPlayer), byId('board')), virtualPlayer);
+        }
+    }
+
+    private addNameAndLocations(element: HTMLElement, { id, locations }: FsPlayer | FsVirtualPlayer): void {
+        single('.name', element).insertAdjacentHTML('beforeend', this.model.coloredPlayerName(id));
+        ROWS.forEach((row) => {
+            locations[row].forEach((location) => {
+                this.board.addLocation(location, single(`.${row}`, element));
+                if (location.isDefended) this.placeResourcesOnLocation(location.id, ['defence']);
+                if (location.resources) this.placeResourcesOnLocation(location.id, location.resources);
+            });
+        });
     }
 
     private addPlayer(player: FsPlayer): void {
         const faction = sprite(player.faction, player.factionSide);
         const element = place(tplFactionBoard({ id: player.id, faction }), byId('board'));
-        single('.name', element).insertAdjacentHTML('beforeend', this.model.coloredPlayerName(player.id));
+        this.addNameAndLocations(element, player);
         (Object.entries(player.dealsResources) as [FsResourceName, number][]).forEach(([resource, amount]) => {
             this.addDeals(player.id, resource, amount);
-        });
-        ROWS.forEach((row) => {
-            player.locations[row].forEach((location) => {
-                this.board.addLocation(location, single(`.${row}`, element));
-                if (location.isDefended) this.placeResourcesOnLocation(location.id, ['defence']);
-                if (location.resources) this.placeResourcesOnLocation(location.id, location.resources);
-            });
         });
         Object.entries(player.usedFactionActions).forEach(([order, resources]) => {
             this.spendOnFactionAction(player.id, Number(order), Object.values(resources as FsPhpArray<FsResourceName>));

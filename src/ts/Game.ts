@@ -165,6 +165,10 @@ export class Game {
         this.board.pickLocation(args);
     }
 
+    notif_virtualPlayerGetsLocation(args: FsNotifications['virtualPlayerGetsLocation']): Promise<void> {
+        return this.board.giveToVirtualPlayer(args);
+    }
+
     notif_resourcesSpentFaction(args: FsNotifications['resourcesSpentFaction']): void {
         this.factions.spendOnFactionAction(args.player_id, args.order, args.resources);
     }

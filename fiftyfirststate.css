@@ -80,6 +80,10 @@
   display: none;
 }
 
+.virtualPlayerIcon {
+  background: url(img/back.jpg) center/cover;
+}
+
 #firstPlayer {
   background-image: url(img/firstplayer.png);
   background-size: 100% 100%;

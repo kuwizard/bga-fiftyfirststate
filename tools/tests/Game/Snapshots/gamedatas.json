@@ -172,6 +172,8 @@
     "round": "int",
     "virtualPlayer": {
         "|": "null",
+        "color": "string",
+        "id": "int",
         "locations": {
             "actions": "[]",
             "feature": "[]",
@@ -196,6 +198,7 @@
                 }
             }
         },
+        "name": "string",
         "opponent": "int",
         "passed": "bool",
         "piles": {

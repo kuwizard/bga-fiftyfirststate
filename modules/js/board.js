@@ -204,6 +204,16 @@ export class Board {
             }
         }
     }
+    async giveToVirtualPlayer(args) {
+        const { player_id, location, factionRow, source, deckCount } = args;
+        await waitForDisappearance('.moving');
+        if (source === 'lookout')
+            await this.lookoutShown;
+        const card = document.getElementById(`location_${location.id}`) ?? this.addLocation(location, byId('deckBlock'), true);
+        this.setDeckCount(deckCount);
+        await slide(this.bga, card, single(`#faction_${player_id} .${factionRow}`), { phantomEnd: true });
+        this.updateOverlap();
+    }
     reshuffle({ deckCount, discardCount }) {
         this.setDeckCount(deckCount);
         this.setDiscardCount(discardCount);

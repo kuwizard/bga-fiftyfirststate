@@ -14,14 +14,19 @@ export class Model {
     }
 
     get playerCount(): number {
-        return Object.keys(this.data.players).length;
+        return this.realPlayers().length;
+    }
+
+    /** Without the Virtual Player, who is in `players` for its name and color only */
+    private realPlayers(): FsPlayer[] {
+        return Object.values(this.data.players).filter((player) => player.id !== this.data.virtualPlayer?.id);
     }
 
     orderedPlayers(): FsPlayer[] {
         const playerIds =
             this.data.playerorder.length === this.playerCount
                 ? this.data.playerorder
-                : Object.values(this.data.players)
+                : this.realPlayers()
                       .sort((a, b) => a.no - b.no)
                       .map((player) => player.id);
         return playerIds.map((playerId) => this.player(Number(playerId)));

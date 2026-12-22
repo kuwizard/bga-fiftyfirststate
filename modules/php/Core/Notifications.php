@@ -11,6 +11,7 @@ use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Models\Connection;
 use Bga\Games\Fiftyfirststate\Models\Location;
 use Bga\Games\Fiftyfirststate\Models\Player;
+use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
 
 class Notifications
 {
@@ -113,6 +114,25 @@ class Notifications
             'i18n' => ['locationName'],
         ];
         self::notifyAll('locationPicked', clienttranslate('${player_name} picks a Location ${locationName}'), $resources);
+    }
+
+    /** @param string $source 'lookout' or 'deck' */
+    public static function virtualPlayerGetsLocation(Location $location, string $source, bool $isRandom = false): void
+    {
+        $msg = match (true) {
+            $source === 'deck' => clienttranslate('${player_name} gets ${locationName} from the deck'),
+            $isRandom => clienttranslate('${player_name} gets ${locationName}, picked at random'),
+            default => clienttranslate('${player_name} gets ${locationName}, the last Location left'),
+        };
+        self::notifyAll('virtualPlayerGetsLocation', $msg, [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'player_name' => VirtualPlayer::getName(),
+            'location' => $location,
+            'factionRow' => $location->getFactionRow(),
+            'source' => $source,
+            'deckCount' => Locations::countInLocation(LOCATION_DECK),
+            'i18n' => ['player_name', 'locationName'],
+        ]);
     }
 
     public static function resourcesSpentFaction(Player $player, $resources, $order): void

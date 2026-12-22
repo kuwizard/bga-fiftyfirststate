@@ -2,7 +2,7 @@ import { addTemporaryClass, slide } from './anim.js';
 import { all, byId, destroyAll, place, single, waitForDisappearance } from './dom.js';
 import { getFactionActionLexeme, getFeatureAreaLexeme, getWorkersActionLexeme, withResourceIcons, } from './lexemes.js';
 import { getPlayerBoard } from './playerPanels.js';
-import { tplFactionBoard, tplResourceBlock, tplResourceIcon } from './tpls.js';
+import { tplFactionBoard, tplResourceBlock, tplResourceIcon, tplVirtualPlayerBoard } from './tpls.js';
 const PREFERENCE_SCROLLABLE = 402;
 const SCROLLABLE_DISABLED = 0;
 const ROWS = ['production', 'feature', 'actions'];
@@ -26,22 +26,29 @@ export class FactionBoards {
     }
     create() {
         this.model.orderedPlayers().forEach((player) => this.addPlayer(player));
+        const { virtualPlayer } = this.model.data;
+        if (virtualPlayer) {
+            this.addNameAndLocations(place(tplVirtualPlayerBoard(virtualPlayer), byId('board')), virtualPlayer);
+        }
     }
-    addPlayer(player) {
-        const faction = sprite(player.faction, player.factionSide);
-        const element = place(tplFactionBoard({ id: player.id, faction }), byId('board'));
-        single('.name', element).insertAdjacentHTML('beforeend', this.model.coloredPlayerName(player.id));
-        Object.entries(player.dealsResources).forEach(([resource, amount]) => {
-            this.addDeals(player.id, resource, amount);
-        });
+    addNameAndLocations(element, { id, locations }) {
+        single('.name', element).insertAdjacentHTML('beforeend', this.model.coloredPlayerName(id));
         ROWS.forEach((row) => {
-            player.locations[row].forEach((location) => {
+            locations[row].forEach((location) => {
                 this.board.addLocation(location, single(`.${row}`, element));
                 if (location.isDefended)
                     this.placeResourcesOnLocation(location.id, ['defence']);
                 if (location.resources)
                     this.placeResourcesOnLocation(location.id, location.resources);
             });
+        });
+    }
+    addPlayer(player) {
+        const faction = sprite(player.faction, player.factionSide);
+        const element = place(tplFactionBoard({ id: player.id, faction }), byId('board'));
+        this.addNameAndLocations(element, player);
+        Object.entries(player.dealsResources).forEach(([resource, amount]) => {
+            this.addDeals(player.id, resource, amount);
         });
         Object.entries(player.usedFactionActions).forEach(([order, resources]) => {
             this.spendOnFactionAction(player.id, Number(order), Object.values(resources));

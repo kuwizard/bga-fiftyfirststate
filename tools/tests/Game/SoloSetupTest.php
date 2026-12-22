@@ -38,6 +38,9 @@ final class SoloSetupTest extends TestCase
         $this->startSolo($opponent);
 
         $this->assertSame([
+            'id' => VIRTUAL_PLAYER_ID,
+            'name' => 'Virtual Player',
+            'color' => '000000',
             'opponent' => $opponent,
             'score' => 0,
             'passed' => false,

@@ -3,6 +3,7 @@
 namespace Bga\Games\Fiftyfirststate\Models;
 
 use Bga\Games\Fiftyfirststate\Core\Globals;
+use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Helpers\Collection;
 use Bga\Games\Fiftyfirststate\Helpers\GameOptions;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
@@ -13,6 +14,9 @@ use Bga\Games\Fiftyfirststate\Managers\Locations;
  */
 class VirtualPlayer
 {
+    /** As BGA's player colors, without the `#`. Black: no faction has it */
+    private const COLOR = '000000';
+
     private const PILES = [
         'attack' => LOCATION_VP_ATTACK,
         'merchant' => LOCATION_VP_MERCHANT,
@@ -26,6 +30,11 @@ class VirtualPlayer
         Globals::setVpMode(VP_MODE_CONNECTIONS);
         Globals::setVpAttempts(0);
         Globals::setVpSuccess(false);
+    }
+
+    public static function getName(): string
+    {
+        return clienttranslate('Virtual Player');
     }
 
     public static function getScore(): int
@@ -43,9 +52,43 @@ class VirtualPlayer
         return Locations::getBoard(VIRTUAL_PLAYER_ID);
     }
 
+    /** RB p.13, step 7, and p.15 for New York: how many cards it draws at the end of the Lookout */
+    public static function getLookoutDraw(): int
+    {
+        return GameOptions::getSoloOpponent() === SOLO_NEW_YORK ? 2 : 1;
+    }
+
+    /** RB p.13, steps 4 and 6: one of the Lookout cards at random, or the last one */
+    public static function takeFromLookout(): void
+    {
+        $ids = array_values(Locations::getInLocation(LOCATION_LOOKOUT)->getIds());
+        // With the deck and the discard pile run out, the player may have taken the last card
+        if ($ids === []) {
+            return;
+        }
+        $id = $ids[bga_rand(0, count($ids) - 1)];
+        Locations::move($id, [LOCATION_BOARD, VIRTUAL_PLAYER_ID]);
+        Notifications::virtualPlayerGetsLocation(Locations::get($id), 'lookout', count($ids) > 1);
+    }
+
+    public static function takeFromDeck(int $amount): void
+    {
+        // One by one: a reshuffle in between is told in its place
+        for ($i = 0; $i < $amount; $i++) {
+            $location = Locations::pickOneForLocation(LOCATION_DECK, [LOCATION_BOARD, VIRTUAL_PLAYER_ID]);
+            if ($location === null) {
+                return;
+            }
+            Notifications::virtualPlayerGetsLocation($location, 'deck');
+        }
+    }
+
     public static function getUiData(): array
     {
         return [
+            'id' => VIRTUAL_PLAYER_ID,
+            'name' => self::getName(),
+            'color' => self::COLOR,
             'opponent' => GameOptions::getSoloOpponent(),
             'score' => self::getScore(),
             'passed' => self::isPassed(),
