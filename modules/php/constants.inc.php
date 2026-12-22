@@ -38,6 +38,7 @@ define('ST_CHOOSE_WRECK_TARGET', 50);
 define('ST_KEEP_ONE_CARD', 51);
 define('ST_CHOOSE_CARD_TO_RUIN', 52);
 define('ST_CHOOSE_GAIN', 53);
+define('ST_VIRTUAL_PLAYER_TURN', 54);
 define('ST_PHASE_FOUR_CLEANUP', 95);
 define('ST_CONFIRM_TURN_END', 96);
 define('ST_STUDIO_GAME_OVER', 97);

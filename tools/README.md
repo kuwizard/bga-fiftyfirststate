@@ -146,6 +146,7 @@ computer are left alone: each has its own clone, log and schema prefix.
 - `Game/SetupTest`: the table setup leaves, Base and New Era, 2–4 players.
 - `Game/SoloSetupTest`: a 1-player table and the Virtual Player's start, and that 2–4 players have none.
 - `Game/SoloLookoutTest`: the solo Lookout step by step, and with too few cards left.
+- `Game/SoloTurnTest`: the solo Action phase: who plays when, the Connections the Virtual Player claims, and passes.
 - `Game/DriverTest`: the driver's own arrangers and shortcuts.
 - `Game/HiddenHandTest`: who is shown whose hand, and that the payload check catches a leak.
 - `Game/OfferedChoiceTest`: an action sent an id the player was not offered is refused.

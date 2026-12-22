@@ -164,6 +164,10 @@ export class Game {
     notif_connectionTaken(args) {
         this.board.takeConnection(args);
     }
+    notif_virtualPlayerClaimsConnection(args) {
+        this.board.takeConnection(args);
+        this.panels.setScore(args.player_id, args.score);
+    }
     notif_connectionPlayed(args) {
         this.board.removeConnection(args.id);
     }

@@ -135,6 +135,32 @@ class Notifications
         ]);
     }
 
+    public static function virtualPlayerClaimsConnection(int $id, string $deckName, int $points, bool $isRandom): void
+    {
+        $msg = $isRandom
+            ? clienttranslate('${player_name} claims a Connection card from the ${deckName} deck, picked at random, and gets ${resourcesList}')
+            : clienttranslate('${player_name} claims a Connection card from the ${deckName} deck and gets ${resourcesList}');
+        self::notifyAll('virtualPlayerClaimsConnection', $msg, [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'player_name' => VirtualPlayer::getName(),
+            'id' => $id,
+            'deckName' => $deckName,
+            'resourcesList' => ResourcesHelper::getResourceNames(array_fill(0, $points, RESOURCE_VP)),
+            'score' => VirtualPlayer::getScore(),
+            'i18n' => ['player_name', 'deckName'],
+        ]);
+    }
+
+    /** The client's `playerPassed`, as for a player */
+    public static function virtualPlayerPassed(): void
+    {
+        self::notifyAll('playerPassed', clienttranslate('${player_name} passes'), [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'player_name' => VirtualPlayer::getName(),
+            'i18n' => ['player_name'],
+        ]);
+    }
+
     public static function resourcesSpentFaction(Player $player, $resources, $order): void
     {
         self::notifyAll('resourcesSpentFaction', '', [

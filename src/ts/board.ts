@@ -147,7 +147,7 @@ export class Board {
         this.addConnections(connections);
     }
 
-    takeConnection({ id, player_id }: FsConnectionTakenArgs): void {
+    takeConnection({ id, player_id }: Pick<FsConnectionTakenArgs, 'id' | 'player_id'>): void {
         const card = byId(`connection_${id}`);
         const clone = card.cloneNode(true) as HTMLElement;
         const isFirst = single('#deckConnectionsBlock .connection') === card;

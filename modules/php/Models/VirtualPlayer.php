@@ -6,7 +6,9 @@ use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Helpers\Collection;
 use Bga\Games\Fiftyfirststate\Helpers\GameOptions;
+use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
+use Bga\Games\Fiftyfirststate\Managers\Players;
 
 /**
  * The solo opponent (RB p.13). Not a BGA player: it has no row in `player`, its Locations lie on the
@@ -17,6 +19,9 @@ class VirtualPlayer
     /** As BGA's player colors, without the `#`. Black: no faction has it */
     private const COLOR = '000000';
 
+    /** RB p.13 */
+    private const CONNECTION_VP = 2;
+
     private const PILES = [
         'attack' => LOCATION_VP_ATTACK,
         'merchant' => LOCATION_VP_MERCHANT,
@@ -26,6 +31,11 @@ class VirtualPlayer
     public static function setupNewGame(): void
     {
         Globals::setVpScore(0);
+        self::resetForNewRound();
+    }
+
+    public static function resetForNewRound(): void
+    {
         Globals::setVpPassed(false);
         Globals::setVpMode(VP_MODE_CONNECTIONS);
         Globals::setVpAttempts(0);
@@ -81,6 +91,44 @@ class VirtualPlayer
             }
             Notifications::virtualPlayerGetsLocation($location, 'deck');
         }
+    }
+
+    /** Its turn in the Action phase, RB p.13. It is not asked for one once it has passed. */
+    public static function takeTurn(): void
+    {
+        // "once you pass [...] the Virtual Player passes on his next Action", Connections left or not
+        if (Players::isAllPassed()) {
+            self::pass();
+            return;
+        }
+        if (Globals::getVpMode() === VP_MODE_CONNECTIONS) {
+            if (self::claimConnection()) {
+                return;
+            }
+            Globals::setVpMode(VP_MODE_RAZE);
+        }
+        // TODO S1 commit 5: the attack. Until then its turn does nothing
+    }
+
+    private static function pass(): void
+    {
+        Globals::setVpMode(VP_MODE_PASS);
+        Globals::setVpPassed(true);
+        Notifications::virtualPlayerPassed();
+    }
+
+    /** @return bool false when there is none left to claim */
+    private static function claimConnection(): bool
+    {
+        $ids = array_values(Connections::getBothAvailable()->getIds());
+        if ($ids === []) {
+            return false;
+        }
+        $id = $ids[bga_rand(0, count($ids) - 1)];
+        Connections::discard($id);
+        Globals::incVpScore(self::CONNECTION_VP);
+        Notifications::virtualPlayerClaimsConnection($id, Connections::getDeckName($id), self::CONNECTION_VP, count($ids) > 1);
+        return true;
     }
 
     public static function getUiData(): array

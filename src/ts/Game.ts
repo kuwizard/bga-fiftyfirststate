@@ -197,6 +197,11 @@ export class Game {
         this.board.takeConnection(args);
     }
 
+    notif_virtualPlayerClaimsConnection(args: FsNotifications['virtualPlayerClaimsConnection']): void {
+        this.board.takeConnection(args);
+        this.panels.setScore(args.player_id, args.score);
+    }
+
     notif_connectionPlayed(args: FsNotifications['connectionPlayed']): void {
         this.board.removeConnection(args.id);
     }

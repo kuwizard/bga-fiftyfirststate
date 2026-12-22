@@ -13,6 +13,7 @@ use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Models\Player;
+use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
 
 class PhaseFourCleanup extends GameState
 {
@@ -45,6 +46,9 @@ class PhaseFourCleanup extends GameState
             }
             Connections::discardFlippedEndOfRound();
             Players::resetAllPassed();
+            if (Players::isSolo()) {
+                VirtualPlayer::resetForNewRound();
+            }
             Factions::resetAllUsed();
             Locations::resetAllDefended();
         }

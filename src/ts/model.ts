@@ -17,7 +17,7 @@ export class Model {
         return this.realPlayers().length;
     }
 
-    /** Without the Virtual Player, who is in `players` for its name and color only */
+    /** Without the Virtual Player, who is in `players` for its name, color and pass only */
     private realPlayers(): FsPlayer[] {
         return Object.values(this.data.players).filter((player) => player.id !== this.data.virtualPlayer?.id);
     }

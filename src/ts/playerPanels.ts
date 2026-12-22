@@ -34,12 +34,13 @@ export class Panels {
     }
 
     /** BGA's own panel for an automata, whose score counter then works as a player's */
-    private addVirtualPlayer({ id, name, color, score }: FsVirtualPlayer): void {
+    private addVirtualPlayer({ id, name, color, score, passed }: FsVirtualPlayer): void {
         this.bga.playerPanels.addAutomataPlayerPanel(id, _(name), { color, score, iconClass: 'virtualPlayerIcon' });
         // BGA looks the names in the log up here. Only now: it makes a panel for everyone in it at the start
         this.model.data.players[id] = { id, name: _(name), color } as FsPlayer;
         const panel = place(tplVirtualPlayerPanel(), this.bga.playerPanels.getElement(id));
         this.addKeyhole(id, single('.cardsAndStuff', panel));
+        this.setPassed(id, passed);
     }
 
     private addKeyhole(playerId: number, parent: HTMLElement): void {
@@ -91,6 +92,8 @@ export class Panels {
 
     unpassAll(): void {
         this.model.orderedPlayers().forEach((player) => this.setPassed(player.id, false));
+        const { virtualPlayer } = this.model.data;
+        if (virtualPlayer) this.setPassed(virtualPlayer.id, false);
     }
 
     private pinOrUnpin(): void {

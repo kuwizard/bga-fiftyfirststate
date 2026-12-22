@@ -23,11 +23,12 @@ export class Panels {
         if (this.model.data.virtualPlayer)
             this.addVirtualPlayer(this.model.data.virtualPlayer);
     }
-    addVirtualPlayer({ id, name, color, score }) {
+    addVirtualPlayer({ id, name, color, score, passed }) {
         this.bga.playerPanels.addAutomataPlayerPanel(id, _(name), { color, score, iconClass: 'virtualPlayerIcon' });
         this.model.data.players[id] = { id, name: _(name), color };
         const panel = place(tplVirtualPlayerPanel(), this.bga.playerPanels.getElement(id));
         this.addKeyhole(id, single('.cardsAndStuff', panel));
+        this.setPassed(id, passed);
     }
     addKeyhole(playerId, parent) {
         place(tplKeyhole({ pId: playerId }), parent).addEventListener('click', () => {
@@ -75,6 +76,9 @@ export class Panels {
     }
     unpassAll() {
         this.model.orderedPlayers().forEach((player) => this.setPassed(player.id, false));
+        const { virtualPlayer } = this.model.data;
+        if (virtualPlayer)
+            this.setPassed(virtualPlayer.id, false);
     }
     pinOrUnpin() {
         const playerId = this.model.currentPlayerId;

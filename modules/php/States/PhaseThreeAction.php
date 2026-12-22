@@ -20,6 +20,7 @@ use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\Location;
 use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Models\Production;
+use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
 use Bga\Games\Fiftyfirststate\Rules\DevelopRules;
 use Bga\Games\Fiftyfirststate\Rules\LocationRules;
 use Bga\Games\Fiftyfirststate\Rules\StorageRules;
@@ -95,10 +96,22 @@ class PhaseThreeAction extends GameState
 
     public function onEnteringState(): void
     {
+        $this->queueVirtualPlayerTurn();
         $activePlayerWantsToPlay = Globals::willPlayNextTurn()[Players::getActiveId()] ?? null;
         if (!is_null($activePlayerWantsToPlay) && !$activePlayerWantsToPlay) {
             Globals::updatePassNextTurn(Players::getActiveId(), false);
             $this->passTurn();
+        }
+    }
+
+    /**
+     * Solo: the Virtual Player's turn waits on the Stack below whatever this turn adds and above the suspended
+     * Action phase, so it comes when the turn ends, a pass included. Undo comes back here within the same turn.
+     */
+    private function queueVirtualPlayerTurn(): void
+    {
+        if (Players::isSolo() && !VirtualPlayer::isPassed() && !Stack::isAtomIn(ST_VIRTUAL_PLAYER_TURN)) {
+            Stack::insertOnTop(ST_VIRTUAL_PLAYER_TURN);
         }
     }
 

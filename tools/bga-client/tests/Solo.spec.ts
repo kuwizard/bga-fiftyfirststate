@@ -1,6 +1,6 @@
 /*
  * A solo table: the Virtual Player's panel is BGA's own for an automata, and the Lookout brings
- * its cards into its State, live and after F5.
+ * its cards into its State, live and after F5. In the Action phase it claims the Connections left.
  */
 import { expect, test, type PlayerTab } from './fixtures';
 
@@ -43,4 +43,36 @@ test('the Lookout gives the Virtual Player its cards', async ({ table }) => {
         await expect(lines.nth(i).locator('.playername[style*="color"]')).toHaveText('Virtual Player');
         await expect(lines.nth(i).locator('.locationName b')).toHaveCount(1);
     }
+});
+
+test('the Virtual Player claims a Connection after the turn and passes after the pass', async ({ table }) => {
+    const [a] = await table.create({ players: 1, variant: 'new', seed: 1 });
+    await table.arrange('answerUntil', 'phaseThreeAction');
+    await table.arrange('giveGoods', a, { worker: 2 });
+    const tab = await table.open(a);
+    const faceUp = tab.game.locator('#connectionsCards .connection:not(.back)');
+    const faceDown = tab.game.locator('#connectionsCards .connection.back');
+    const score = tab.game.locator('#player_score_0');
+    const claims = tab.game.locator('#logs .log').filter({ hasText: 'Virtual Player claims a Connection card' });
+    await expect(faceUp).toHaveCount(2);
+
+    await tab.click(faceUp.first());
+    await tab.click(END_TURN);
+    await expect(faceUp).toHaveCount(0);
+    await expect(faceDown).toHaveCount(2);
+    await expect(score).toHaveText('2');
+    await expect(claims).toHaveCount(1);
+    await expect(claims.locator('.playername[style*="color"]')).toHaveText('Virtual Player');
+    await expect(tab.game.locator('#handConnections .connection')).toHaveCount(1);
+
+    await tab.reload();
+    await expect(faceUp).toHaveCount(0);
+    await expect(score).toHaveText('2');
+    await expect(claims).toHaveCount(1);
+
+    await table.arrange('answerUntil', 'phaseOneLookoutChoose');
+    await tab.reload();
+    await expect(tab.game.locator('#logs .log').filter({ hasText: 'Virtual Player passes' })).toHaveCount(1);
+    await expect(tab.game.locator('.player-board.passed')).toHaveCount(0);
+    await expect(score).toHaveText('2');
 });

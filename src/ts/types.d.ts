@@ -474,6 +474,14 @@ interface FsConnectionTakenArgs extends FsPlayerNotifArgs {
     spendList: FsResourceName[];
 }
 
+interface FsVirtualPlayerClaimsConnectionArgs extends FsPlayerNotifArgs {
+    id: number;
+    deckName: string;
+    resourcesList: FsResourceName[];
+    /** Its new total */
+    score: number;
+}
+
 interface FsConnectionPlayedArgs extends FsPlayerNotifArgs {
     id: number;
     spendList: FsResourceName[];
@@ -606,6 +614,7 @@ interface FsNotifications {
     resourcesPlacedOnLocation: FsResourcesPlacedOnLocationArgs;
     locationRuined: FsLocationRuinedArgs;
     connectionTaken: FsConnectionTakenArgs;
+    virtualPlayerClaimsConnection: FsVirtualPlayerClaimsConnectionArgs;
     connectionPlayed: FsConnectionPlayedArgs;
     connectionDiscarded: FsConnectionDiscardedArgs;
     newConnections: FsNewConnectionsArgs;
