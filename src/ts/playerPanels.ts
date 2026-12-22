@@ -35,6 +35,8 @@ export class Panels {
 
     /** BGA's own panel for an automata, whose score counter then works as a player's */
     private addVirtualPlayer({ id, name, color, score, passed }: FsVirtualPlayer): void {
+        // "Reset turn" runs setup() again, and BGA clears the players' panels but leaves this one
+        document.getElementById(`overall_player_board_${id}`)?.remove();
         this.bga.playerPanels.addAutomataPlayerPanel(id, _(name), { color, score, iconClass: 'virtualPlayerIcon' });
         // BGA looks the names in the log up here. Only now: it makes a panel for everyone in it at the start
         this.model.data.players[id] = { id, name: _(name), color } as FsPlayer;

@@ -24,6 +24,7 @@ export class Panels {
             this.addVirtualPlayer(this.model.data.virtualPlayer);
     }
     addVirtualPlayer({ id, name, color, score, passed }) {
+        document.getElementById(`overall_player_board_${id}`)?.remove();
         this.bga.playerPanels.addAutomataPlayerPanel(id, _(name), { color, score, iconClass: 'virtualPlayerIcon' });
         this.model.data.players[id] = { id, name: _(name), color };
         const panel = place(tplVirtualPlayerPanel(), this.bga.playerPanels.getElement(id));
