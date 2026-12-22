@@ -2,6 +2,7 @@ import { Actions } from './actions.js';
 import { initAnimationSpeed, PREFERENCE_ANIMATION_SPEED, setAnimationSpeed, wait } from './anim.js';
 import { Board } from './board.js';
 import { debug } from './debug.js';
+import { skipOtherExpansionsImages } from './expansions.js';
 import { FactionBoards } from './factionBoard.js';
 import { FactionChooser } from './factionChooser.js';
 import { Hand } from './hand.js';
@@ -75,6 +76,7 @@ export class Game {
     }
     setup(gamedatas) {
         debug('SETUP', gamedatas);
+        skipOtherExpansionsImages(this.bga, gamedatas.expansion);
         initAnimationSpeed(this.bga);
         this.model = new Model(this.bga, gamedatas);
         this.actions = new Actions(this.bga, this.model);

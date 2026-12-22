@@ -1,9 +1,7 @@
+import { NEW_ERA, WRECKAGE } from './expansions.js';
 import { withResourceIcons } from './lexemes.js';
 import { tplConnection, tplConnectionText, tplLocation, tplLocationText } from './tpls.js';
 
-/** The values of the "Expansion" table option */
-const NEW_ERA = 1012;
-const WRECKAGE = 1013;
 const EXPANSION_CLASSES: { [expansion: number]: string } = { [NEW_ERA]: ' era', [WRECKAGE]: ' wreckage' };
 const LOG_NAME = '.locationName[data-log-location]';
 

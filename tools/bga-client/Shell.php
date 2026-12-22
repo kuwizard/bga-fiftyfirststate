@@ -196,21 +196,19 @@ final class Shell
     }
 
     /**
-     * `g_img_preload`, the images the client loads up front: those of the
-     * capture's game. Only the ones this game has in img/ are kept, so a
-     * capture of another game's table loads none of its images (each would
-     * be a 404, a console error the browser tests fail on).
+     * `g_img_preload`, the images the client loads up front: every one at the
+     * root of the game's img/, as BGA lists them, not the capture's.
      */
     private function ownImagesOnly(string $html): string
     {
-        return preg_replace_callback('#(globalThis\.g_img_preload=)(\[.*?\]);#', function (array $m): string {
-            $images = array_values(array_filter(
-                json_decode($m[2], true) ?: [],
-                fn(string $image) => is_file("{$this->h->gameDir}/img/{$image}"),
-            ));
+        $images = array_values(preg_grep('#\.(?:jpe?g|png|webp|gif|svg)$#i', scandir("{$this->h->gameDir}/img")));
 
-            return $m[1] . json_encode($images, JSON_UNESCAPED_SLASHES) . ';';
-        }, $html, 1);
+        return preg_replace_callback(
+            '#(globalThis\.g_img_preload=)\[.*?\];#',
+            fn(array $m): string => $m[1] . json_encode($images, JSON_UNESCAPED_SLASHES) . ';',
+            $html,
+            1,
+        );
     }
 
     /**

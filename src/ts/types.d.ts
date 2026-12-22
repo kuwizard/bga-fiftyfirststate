@@ -104,6 +104,8 @@ interface FsPlayer extends Player {
 }
 
 interface FsGamedatas extends Gamedatas<FsPlayer> {
+    /** The value of the "Expansions" table option */
+    expansion: number;
     firstPlayerId: number;
     round: number;
     deck: number;

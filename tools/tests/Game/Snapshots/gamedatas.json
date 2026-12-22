@@ -31,6 +31,7 @@
         "typeCount": "int",
         "wreckedIcons": "[]"
     },
+    "expansion": "int",
     "firstPlayerId": "int",
     "lastRound": "bool",
     "players": {

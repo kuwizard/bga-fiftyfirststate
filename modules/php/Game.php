@@ -9,6 +9,7 @@ use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Preferences;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Core\Stats;
+use Bga\Games\Fiftyfirststate\Helpers\GameOptions;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
@@ -61,6 +62,7 @@ class Game extends Table
         $this->updateDBTableCustom();
         $currentPlayerId = Players::getCurrentId();
         return [
+            'expansion' => GameOptions::getExpansion(),
             'players' => Players::getUiData($currentPlayerId),
             'firstPlayerId' => Globals::getFirstPlayerId(),
             'round' => Globals::getRoundNumber(),

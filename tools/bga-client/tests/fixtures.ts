@@ -25,7 +25,7 @@ const END_TURN_CONFIRMATION = 401;
 
 export interface NewTable {
     players?: number;
-    variant?: 'new' | 'base';
+    variant?: 'new' | 'base' | 'wreckage';
     seed?: number;
     /** Preferences every player has before setup, by id; the end turn timer is off already. */
     prefs?: Record<string, number>;
