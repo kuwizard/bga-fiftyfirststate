@@ -40,7 +40,7 @@ trait DebugTrait
         if (array_diff($scopes, array_column(WreckScope::cases(), 'value')) !== [] || $count < 1) {
             throw new VisibleSystemException('Usage: debug_wreck own|opponent|any|pair, count of 1 or more');
         }
-        if ($this->gamestate->state()['name'] !== 'phaseThreeAction') {
+        if ($this->gamestate->getCurrentMainState()->name !== 'phaseThreeAction') {
             throw new VisibleSystemException('debug_wreck starts from an Action turn');
         }
         Stack::insertOnTop(ST_PHASE_THREE_ACTION);

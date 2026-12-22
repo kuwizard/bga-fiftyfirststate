@@ -188,11 +188,8 @@ class Game extends Table
                 PRIMARY KEY (`snapshot_id`)
             ) ENGINE = InnoDB DEFAULT CHARSET = utf8'
         );
-        $wreckedColumn = $this->getUniqueValueFromDB(
-            "SELECT COUNT(*) FROM information_schema.COLUMNS
-                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'locations' AND COLUMN_NAME = 'wrecked_icons'"
-        );
-        if ((int) $wreckedColumn === 0) {
+        $wreckedColumn = $this->getObjectListFromDB("SHOW COLUMNS FROM `locations` LIKE 'wrecked_icons'");
+        if ($wreckedColumn === []) {
             $this->applyDbUpgradeToAllDB('ALTER TABLE `DBPREFIX_locations` ADD `wrecked_icons` TINYINT NOT NULL DEFAULT 0');
         }
     }
