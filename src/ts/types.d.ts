@@ -114,6 +114,19 @@ interface FsGamedatas extends Gamedatas<FsPlayer> {
     /** Red, then blue */
     connections: [FsConnection | null, FsConnection | null];
     lastRound: boolean;
+    /** Null unless the table has one player */
+    virtualPlayer: FsVirtualPlayer | null;
+}
+
+/** The solo opponent, who is not in `players` */
+interface FsVirtualPlayer {
+    /** The value of the "Solo opponent" table option */
+    opponent: number;
+    score: number;
+    passed: boolean;
+    locations: Record<FsFactionRow, FsLocation[]>;
+    /** Cards revealed this round, the first one first */
+    piles: Record<'attack' | 'merchant' | 'development', FsLocation[]>;
 }
 
 // ---- State args ----

@@ -169,5 +169,58 @@
             }
         }
     },
-    "round": "int"
+    "round": "int",
+    "virtualPlayer": {
+        "|": "null",
+        "locations": {
+            "actions": "[]",
+            "feature": "[]",
+            "production": {
+                "*": {
+                    "expansion": "int",
+                    "id": "int",
+                    "isDefended": "bool",
+                    "isOpen": "bool",
+                    "isRuined": "bool",
+                    "name": "string",
+                    "sprite": "int",
+                    "text": {
+                        "bbonus": "string",
+                        "bonusDescription": "string",
+                        "description": "string",
+                        "mayBeActivated": "string",
+                        "type": "string"
+                    },
+                    "typeCount": "int",
+                    "wreckedIcons": "[]"
+                }
+            }
+        },
+        "opponent": "int",
+        "passed": "bool",
+        "piles": {
+            "attack": {
+                "*": {
+                    "expansion": "int",
+                    "id": "int",
+                    "isDefended": "bool",
+                    "isRuined": "bool",
+                    "name": "string",
+                    "sprite": "int",
+                    "text": {
+                        "bbonus": "string",
+                        "bonusDescription": "string",
+                        "description": "string",
+                        "mayBeActivated": "string",
+                        "type": "string"
+                    },
+                    "typeCount": "int",
+                    "wreckedIcons": "[]"
+                }
+            },
+            "development": "[]",
+            "merchant": "[]"
+        },
+        "score": "int"
+    }
 }

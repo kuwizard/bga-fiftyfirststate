@@ -144,6 +144,7 @@ computer are left alone: each has its own clone, log and schema prefix.
 - `Game/UndoTurnTest`: "Reset turn" after a Lookout pick and after a build.
 - `Game/SetupSmokeTest`: the real game, 2 players Base, from setup to the first Action turn.
 - `Game/SetupTest`: the table setup leaves, Base and New Era, 2–4 players.
+- `Game/SoloSetupTest`: a 1-player table and the Virtual Player's start, and that 2–4 players have none.
 - `Game/DriverTest`: the driver's own arrangers and shortcuts.
 - `Game/HiddenHandTest`: who is shown whose hand, and that the payload check catches a leak.
 - `Game/OfferedChoiceTest`: an action sent an id the player was not offered is refused.
@@ -190,7 +191,7 @@ to Studio there (only the first time), open a 51st State table, let it load full
 Enter in the terminal. The files land in `cache/<release>/` (gitignored: BGA's code, never
 committed). A capture taken while the client was still a dojo one is refused: take a new one.
 
-**Play.** The start page makes a table (2–4 players, New Era or Base) and opens it as the
+**Play.** The start page makes a table (1–4 players, New Era or Base, a solo opponent for 1) and opens it as the
 first player. The bar under the game opens another player's tab, runs a `debug_*` function
 or takes the last action back. A check failure (`Validate`, `Payloads`) is printed in the
 server's output and kept in `cache/failures.json`.

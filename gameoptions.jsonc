@@ -16,5 +16,38 @@
         "premium": true
       }
     }
+  },
+  "102": {
+    "name": "Solo opponent",
+    "default": 1021,
+    "values": {
+      "1021": {
+        "name": "No faction",
+        "description": "Basic solo rules: the Virtual Player attacks up to 3 times each round"
+      },
+      "1022": {
+        "name": "Mutants",
+        "tmdisplay": "Solo against Mutants",
+        "description": "The Virtual Player attacks up to 5 times each round"
+      },
+      "1023": {
+        "name": "New York",
+        "tmdisplay": "Solo against New York",
+        "description": "The Virtual Player gets one more Location in each Lookout phase"
+      },
+      "1024": {
+        "name": "Merchants",
+        "tmdisplay": "Solo against Merchants",
+        "description": "After 3 failed attacks, the Virtual Player tries to discard one of your Deals"
+      },
+      "1025": {
+        "name": "Appalachians",
+        "tmdisplay": "Solo against Appalachians",
+        "description": "Before attacking, the Virtual Player tries to Rebuild for 1 Victory Point"
+      }
+    },
+    "displaycondition": [
+      { "type": "maxplayers", "value": 1 }
+    ]
   }
 }

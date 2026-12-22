@@ -30,6 +30,14 @@ class Globals extends DB_Manager
         'passNextTurn' => 'obj',
         // Id of the newest snapshot when the turn's undo point was set, see Snapshots::savepoint()
         'savepointSnapshot' => 'int',
+
+        // Solo only: the Virtual Player, see Models\VirtualPlayer
+        'vpScore' => 'int',
+        'vpPassed' => 'bool',
+        'vpMode' => 'str',
+        // This round's attempts of the current mode, and whether an attack succeeded
+        'vpAttempts' => 'int',
+        'vpSuccess' => 'bool',
     ];
 
     protected static $table = 'global_variables';

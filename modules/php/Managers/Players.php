@@ -87,6 +87,11 @@ class Players extends DB_Manager
         });
     }
 
+    public static function isSolo(): bool
+    {
+        return self::DB()->count() === 1;
+    }
+
     /** @return int[] */
     public static function getPlayerIdsSortedByNo(?Player $startWith = null): array
     {

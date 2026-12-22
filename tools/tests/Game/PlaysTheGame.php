@@ -45,13 +45,20 @@ trait PlaysTheGame
         int $seed = 1,
         string $stopAt = 'phaseOneLookoutChoose',
         string $environment = 'prod',
+        ?int $opponent = null,
     ): Harness {
         $this->h = new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Fiftyfirststate', $environment);
         Watch::over($this->h, $this->playerIds($players));
-        $this->h->createTable($this->playerIds($players), [OPT_EXPANSION => $option], $seed);
+        $this->h->createTable($this->playerIds($players), [OPT_EXPANSION => $option] + ($opponent === null ? [] : [OPT_SOLO => $opponent]), $seed);
         $this->answerUntil($stopAt);
 
         return $this->h;
+    }
+
+    /** One player against the Virtual Player. */
+    private function startSolo(int $opponent = SOLO_STANDARD, int $option = NEW_ERA, int $seed = 1, string $stopAt = 'phaseOneLookoutChoose'): Harness
+    {
+        return $this->startGame(1, $option, $seed, $stopAt, opponent: $opponent);
     }
 
     /** @return list<int> in table order */

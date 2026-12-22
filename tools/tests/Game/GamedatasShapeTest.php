@@ -78,6 +78,11 @@ final class GamedatasShapeTest extends TestCase
         // A fresh table has nothing on it: most of a card's keys only show on a played one
         $this->fillTheTable();
         array_push($shapes, ...$this->everyonesPage(2));
+        $this->h->dropTable();
+        $this->startSolo();
+        $this->build(VIRTUAL_PLAYER_ID, CARD_QUARRY);
+        $this->arranged(fn() => Locations::move($this->findCard(CARD_CHURCH), LOCATION_VP_ATTACK));
+        array_push($shapes, ...$this->everyonesPage(1));
 
         $this->assertMatchesSnapshot('gamedatas', self::merge($shapes));
     }

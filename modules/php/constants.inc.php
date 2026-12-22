@@ -69,6 +69,10 @@ define('LOCATION_CONNECTIONS_RED_DISCARD', 'red_discard');
 define('LOCATION_LOOKOUT', 'lookout');
 // Cards drawn to keep one of (`keep_<player>`): only that player sees them
 define('LOCATION_KEEP', 'keep');
+// Solo: the cards the Virtual Player has revealed this round, face up
+define('LOCATION_VP_ATTACK', 'vp_attack');
+define('LOCATION_VP_MERCHANT', 'vp_merchant');
+define('LOCATION_VP_DEVELOPMENT', 'vp_development');
 
 /*
  * Locations types
@@ -346,6 +350,12 @@ define('OPT_EXPANSION', 101);
 define('BASE_GAME', 1011);
 define('NEW_ERA', 1012);
 define('WRECKAGE', 1013);
+define('OPT_SOLO', 102);
+define('SOLO_STANDARD', 1021);
+define('SOLO_MUTANTS', 1022);
+define('SOLO_NEW_YORK', 1023);
+define('SOLO_MERCHANTS', 1024);
+define('SOLO_APPALACHIANS', 1025);
 
 /*
  * Game statistics
@@ -394,6 +404,14 @@ const STAT_PLAYER_TOTAL_SCORE = 'stat_player_total_score';
  * Global constants
  */
 define('GLOBAL_START_CARDS', 6);
+// Solo: the owner id of the Virtual Player's cards. It has no row in `player`
+define('VIRTUAL_PLAYER_ID', 0);
+// Solo: what the Virtual Player does on its next turn
+define('VP_MODE_CONNECTIONS', 'connections');
+define('VP_MODE_REBUILD', 'rebuild');
+define('VP_MODE_RAZE', 'raze');
+define('VP_MODE_MERCHANT', 'merchant');
+define('VP_MODE_PASS', 'pass');
 define('GLOBAL_END_OF_GAME_VP', 25);
 
 const ALL_RESOURCES_LIST = [

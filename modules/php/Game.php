@@ -15,6 +15,7 @@ use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
+use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
 use Bga\Games\Fiftyfirststate\Rules\WorkersRules;
 
 require_once __DIR__ . '/constants.inc.php';
@@ -30,7 +31,8 @@ class Game extends Table
         parent::__construct();
         self::$instance = $this;
         self::initGameStateLabels([
-            'expansion' => 101,
+            'expansion' => OPT_EXPANSION,
+            'soloOpponent' => OPT_SOLO,
         ]);
     }
 
@@ -51,6 +53,9 @@ class Game extends Table
         Connections::setupNewGame();
         Preferences::setupNewGame($players, $this->player_preferences);
         Stats::setupNewGame();
+        if (Players::isSolo()) {
+            VirtualPlayer::setupNewGame();
+        }
         return ST_CHOOSE_FACTION;
     }
 
@@ -74,6 +79,7 @@ class Game extends Table
                 Connections::getTopOf(LOCATION_CONNECTIONS_BLUE_FLIPPED),
             ],
             'lastRound' => Globals::isLastRound(),
+            'virtualPlayer' => Players::isSolo() ? VirtualPlayer::getUiData() : null,
         ];
     }
 

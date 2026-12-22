@@ -51,11 +51,14 @@ require_once __DIR__ . '/Prefs.php';
 $capture  = Capture::load($cacheDir, getenv('BGA_CLIENT_RELEASE') ?: null);
 $game     = 'fiftyfirststate';
 
-/** The local players' ids, as the PHP tests' (PlaysTheGame): 2 to 4 of them. */
+/** The local players' ids, as the PHP tests' (PlaysTheGame): 1 to 4 of them. */
 const FIRST_PLAYER_ID = 2001;
 
 /** Table options by variant. */
 const VARIANTS = ['new' => 1012, 'base' => 1011, 'wreckage' => 1013];
+
+/** The "Solo opponent" option of a 1-player table. */
+const OPPONENTS = ['standard' => 1021, 'mutants' => 1022, 'newYork' => 1023, 'merchants' => 1024, 'appalachians' => 1025];
 $path     = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 /** A file from one of the allowed folders, with a type the browser accepts for ES modules. */
@@ -144,7 +147,7 @@ function json(array $data): void
 /** @return list<int> the ids of a table of `$count` players */
 function playerIds(int $count): array
 {
-    return range(FIRST_PLAYER_ID, FIRST_PLAYER_ID - 1 + max(2, min(4, $count)));
+    return range(FIRST_PLAYER_ID, FIRST_PLAYER_ID - 1 + max(1, min(4, $count)));
 }
 
 /**
@@ -261,8 +264,9 @@ if (preg_match('#^/game/+(.+)$#', $path, $m)) {
 if ($path === '/' || $path === '/index.html') {
     header('Content-Type: text/html');
     echo '<!doctype html><meta charset="utf-8"><title>BGA client (local)</title><h1>Local BGA client</h1>'
-        . '<form action="/new"><label>Players <select name="players"><option selected>2</option><option>3</option><option>4</option></select></label> '
-        . '<label>Variant <select name="variant"><option value="new">New Era</option><option value="base">Base</option></select></label> <button>New table</button></form>';
+        . '<form action="/new"><label>Players <select name="players"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label> '
+        . '<label>Variant <select name="variant"><option value="new">New Era</option><option value="base">Base</option></select></label> '
+        . '<label>Solo opponent <select name="opponent"><option value="standard">No faction</option><option value="mutants">Mutants</option><option value="newYork">New York</option><option value="merchants">Merchants</option><option value="appalachians">Appalachians</option></select></label> <button>New table</button></form>';
     if (is_file("{$stateDir}/table.json")) {
         foreach (json_decode(file_get_contents("{$stateDir}/table.json"), true)['players'] as $pid) {
             echo "<p><a href=\"/tableview?as={$pid}\">Open as {$pid}</a></p>";
@@ -278,7 +282,7 @@ if ($path === '/' || $path === '/index.html') {
  *
  * @return list<int> the players, in table order
  */
-function newTable(string $root, string $stateDir, int $count, string $variant, int $seed): array
+function newTable(string $root, string $stateDir, int $count, string $variant, int $seed, string $opponent = 'standard'): array
 {
     @unlink("{$stateDir}/failures.json");
     @unlink("{$stateDir}/rand.json");
@@ -288,14 +292,15 @@ function newTable(string $root, string $stateDir, int $count, string $variant, i
     $h->requestSeed     = null;
     $h->userPreferences = (new Prefs("{$stateDir}/prefs.json"))->gamePrefs($players);
     $option             = VARIANTS[$variant] ?? throw new \InvalidArgumentException("No variant {$variant}");
-    $h->createTable($players, [\OPT_EXPANSION => $option], $seed);
+    $solo               = OPPONENTS[$opponent] ?? throw new \InvalidArgumentException("No opponent {$opponent}");
+    $h->createTable($players, [\OPT_EXPANSION => $option] + ($count === 1 ? [\OPT_SOLO => $solo] : []), $seed);
     file_put_contents("{$stateDir}/table.json", json_encode(['players' => $players, 'seed' => $seed]));
 
     return $players;
 }
 
 if ($path === '/new') {
-    $players = newTable($root, $stateDir, (int) ($_GET['players'] ?? 2), (string) ($_GET['variant'] ?? 'new'), random_int(1, PHP_INT_MAX));
+    $players = newTable($root, $stateDir, (int) ($_GET['players'] ?? 2), (string) ($_GET['variant'] ?? 'new'), random_int(1, PHP_INT_MAX), (string) ($_GET['opponent'] ?? 'standard'));
     header('Location: /tableview?as=' . $players[0]);
 
     return;
@@ -320,7 +325,7 @@ if (str_starts_with($path, '/harness/')) {
                         $prefs->set($pid, ctype_digit((string) $id) ? (int) $id : (string) $id, (int) $value);
                     }
                 }
-                json(['players' => newTable($root, $stateDir, (int) ($body['players'] ?? 2), (string) ($body['variant'] ?? 'new'), (int) ($body['seed'] ?? 1))]);
+                json(['players' => newTable($root, $stateDir, (int) ($body['players'] ?? 2), (string) ($body['variant'] ?? 'new'), (int) ($body['seed'] ?? 1), (string) ($body['opponent'] ?? 'standard'))]);
                 break;
             case 'debug':
                 // A Studio debug function, as the PHP tests' `$h->debug()` runs it

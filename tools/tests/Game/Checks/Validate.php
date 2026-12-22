@@ -108,6 +108,17 @@ final class Validate
                 $known[] = "{$place}_{$pId}";
             }
         }
+        if (count($players) === 1) {
+            // No hand, Deals or Goods: only its State and the cards it reveals
+            $virtualBoard = LOCATION_BOARD . '_' . VIRTUAL_PLAYER_ID;
+            array_push($known, $virtualBoard, LOCATION_VP_ATTACK, LOCATION_VP_MERCHANT, LOCATION_VP_DEVELOPMENT);
+            foreach ($locations as $row) {
+                // RB p.13: its Razed Locations are discarded
+                if ($row['location_location'] === $virtualBoard && (int) $row['is_ruined'] !== 0) {
+                    $failures[] = "Location {$row['location_id']} is a Ruins of the Virtual Player";
+                }
+            }
+        }
         foreach ($locations as $row) {
             if (!in_array($row['location_location'], $known, true)) {
                 $failures[] = "Location {$row['location_id']} is in unknown '{$row['location_location']}'";
@@ -184,6 +195,9 @@ final class Validate
             if ((int) $row['player_score'] < 0) {
                 $failures[] = "Player {$pId} has a score of {$row['player_score']}";
             }
+        }
+        if (count($players) === 1 && Globals::getVpScore() < 0) {
+            $failures[] = 'The Virtual Player has a score of ' . Globals::getVpScore();
         }
 
         return $failures;
@@ -285,8 +299,12 @@ final class Validate
                     $failures[] = "Player {$pId} has passed before the Action phase";
                 }
             }
+            if (count($players) === 1 && Globals::isVpPassed()) {
+                $failures[] = 'The Virtual Player has passed before the Action phase';
+            }
         }
-        if (Globals::isLastRound() && max(array_column($players, 'player_score')) < GLOBAL_END_OF_GAME_VP) {
+        $scores = [...array_column($players, 'player_score'), ...(count($players) === 1 ? [Globals::getVpScore()] : [])];
+        if (Globals::isLastRound() && max($scores) < GLOBAL_END_OF_GAME_VP) {
             $failures[] = 'Last round with nobody at ' . GLOBAL_END_OF_GAME_VP . ' VP';
         }
 
