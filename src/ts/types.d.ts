@@ -116,6 +116,17 @@ interface FsGamedatas extends Gamedatas<FsPlayer> {
     lastRound: boolean;
     /** Null unless the table has one player */
     virtualPlayer: FsVirtualPlayer | null;
+    /** Null until the final scores of a 1-player table are in */
+    soloResult: FsSoloResult | null;
+}
+
+interface FsSoloResult {
+    playerId: number;
+    score: number;
+    virtualScore: number;
+    won: boolean;
+    /** Null for a loss */
+    title: string | null;
 }
 
 /** The solo opponent, whom PHP does not list in `players`: see Panels.addVirtualPlayer() */
@@ -580,6 +591,15 @@ interface FsMessageArgs {
     target2?: FsWreckTargetLog;
 }
 
+interface FsSoloResultArgs extends FsPlayerNotifArgs {
+    victim_id: number;
+    victim_name: string;
+    score: number;
+    virtualScore: number;
+    title: string | null;
+    result: FsSoloResult;
+}
+
 interface FsEndOfGameVPGainedArgs extends FsPlayerNotifArgs {
     amount: number;
     total: number;
@@ -674,6 +694,7 @@ interface FsNotifications {
     studioReload: never[];
     message: FsMessageArgs;
     endOfGameVPGained: FsEndOfGameVPGainedArgs;
+    soloResult: FsSoloResultArgs;
     playerPhaseTwoProduction: FsPlayerPhaseTwoProductionArgs;
     firstPlayerChanged: FsPlayerNotifArgs;
     applyFactions: FsApplyFactionsArgs;

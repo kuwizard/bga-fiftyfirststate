@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game;
 
+use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
@@ -85,6 +86,8 @@ final class GamedatasShapeTest extends TestCase
         array_push($shapes, ...$this->everyonesPage(1));
         $this->h->dropTable();
         $this->startSolo(SOLO_MERCHANTS);
+        array_push($shapes, ...$this->everyonesPage(1));
+        $this->h->arrange(fn() => Globals::setSoloFinished(true));
         array_push($shapes, ...$this->everyonesPage(1));
 
         $this->assertMatchesSnapshot('gamedatas', self::merge($shapes));

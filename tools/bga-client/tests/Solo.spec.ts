@@ -275,3 +275,47 @@ test('the Appalachians rebuild for a point, then attack', async ({ table }) => {
     await expect(log('attacks with').locator('.locationName b')).toHaveText('Museum');
     await expect(tab.game.locator('#discard .location')).toHaveCount(1);
 });
+
+for (const { score, line, title } of [
+    { score: 45, line: 'wins against', title: 'Human' },
+    { score: 24, line: 'loses against', title: null },
+]) {
+    test(`the end of the game: the player ${line} the Virtual Player`, async ({ table }) => {
+        const [a] = await table.create({ players: 1, variant: 'new', seed: 1 });
+        await table.arrange('answerUntil', 'phaseOneLookoutChoose');
+        await table.arrange('toActionPhase', a);
+        await table.arrange('build', 0, 'church');
+        await table.arrange('soloScores', score - 1, 23);
+        await table.arrange('build', a, 'shelter');
+        const tab = await table.open(a);
+        const log = (text: string) => tab.game.locator('#logs .log').filter({ hasText: text });
+        const banner = tab.game.getByText('This is the last round!');
+
+        // It claims a Connection: 25
+        await playATurn(tab);
+        await expect(tab.game.locator('#player_score_0')).toHaveText('25');
+        await expect(banner).toHaveCount(1);
+        await tab.click('Pass');
+        await tab.click(tab.game.locator('.standard_popin .bgabutton').filter({ hasText: 'I confirm' }));
+
+        const check = async () => {
+            await expect(tab.game.locator('#player_score_0')).toHaveText('26');
+            await expect(tab.game.locator(`#player_score_${a}`)).toHaveText(String(score));
+            await expect(log(line)).toHaveCount(1);
+            await expect(log(line).locator('.playername[style*="color"]').last()).toHaveText('Virtual Player');
+            if (title) await expect(log(line)).toContainText(`${score} to 26, and earns the title of ${title}!`);
+            else await expect(log(line)).toContainText(`${score} to 26`);
+            await expect(banner).toHaveCount(0);
+            const panel = tab.game.locator('#soloResult');
+            await expect(panel).toHaveCount(1);
+            await expect(panel.locator('.soloResultOutcome')).toHaveText(title ? 'Victory' : 'Defeat');
+            await expect(panel.locator('.soloResultScore')).toHaveText([String(score), '26']);
+            await expect(panel.locator('.soloResultTitle')).toHaveText(title ? [title] : []);
+            const header = panel.locator('.soloResultPlate > div').filter({ hasText: 'has earned the title of' });
+            await expect(header.locator('.playername[style*="color"]')).toHaveCount(title ? 1 : 0);
+        };
+        await check();
+        await tab.reload();
+        await check();
+    });
+}

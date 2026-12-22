@@ -351,6 +351,29 @@
       "id": 537,
       "name": "Final score",
       "type": "int"
+    },
+    "stat_solo_vp_score": {
+      "id": 538,
+      "name": "Solo: final score of the Virtual Player",
+      "type": "int"
+    },
+    "stat_solo_achievement": {
+      "id": 539,
+      "name": "Solo: achievement",
+      "type": "int"
     }
+  },
+  // In the order of Rules\SoloResult's titles
+  "value_labels": {
+    "539": [
+      "None (lost)",
+      "Mutant",
+      "Survivor",
+      "Human",
+      "Trader",
+      "Soldier",
+      "Cyborg",
+      "Grand Master"
+    ]
   }
 }

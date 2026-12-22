@@ -255,3 +255,18 @@ export const tplEye = (): string => `
             </path>
         </svg>
     </div>`;
+
+export const tplSoloResult = ({ outcome, player, opponent, score, virtualScore, note, titleHeader, title }: { outcome: string; player: string; opponent: string; score: number; virtualScore: number; note: string; titleHeader: string; title: string }): string => `
+    <div id="soloResult">
+        <div class="soloResultCard">
+            <div class="soloResultPlate">
+                <div class="soloResultOutcome">${outcome}</div>
+                ${title ? `<div>${titleHeader}</div><div class="soloResultTitle">${title}</div>` : ''}
+                ${note ? `<div>${note}</div>` : ''}
+                <div class="soloResultScores">
+                    <div>${player} <span class="soloResultScore">${score}</span>${tplResourceIcon({ type: 'score' })}</div>
+                    <div>${opponent} <span class="soloResultScore">${virtualScore}</span>${tplResourceIcon({ type: 'score' })}</div>
+                </div>
+            </div>
+        </div>
+    </div>`;

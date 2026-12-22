@@ -1608,6 +1608,68 @@
     scale: 0.8;
   }
 }
+#soloResult {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 6px 3px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: hsla(0, 0%, 100%, 0.733);
+}
+#soloResult .resourceIcon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  filter: none;
+}
+
+.soloResultCard {
+  display: flex;
+  box-sizing: border-box;
+  width: 339px;
+  min-height: 243px;
+  padding: 14px 44px;
+  border-radius: 8px;
+  background: url(img/connections_back.jpg) center/100% 100%;
+  box-shadow: rgba(0, 0, 0, 0.55) 2px 2px 4px;
+}
+
+.soloResultPlate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 8px;
+  background-color: antiquewhite;
+  font-size: 17px;
+  text-align: center;
+}
+
+.soloResultOutcome {
+  font-size: x-large;
+}
+
+.soloResultTitle {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.soloResultScores {
+  font-weight: 700;
+  line-height: 26px;
+}
+.soloResultScores > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
 #board {
   display: flex;
   flex-direction: column;

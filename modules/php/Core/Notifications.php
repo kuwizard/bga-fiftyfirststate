@@ -12,6 +12,7 @@ use Bga\Games\Fiftyfirststate\Models\Connection;
 use Bga\Games\Fiftyfirststate\Models\Location;
 use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
+use Bga\Games\Fiftyfirststate\Rules\SoloResult;
 
 class Notifications
 {
@@ -506,6 +507,17 @@ class Notifications
         ]);
     }
 
+    /** The client's `lastRound`, as for a player */
+    public static function virtualPlayerTriggersLastRound(): void
+    {
+        self::notifyAll('lastRound', clienttranslate('${player_name} reached 25 ${scoreIcon}! End of game is triggered!'), [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'player_name' => VirtualPlayer::getName(),
+            'scoreIcon' => '',
+            'i18n' => ['player_name'],
+        ]);
+    }
+
     public static function roundChanged(int $round): void
     {
         self::notifyAll('roundChanged', '', ['round' => $round]);
@@ -758,6 +770,48 @@ class Notifications
             'amount' => $amount,
             'total' => $total,
             'resourcesList' => ResourcesHelper::getResourceNames([RESOURCE_VP]),
+        ]);
+    }
+
+    /** The client's `endOfGameVPGained`, as for a player */
+    public static function virtualPlayerEndOfGameVPGained(int $amount): void
+    {
+        $msg = clienttranslate(
+            '${player_name} gets ${amount}${resourcesList} for each Location in their State increasing total to ${total}'
+        );
+        self::notifyAll('endOfGameVPGained', $msg, [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'player_name' => VirtualPlayer::getName(),
+            'amount' => $amount,
+            'total' => VirtualPlayer::getScore(),
+            'resourcesList' => ResourcesHelper::getResourceNames([RESOURCE_VP]),
+            'i18n' => ['player_name'],
+        ]);
+    }
+
+    /** @param ?string $title null: the player has lost */
+    public static function soloResult(Player $player, ?string $title): void
+    {
+        $score = $player->getScore();
+        $virtualScore = VirtualPlayer::getScore();
+        $msg = match (true) {
+            $title !== null => clienttranslate(
+                '${player_name} wins against ${victim_name}, ${score} to ${virtualScore}, and earns the title of ${title}!'
+            ),
+            $score === $virtualScore => clienttranslate(
+                '${player_name} loses against ${victim_name}: a tie at ${score} is not enough to win'
+            ),
+            default => clienttranslate('${player_name} loses against ${victim_name}, ${score} to ${virtualScore}'),
+        };
+        self::notifyAll('soloResult', $msg, [
+            'player' => $player,
+            'victim_id' => VIRTUAL_PLAYER_ID,
+            'victim_name' => VirtualPlayer::getName(),
+            'score' => $score,
+            'virtualScore' => $virtualScore,
+            'title' => $title,
+            'result' => SoloResult::getUiData(),
+            'i18n' => ['victim_name', 'title'],
         ]);
     }
 

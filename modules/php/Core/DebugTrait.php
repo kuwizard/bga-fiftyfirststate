@@ -8,6 +8,7 @@ use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Rules\WreckScope;
+use Bga\Games\Fiftyfirststate\States\NextRound;
 
 /* `debug_*` functions of Game, run from the Studio debug toolbar */
 trait DebugTrait
@@ -25,6 +26,18 @@ trait DebugTrait
         }
         Notifications::message('DEBUG undo: one action taken back (stats are not restored)');
         Notifications::studioReload();
+    }
+
+    /** From the Studio stop of a finished game on to BGA's own end, for its result screen. No undo after it. */
+    public function debug_endGame(): void
+    {
+        if ($this->getBgaEnvironment() !== 'studio') {
+            throw new VisibleSystemException('debug_endGame is only available in Studio');
+        }
+        if ($this->gamestate->getCurrentMainState()->name !== 'studioGameOver') {
+            throw new VisibleSystemException('debug_endGame works only once the game is over');
+        }
+        $this->gamestate->jumpToState(NextRound::getEndState());
     }
 
     /**

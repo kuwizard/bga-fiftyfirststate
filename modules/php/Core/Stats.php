@@ -2,6 +2,7 @@
 namespace Bga\Games\Fiftyfirststate\Core;
 
 use Bga\Games\Fiftyfirststate\Game;
+use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Models\Action;
 use Bga\Games\Fiftyfirststate\Models\Feature;
 use Bga\Games\Fiftyfirststate\Models\Location;
@@ -55,12 +56,20 @@ class Stats
             STAT_PLAYER_SCORE_LOCATIONS,
             STAT_PLAYER_TOTAL_SCORE,
         ],
+        // Of a 1-player table only
+        'solo' => [
+            STAT_SOLO_VP_SCORE,
+            STAT_SOLO_ACHIEVEMENT,
+        ],
     ];
 
     public static function setupNewGame()
     {
         Game::get()->bga->playerStats->init(static::$stats['common'], 0, true);
         Game::get()->bga->playerStats->init(static::$stats['player'], 0);
+        if (Players::isSolo()) {
+            Game::get()->bga->playerStats->init(static::$stats['solo'], 0);
+        }
     }
 
     public static function setTable(string $statName, int|float|bool $value): void

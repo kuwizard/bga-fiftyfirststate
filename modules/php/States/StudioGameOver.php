@@ -23,6 +23,6 @@ class StudioGameOver extends GameState
 
     public function zombie(int $playerId): void
     {
-        $this->gamestate->jumpToState(ST_END_GAME);
+        $this->gamestate->jumpToState(NextRound::getEndState());
     }
 }

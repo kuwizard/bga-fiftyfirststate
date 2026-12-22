@@ -42,6 +42,7 @@ define('ST_VIRTUAL_PLAYER_TURN', 54);
 define('ST_PHASE_FOUR_CLEANUP', 95);
 define('ST_CONFIRM_TURN_END', 96);
 define('ST_STUDIO_GAME_OVER', 97);
+define('ST_SOLO_GAME_END', 98);
 
 define('ST_END_GAME', 99);
 define('ST_RESOLVE_STACK', 100);
@@ -401,6 +402,8 @@ const STAT_PLAYER_VICTIM_OF_RAZE = 'stat_player_victim_of_raze';
 const STAT_PLAYER_SCORE_DURING_GAME = 'stat_player_score_during_game';
 const STAT_PLAYER_SCORE_LOCATIONS = 'stat_player_score_locations';
 const STAT_PLAYER_TOTAL_SCORE = 'stat_player_total_score';
+const STAT_SOLO_VP_SCORE = 'stat_solo_vp_score';
+const STAT_SOLO_ACHIEVEMENT = 'stat_solo_achievement';
 
 /*
  * Global constants

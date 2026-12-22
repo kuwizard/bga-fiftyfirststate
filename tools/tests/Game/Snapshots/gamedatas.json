@@ -170,6 +170,14 @@
         }
     },
     "round": "int",
+    "soloResult": {
+        "|": "null",
+        "playerId": "int",
+        "score": "int",
+        "title": "null",
+        "virtualScore": "int",
+        "won": "bool"
+    },
     "virtualPlayer": {
         "|": "null",
         "color": "string",

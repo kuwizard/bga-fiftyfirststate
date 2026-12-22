@@ -146,6 +146,16 @@ trait PlaysTheGame
         $this->arranged(fn() => Globals::setVpMode($mode));
     }
 
+    /** Solo: both scores, below the 25 VP that end the game. */
+    private function soloScores(int $score, int $virtualScore): void
+    {
+        $this->arranged(function () use ($score, $virtualScore): void {
+            $player = Players::get(self::A);
+            $player->increaseResource(RESOURCE_VP, $score - $player->getScore());
+            Globals::setVpScore($virtualScore);
+        });
+    }
+
     private function putWreckage(int $locationId, int $position): void
     {
         $this->arranged(fn() => Locations::get($locationId)->wreck($position));

@@ -39,6 +39,7 @@ import { ChooseGain } from './States/ChooseGain.js';
 import { KeepOneCard } from './States/KeepOneCard.js';
 import { ChooseCardToRuin } from './States/ChooseCardToRuin.js';
 import { ConfirmTurnEnd } from './States/ConfirmTurnEnd.js';
+import { showSoloResult } from './soloResult.js';
 import { StudioGameOver } from './States/StudioGameOver.js';
 
 export class Game {
@@ -109,6 +110,7 @@ export class Game {
         this.actions.hideChooserPreferences();
         this.board.watchResize();
         if (gamedatas.lastRound) this.board.showLastRound();
+        if (gamedatas.soloResult) showSoloResult(this.bga, this.model, gamedatas.soloResult);
 
         this.bga.userPreferences.onChange = (prefId, value) => {
             if (prefId === PREFERENCE_ANIMATION_SPEED) setAnimationSpeed(value);
@@ -261,6 +263,11 @@ export class Game {
 
     notif_endOfGameVPGained(args: FsNotifications['endOfGameVPGained']): void {
         this.panels.setScore(args.player_id, args.total);
+    }
+
+    notif_soloResult({ result }: FsNotifications['soloResult']): void {
+        showSoloResult(this.bga, this.model, result);
+        this.board.scrollToTop();
     }
 
     notif_firstPlayerChanged(args: FsNotifications['firstPlayerChanged']): void {

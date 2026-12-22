@@ -225,3 +225,17 @@ export const tplEye = () => `
             </path>
         </svg>
     </div>`;
+export const tplSoloResult = ({ outcome, player, opponent, score, virtualScore, note, titleHeader, title }) => `
+    <div id="soloResult">
+        <div class="soloResultCard">
+            <div class="soloResultPlate">
+                <div class="soloResultOutcome">${outcome}</div>
+                ${title ? `<div>${titleHeader}</div><div class="soloResultTitle">${title}</div>` : ''}
+                ${note ? `<div>${note}</div>` : ''}
+                <div class="soloResultScores">
+                    <div>${player} <span class="soloResultScore">${score}</span>${tplResourceIcon({ type: 'score' })}</div>
+                    <div>${opponent} <span class="soloResultScore">${virtualScore}</span>${tplResourceIcon({ type: 'score' })}</div>
+                </div>
+            </div>
+        </div>
+    </div>`;

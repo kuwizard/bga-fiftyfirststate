@@ -38,6 +38,8 @@ class Globals extends DB_Manager
         // This round's attempts of the current mode, and whether an attack succeeded
         'vpAttempts' => 'int',
         'vpSuccess' => 'bool',
+        // The final scores are in: the result is shown from then on
+        'soloFinished' => 'bool',
     ];
 
     protected static $table = 'global_variables';

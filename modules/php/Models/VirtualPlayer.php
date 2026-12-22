@@ -99,6 +99,24 @@ class VirtualPlayer
     {
         Globals::incVpScore(self::OPEN_PRODUCTION_VP);
         Notifications::virtualPlayerScoreChanged();
+        self::triggerEndOfGame();
+    }
+
+    /** RB p.14: "The game ends when either you or the Virtual Player reaches 25 Victory Points" */
+    private static function triggerEndOfGame(): void
+    {
+        if (self::getScore() >= GLOBAL_END_OF_GAME_VP && !Globals::isLastRound()) {
+            Globals::setLastRound(true);
+            Notifications::virtualPlayerTriggersLastRound();
+        }
+    }
+
+    /** RB p.14: 1 VP for each Location in its State, as for the player */
+    public static function scoreLocations(): void
+    {
+        $count = self::getBoard()->count();
+        Globals::incVpScore($count);
+        Notifications::virtualPlayerEndOfGameVPGained($count);
     }
 
     /** RB p.13: "it is discarded. They don't keep the card as a Ruins nor gain Goods depicted in the Deal field." */
@@ -230,6 +248,7 @@ class VirtualPlayer
         Globals::setVpSuccess(true);
         Globals::incVpScore(self::REBUILD_VP);
         Notifications::virtualPlayerRebuilds($match, self::REBUILD_VP);
+        self::triggerEndOfGame();
     }
 
     /** Merchants, RB p.15 */
@@ -279,6 +298,7 @@ class VirtualPlayer
             Globals::setLastRoundNotify(false);
             Notifications::lastRound($owner);
         }
+        self::triggerEndOfGame();
     }
 
     /** Of the current mode */
@@ -316,6 +336,7 @@ class VirtualPlayer
         Connections::discard($id);
         Globals::incVpScore(self::CONNECTION_VP);
         Notifications::virtualPlayerClaimsConnection($id, Connections::getDeckName($id), self::CONNECTION_VP, count($ids) > 1);
+        self::triggerEndOfGame();
         return true;
     }
 

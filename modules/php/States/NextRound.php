@@ -12,6 +12,8 @@ use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Factions;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Models\Player;
+use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
+use Bga\Games\Fiftyfirststate\Rules\SoloResult;
 use Bga\Games\Fiftyfirststate\Rules\StorageRules;
 
 class NextRound extends GameState
@@ -57,9 +59,12 @@ class NextRound extends GameState
 
         if (Globals::isLastRound()) {
             $this->setTieBreakersAndVPForLocations();
+            if (Players::isSolo()) {
+                $this->endSolo();
+            }
             Globals::setLastRound(false);
             Notifications::removeLastRound();
-            $stack = [$this->game->getBgaEnvironment() === 'studio' ? ST_STUDIO_GAME_OVER : ST_END_GAME];
+            $stack = [$this->game->getBgaEnvironment() === 'studio' ? ST_STUDIO_GAME_OVER : self::getEndState()];
         } else {
             Globals::incRoundNumber();
             Notifications::roundChanged(Globals::getRoundNumber());
@@ -68,6 +73,23 @@ class NextRound extends GameState
         }
         Stack::setup($stack);
         Stack::finishState();
+    }
+
+    /** A 1-player table tells BGA itself whether it is won */
+    public static function getEndState(): int
+    {
+        return Players::isSolo() ? ST_SOLO_GAME_END : ST_END_GAME;
+    }
+
+    private function endSolo(): void
+    {
+        VirtualPlayer::scoreLocations();
+        $player = Players::get(Globals::getFirstPlayerId());
+        $achievement = SoloResult::getAchievement($player->getScore(), VirtualPlayer::getScore());
+        Stats::setPlayer($player, STAT_SOLO_VP_SCORE, VirtualPlayer::getScore());
+        Stats::setPlayer($player, STAT_SOLO_ACHIEVEMENT, $achievement);
+        Globals::setSoloFinished(true);
+        Notifications::soloResult($player, SoloResult::getTitle($achievement));
     }
 
     private function setTieBreakersAndVPForLocations()

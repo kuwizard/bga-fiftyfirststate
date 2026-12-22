@@ -100,6 +100,19 @@ namespace Bga\GameFramework\States {
     }
 }
 
+namespace Bga\GameFramework\GameResult {
+    /** Only what a state of the game returns; {@see \Bga\GameFramework\GamestateMachine::applyResult()} ends the game with it. */
+    class GameResult
+    {
+        private function __construct(public readonly int $score, public readonly bool $win) {}
+
+        public static function solo(mixed $player = null, int $score = 0, bool $win = true): self
+        {
+            return new self($score, $win);
+        }
+    }
+}
+
 namespace Bga\GameFramework {
 
     use BgaTools\Harness\Db;
@@ -513,7 +526,11 @@ namespace Bga\GameFramework {
         /** What a class state's method returned: a state to go to, or nothing. */
         public function applyResult(mixed $next): void
         {
-            if (is_string($next) || is_int($next)) {
+            if ($next instanceof GameResult\GameResult) {
+                // ASSUMPTION: also when the state was entered by `jumpToState()`, `[F6]`
+                Harness::current()->gameResult = $next;
+                $this->goTo(99);
+            } elseif (is_string($next) || is_int($next)) {
                 $this->goTo($next);
             }
         }

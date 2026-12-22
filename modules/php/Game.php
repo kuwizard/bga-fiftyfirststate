@@ -16,6 +16,7 @@ use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Resources;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
+use Bga\Games\Fiftyfirststate\Rules\SoloResult;
 use Bga\Games\Fiftyfirststate\Rules\WorkersRules;
 
 require_once __DIR__ . '/constants.inc.php';
@@ -80,6 +81,7 @@ class Game extends Table
             ],
             'lastRound' => Globals::isLastRound(),
             'virtualPlayer' => Players::isSolo() ? VirtualPlayer::getUiData() : null,
+            'soloResult' => Players::isSolo() ? SoloResult::getUiData() : null,
         ];
     }
 
@@ -88,12 +90,13 @@ class Game extends Table
      */
     function getGameProgression()
     {
-        $players = Players::getAll();
-        $maxVP = max(
-            $players->map(function ($player) {
-                return $player->getScore();
-            })->toArray()
-        );
+        $scores = Players::getAll()->map(function ($player) {
+            return $player->getScore();
+        })->toArray();
+        if (Players::isSolo()) {
+            $scores[] = VirtualPlayer::getScore();
+        }
+        $maxVP = max($scores);
         if ($maxVP >= 25) {
             if ($this->gamestate->getCurrentMainState()->name === 'gameEnd') {
                 return 100;

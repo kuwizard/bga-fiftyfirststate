@@ -66,6 +66,9 @@ final class Harness
     /** @var list<array{player: ?int, type: string, log: string, args: array}> */
     private array $notifications = [];
 
+    /** What the game ended with, if a state returned one instead of going to 99. */
+    public ?\Bga\GameFramework\GameResult\GameResult $gameResult = null;
+
     /**
      * Whether {@see notifications()} keeps every committed notification. A
      * long game's run to tens of MB: the bot, which never reads them, turns
