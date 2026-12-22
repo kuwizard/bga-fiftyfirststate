@@ -664,6 +664,13 @@ namespace Bga\GameFramework {
             return $value ?? $default ?? throw new \BgaSystemException("No value for game state label {$label}");
         }
 
+        /** ASSUMPTION: a table option (ids 100-199) can be changed like any other value. */
+        final public function setGameStateValue(string $label, int $value): void
+        {
+            $id = $this->gameStateLabels[$label] ?? throw new \BgaSystemException("Unknown game state label {$label}");
+            $this->DbQuery("REPLACE INTO `global` (`global_id`, `global_value`) VALUES ({$id}, {$value})");
+        }
+
         // ── Database ─────────────────────────────────────────────────────────
 
         final public static function DbQuery(string $sql): null|\mysqli_result|bool

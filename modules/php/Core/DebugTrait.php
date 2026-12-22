@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bga\Games\Fiftyfirststate\Core;
 
 use Bga\GameFramework\VisibleSystemException;
+use Bga\Games\Fiftyfirststate\Helpers\GameOptions;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
 use Bga\Games\Fiftyfirststate\Rules\WreckScope;
@@ -58,6 +59,30 @@ trait DebugTrait
         }
         Stack::insertOnTop(ST_PHASE_THREE_ACTION);
         Stack::insertOnTopAndFinish(ST_CHOOSE_WRECK_TARGET, ['picks' => array_merge(...array_fill(0, $count, $scopes))]);
+    }
+
+    /**
+     * Makes this a Wreckage table, which the table options do not offer yet, solo or not. Only while the factions
+     * are chosen: no card has been dealt.
+     */
+    public function debug_wreckageGame(): void
+    {
+        if ($this->getBgaEnvironment() !== 'studio') {
+            throw new VisibleSystemException('debug_wreckageGame is only available in Studio');
+        }
+        if ($this->gamestate->getCurrentMainState()->name !== 'chooseFaction') {
+            throw new VisibleSystemException('debug_wreckageGame works only on a new table, before the factions are chosen');
+        }
+        $this->setGameStateValue('expansion', WRECKAGE);
+        if (GameOptions::getExpansion() !== WRECKAGE) {
+            throw new VisibleSystemException('debug_wreckageGame: the table option could not be changed');
+        }
+        Locations::DB()->delete()->run();
+        Locations::setupNewGame();
+        // They hold the old deck
+        Snapshots::DB()->delete()->run();
+        Notifications::message('DEBUG: this is a Wreckage table now');
+        Notifications::studioReload();
     }
 
     /** Puts the Wreckage cards `$from`…`$from + $count - 1` (card numbers) into the current player's hand. */
