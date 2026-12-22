@@ -227,8 +227,10 @@ $icons: (
   .nameCardsWrapper .cards .cardsBlock {
     --mask-height: 18px;
     overflow-y: auto;
-    margin: 0;
-    padding: 0 10px 10px 15px;
+    /* Room for a hovered or selected card to grow, which the scroll container would clip; the negative margin keeps the layout */
+    --grow-room: 7px;
+    margin: calc(-1 * var(--grow-room)) 0;
+    padding: var(--grow-room) 10px var(--grow-room) 15px;
     --mask-image-content: linear-gradient(to right, transparent, black var(--mask-height), black var(--delta-mask-height), transparent);
     --mask-size-content: 100%;
     --mask-image-scrollbar: linear-gradient(black, black);

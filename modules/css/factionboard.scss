@@ -130,7 +130,8 @@ $dealsHeight: 30px;
     }
 
     .cards {
-      height: 96%;
+      // The 6px keep the bottom row off the board's edge, which would clip a card growing on hover
+      height: calc(100% - #{$dealsHeight + 6px});
       display: grid;
       gap: 4px;
       flex-grow: 1;
