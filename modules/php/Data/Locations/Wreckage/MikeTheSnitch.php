@@ -13,7 +13,7 @@ class MikeTheSnitch extends Action
     {
         parent::__construct($params);
         $this->type = CARD_MIKE_THE_SNITCH;
-        $this->name = clienttranslate("Mike the Snitch");
+        $this->name = unreleased("Mike the Snitch");
         $this->distance = 2;
         $this->spoils = [RESOURCE_CARD, RESOURCE_VP];
         $this->icons = [ICON_CARD, ICON_ARROW];
@@ -25,7 +25,7 @@ class MikeTheSnitch extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 1 {workerIcon} to Wreck 1 Location in your State and gain 1 {arrowUniIcon}'),
+            TEXT_DESCRIPTION => unreleased('Spend 1 {workerIcon} to Wreck 1 Location in your State and gain 1 {arrowUniIcon}'),
         ];
     }
 }

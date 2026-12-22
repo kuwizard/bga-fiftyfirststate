@@ -13,7 +13,7 @@ class BurnPlatoon extends Action
     {
         parent::__construct($params);
         $this->type = CARD_BURN_PLATOON;
-        $this->name = clienttranslate("Burn Platoon");
+        $this->name = unreleased("Burn Platoon");
         $this->distance = 2;
         $this->spoils = [RESOURCE_FUEL, RESOURCE_FUEL, RESOURCE_VP];
         $this->icons = [ICON_FUEL, ICON_VP];
@@ -26,7 +26,7 @@ class BurnPlatoon extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate("Spend 1 {fuelIcon} to Wreck 1 Location in an opponent's State and gain 1 {scoreIcon}"),
+            TEXT_DESCRIPTION => unreleased("Spend 1 {fuelIcon} to Wreck 1 Location in an opponent's State and gain 1 {scoreIcon}"),
         ];
     }
 }

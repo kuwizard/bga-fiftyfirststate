@@ -34,8 +34,8 @@ class ChooseWreckTarget extends GameState
             id: ST_CHOOSE_WRECK_TARGET,
             type: StateType::ACTIVE_PLAYER,
             name: 'chooseWreckTarget',
-            description: clienttranslate('${actplayer} must choose a Location Type to Wreck'),
-            descriptionMyTurn: clienttranslate('${you} must choose a Location Type to Wreck'),
+            description: unreleased('${actplayer} must choose a Location Type to Wreck'),
+            descriptionMyTurn: unreleased('${you} must choose a Location Type to Wreck'),
         );
     }
 

@@ -27,8 +27,8 @@ class ChooseGain extends GameState
             id: ST_CHOOSE_GAIN,
             type: StateType::ACTIVE_PLAYER,
             name: 'chooseGain',
-            description: clienttranslate('${actplayer} must choose what to gain'),
-            descriptionMyTurn: clienttranslate('${you} must choose what to gain'),
+            description: unreleased('${actplayer} must choose what to gain'),
+            descriptionMyTurn: unreleased('${you} must choose what to gain'),
         );
     }
 

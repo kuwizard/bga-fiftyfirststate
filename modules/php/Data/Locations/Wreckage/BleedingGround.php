@@ -11,7 +11,7 @@ class BleedingGround extends TypeThresholdProduction
     {
         parent::__construct($params);
         $this->type = CARD_BLEEDING_GROUND;
-        $this->name = clienttranslate("Bleeding Ground");
+        $this->name = unreleased("Bleeding Ground");
         $this->distance = 2;
         $this->spoils = [RESOURCE_BRICK, RESOURCE_BRICK, RESOURCE_WORKER];
         $this->icons = [ICON_BRICK, ICON_VP];
@@ -20,7 +20,7 @@ class BleedingGround extends TypeThresholdProduction
         $this->thresholdType = ICON_BRICK;
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('1 {brickIcon} for each {brickAcon} you have more than 2 of in your State. 1 {scoreIcon} for each {brickAcon} you have more than 2 of in your State'),
+            TEXT_DESCRIPTION => unreleased('1 {brickIcon} for each {brickAcon} you have more than 2 of in your State. 1 {scoreIcon} for each {brickAcon} you have more than 2 of in your State'),
         ];
     }
 }

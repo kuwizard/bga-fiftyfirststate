@@ -1,4 +1,5 @@
 import type { Game } from '../Game.js';
+import { unreleased } from '../unreleased.js';
 
 /** Every Type icon that may be Wrecked, or cleared of its token, is clickable at once */
 export class ChooseWreckTarget implements StateClass<FsChooseWreckTargetArgs> {
@@ -24,34 +25,34 @@ export class ChooseWreckTarget implements StateClass<FsChooseWreckTargetArgs> {
 
         const titles = {
             own: [
-                _('${you} must choose a Location Type to Wreck in your State'),
-                _('${actplayer} must choose a Location Type to Wreck in their State'),
+                unreleased('${you} must choose a Location Type to Wreck in your State'),
+                unreleased('${actplayer} must choose a Location Type to Wreck in their State'),
             ],
             opponent: [
-                _("${you} must choose a Location Type to Wreck in an opponent's State"),
-                _("${actplayer} must choose a Location Type to Wreck in an opponent's State"),
+                unreleased("${you} must choose a Location Type to Wreck in an opponent's State"),
+                unreleased("${actplayer} must choose a Location Type to Wreck in an opponent's State"),
             ],
             any: [
-                _('${you} must choose a Location Type to Wreck in any State'),
-                _('${actplayer} must choose a Location Type to Wreck in any State'),
+                unreleased('${you} must choose a Location Type to Wreck in any State'),
+                unreleased('${actplayer} must choose a Location Type to Wreck in any State'),
             ],
             remove: [
-                _('${you} must choose a Wreckage token to remove'),
-                _('${actplayer} must choose a Wreckage token to remove'),
+                unreleased('${you} must choose a Wreckage token to remove'),
+                unreleased('${actplayer} must choose a Wreckage token to remove'),
             ],
         };
         const titlesOfSeveral = {
             own: [
-                _('${you} must choose a Location Type to Wreck in your State (${remaining})'),
-                _('${actplayer} must choose a Location Type to Wreck in their State (${remaining})'),
+                unreleased('${you} must choose a Location Type to Wreck in your State (${remaining})'),
+                unreleased('${actplayer} must choose a Location Type to Wreck in their State (${remaining})'),
             ],
             opponent: [
-                _("${you} must choose a Location Type to Wreck in an opponent's State (${remaining})"),
-                _("${actplayer} must choose a Location Type to Wreck in an opponent's State (${remaining})"),
+                unreleased("${you} must choose a Location Type to Wreck in an opponent's State (${remaining})"),
+                unreleased("${actplayer} must choose a Location Type to Wreck in an opponent's State (${remaining})"),
             ],
             any: [
-                _('${you} must choose a Location Type to Wreck in any State (${remaining})'),
-                _('${actplayer} must choose a Location Type to Wreck in any State (${remaining})'),
+                unreleased('${you} must choose a Location Type to Wreck in any State (${remaining})'),
+                unreleased('${actplayer} must choose a Location Type to Wreck in any State (${remaining})'),
             ],
             // No card removes more than one token
             remove: titles.remove,

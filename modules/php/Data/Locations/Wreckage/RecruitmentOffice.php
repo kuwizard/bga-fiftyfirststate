@@ -11,7 +11,7 @@ class RecruitmentOffice extends FeaturePassiveAbility
     {
         parent::__construct($params);
         $this->type = CARD_RECRUITMENT_OFFICE;
-        $this->name = clienttranslate("Recruitment Office");
+        $this->name = unreleased("Recruitment Office");
         $this->distance = 2;
         $this->spoils = [RESOURCE_CARD, RESOURCE_CARD];
         $this->icons = [ICON_WORKER, ICON_CARD];
@@ -20,8 +20,8 @@ class RecruitmentOffice extends FeaturePassiveAbility
         $this->passiveAbilities = [LOCATION_ACTION_NEW_TYPE => [RESOURCE_WORKER, RESOURCE_WORKER]];
         $this->text = [
             ...$this->getTextWithBuildingBonus(),
-            TEXT_DESCRIPTION => clienttranslate('Each time you build a Location with a Type not already in your State, gain 2 {workerIcon}'),
-            TEXT_BONUS_DESCRIPTION => clienttranslate('2 {workerIcon}'),
+            TEXT_DESCRIPTION => unreleased('Each time you build a Location with a Type not already in your State, gain 2 {workerIcon}'),
+            TEXT_BONUS_DESCRIPTION => unreleased('2 {workerIcon}'),
         ];
     }
 }

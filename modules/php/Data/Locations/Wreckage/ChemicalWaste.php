@@ -11,7 +11,7 @@ class ChemicalWaste extends Feature
     {
         parent::__construct($params);
         $this->type = CARD_CHEMICAL_WASTE;
-        $this->name = clienttranslate("Chemical Waste");
+        $this->name = unreleased("Chemical Waste");
         $this->distance = 0;
         $this->spoils = [RESOURCE_WORKER];
         $this->icons = [ICON_VOID];
@@ -20,7 +20,7 @@ class ChemicalWaste extends Feature
         $this->text = [
             ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
-            TEXT_BONUS_DESCRIPTION => clienttranslate('1 {workerIcon}'),
+            TEXT_BONUS_DESCRIPTION => unreleased('1 {workerIcon}'),
         ];
     }
 }

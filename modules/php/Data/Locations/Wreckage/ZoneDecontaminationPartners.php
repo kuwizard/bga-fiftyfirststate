@@ -13,7 +13,7 @@ class ZoneDecontaminationPartners extends Action
     {
         parent::__construct($params);
         $this->type = CARD_ZONE_DECONTAMINATION;
-        $this->name = clienttranslate("Zone Decontamination Partners");
+        $this->name = unreleased("Zone Decontamination Partners");
         $this->distance = 2;
         $this->spoils = [RESOURCE_GUN, RESOURCE_GUN, RESOURCE_VP];
         $this->icons = [ICON_VP];
@@ -25,7 +25,7 @@ class ZoneDecontaminationPartners extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 1 {gunIcon} to Wreck 1 Location in your State and gain 2 {scoreIcon}'),
+            TEXT_DESCRIPTION => unreleased('Spend 1 {gunIcon} to Wreck 1 Location in your State and gain 2 {scoreIcon}'),
         ];
     }
 }

@@ -32,8 +32,8 @@ class ProductionMoveWreckage extends GameState
             id: ST_PRODUCTION_MOVE_WRECKAGE,
             type: StateType::ACTIVE_PLAYER,
             name: 'productionMoveWreckage',
-            description: clienttranslate('${actplayer} may move a Wreckage token'),
-            descriptionMyTurn: clienttranslate('${you} may move a Wreckage token'),
+            description: unreleased('${actplayer} may move a Wreckage token'),
+            descriptionMyTurn: unreleased('${you} may move a Wreckage token'),
         );
     }
 

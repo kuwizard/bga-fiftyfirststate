@@ -4,6 +4,7 @@ import { getConnectionsSpendLexeme, getDeckLexeme, getDiscardLexeme, getRoundLex
 import { getPlayerBoard } from './playerPanels.js';
 import { aimAt, animated, Popup } from './popup.js';
 import { locationCard } from './tooltips.js';
+import { unreleased } from './unreleased.js';
 import { tplArrowUp, tplBoard, tplCollapsedText, tplConnection, tplDeckConnections, tplEye, tplHeader, tplKeepCard, tplWreckageToken, } from './tpls.js';
 export class Board {
     constructor(bga, model, tooltips) {
@@ -12,7 +13,7 @@ export class Board {
         this.tooltips = tooltips;
         this.reshuffles = 0;
         this.lookoutShown = Promise.resolve();
-        this.keepPopup = new Popup(bga, 'keepCards', () => _('Show cards'));
+        this.keepPopup = new Popup(bga, 'keepCards', () => unreleased('Show cards'));
     }
     create() {
         place(tplBoard(), this.bga.gameArea.getElement());

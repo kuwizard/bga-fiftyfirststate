@@ -11,7 +11,7 @@ class RustWastelands extends TypeScalingProduction
     {
         parent::__construct($params);
         $this->type = CARD_RUST_WASTELANDS;
-        $this->name = clienttranslate("Rust Wastelands");
+        $this->name = unreleased("Rust Wastelands");
         $this->distance = 1;
         $this->spoils = [RESOURCE_BRICK, RESOURCE_VP];
         $this->icons = [ICON_BRICK, ICON_AMMO];
@@ -20,7 +20,7 @@ class RustWastelands extends TypeScalingProduction
         $this->scaledType = ICON_BRICK;
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('1 {brickIcon}. Additionally, 1 {brickIcon} for every 2 {brickAcon} in your State'),
+            TEXT_DESCRIPTION => unreleased('1 {brickIcon}. Additionally, 1 {brickIcon} for every 2 {brickAcon} in your State'),
         ];
     }
 }

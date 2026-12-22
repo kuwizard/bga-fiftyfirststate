@@ -16,14 +16,14 @@ class SolidDistrict extends CountingAction implements ChoosesType
     {
         parent::__construct($params);
         $this->type = CARD_SOLID_DISTRICT;
-        $this->name = clienttranslate("Solid District");
+        $this->name = unreleased("Solid District");
         $this->distance = 2;
         $this->spoils = [RESOURCE_CARD, RESOURCE_CARD, RESOURCE_VP];
         $this->icons = [ICON_VP];
         $this->deals = [RESOURCE_BRICK];
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 1 {workerIcon} to choose 1 Type and gain 1 {scoreIcon} for each of that Type you have more than 2 of in your State'),
+            TEXT_DESCRIPTION => unreleased('Spend 1 {workerIcon} to choose 1 Type and gain 1 {scoreIcon} for each of that Type you have more than 2 of in your State'),
         ];
     }
 

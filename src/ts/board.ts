@@ -13,6 +13,7 @@ import { Model } from './model.js';
 import { getPlayerBoard } from './playerPanels.js';
 import { aimAt, animated, Popup } from './popup.js';
 import { locationCard, Tooltips } from './tooltips.js';
+import { unreleased } from './unreleased.js';
 import {
     tplArrowUp,
     tplBoard,
@@ -37,7 +38,7 @@ export class Board {
         private readonly model: Model,
         private readonly tooltips: Tooltips,
     ) {
-        this.keepPopup = new Popup(bga, 'keepCards', () => _('Show cards'));
+        this.keepPopup = new Popup(bga, 'keepCards', () => unreleased('Show cards'));
     }
 
     create(): void {

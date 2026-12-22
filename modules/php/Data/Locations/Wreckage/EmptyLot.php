@@ -11,7 +11,7 @@ class EmptyLot extends Feature
     {
         parent::__construct($params);
         $this->type = CARD_EMPTY_LOT;
-        $this->name = clienttranslate("Empty Lot");
+        $this->name = unreleased("Empty Lot");
         $this->distance = 0;
         $this->spoils = [RESOURCE_WORKER];
         $this->icons = [ICON_VOID];
@@ -20,7 +20,7 @@ class EmptyLot extends Feature
         $this->text = [
             ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
-            TEXT_BONUS_DESCRIPTION => clienttranslate('1 {workerIcon}'),
+            TEXT_BONUS_DESCRIPTION => unreleased('1 {workerIcon}'),
         ];
     }
 }

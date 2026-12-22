@@ -11,14 +11,14 @@ class RubbleCrew extends Production
     {
         parent::__construct($params);
         $this->type = CARD_RUBBLE_CREW;
-        $this->name = clienttranslate("Rubble Crew");
+        $this->name = unreleased("Rubble Crew");
         $this->distance = 1;
         $this->spoils = [RESOURCE_BRICK, RESOURCE_WORKER];
         $this->icons = [ICON_WORKER, ICON_BRICK];
         $this->deals = [RESOURCE_WORKER];
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Move 1 Wreckage token to another Location in your State'),
+            TEXT_DESCRIPTION => unreleased('Move 1 Wreckage token to another Location in your State'),
         ];
     }
 

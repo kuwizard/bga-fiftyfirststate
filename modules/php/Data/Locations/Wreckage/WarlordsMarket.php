@@ -11,7 +11,7 @@ class WarlordsMarket extends TypeThresholdProduction
     {
         parent::__construct($params);
         $this->type = CARD_WARLORDS_MARKET;
-        $this->name = clienttranslate("Warlord's Market");
+        $this->name = unreleased("Warlord's Market");
         $this->distance = 2;
         $this->spoils = [RESOURCE_GUN, RESOURCE_GUN, RESOURCE_WORKER];
         $this->icons = [ICON_GUN, ICON_VP];
@@ -20,7 +20,7 @@ class WarlordsMarket extends TypeThresholdProduction
         $this->thresholdType = ICON_GUN;
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('1 {gunIcon} for each {gunAcon} you have more than 2 of in your State. 1 {scoreIcon} for each {gunAcon} you have more than 2 of in your State'),
+            TEXT_DESCRIPTION => unreleased('1 {gunIcon} for each {gunAcon} you have more than 2 of in your State. 1 {scoreIcon} for each {gunAcon} you have more than 2 of in your State'),
         ];
     }
 }

@@ -11,7 +11,7 @@ class EmptyDistrict extends WreckageCountProduction
     {
         parent::__construct($params);
         $this->type = CARD_EMPTY_DISTRICT;
-        $this->name = clienttranslate("Empty District");
+        $this->name = unreleased("Empty District");
         $this->distance = 2;
         $this->spoils = [RESOURCE_BRICK, RESOURCE_WORKER, RESOURCE_CARD];
         $this->icons = [ICON_VP];
@@ -20,8 +20,8 @@ class EmptyDistrict extends WreckageCountProduction
         $this->bonusGood = RESOURCE_BRICK;
         $this->text = [
             ...$this->getTextWithBuildingBonus(),
-            TEXT_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} for every Wreckage token in your State you have more than 2'),
-            TEXT_BONUS_DESCRIPTION => clienttranslate('Gain 1 {brickIcon} for every Wreckage token in your State you have more than 2'),
+            TEXT_DESCRIPTION => unreleased('Gain 1 {scoreIcon} for every Wreckage token in your State you have more than 2'),
+            TEXT_BONUS_DESCRIPTION => unreleased('Gain 1 {brickIcon} for every Wreckage token in your State you have more than 2'),
         ];
     }
 }

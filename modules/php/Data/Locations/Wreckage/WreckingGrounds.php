@@ -11,7 +11,7 @@ class WreckingGrounds extends TypeScalingProduction
     {
         parent::__construct($params);
         $this->type = CARD_WRECKING_GROUNDS;
-        $this->name = clienttranslate("Wrecking Grounds");
+        $this->name = unreleased("Wrecking Grounds");
         $this->distance = 1;
         $this->spoils = [RESOURCE_IRON, RESOURCE_VP];
         $this->icons = [ICON_IRON, ICON_AMMO];
@@ -20,7 +20,7 @@ class WreckingGrounds extends TypeScalingProduction
         $this->scaledType = ICON_IRON;
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('1 {ironIcon}. Additionally, 1 {ironIcon} for every 2 {ironAcon} in your State'),
+            TEXT_DESCRIPTION => unreleased('1 {ironIcon}. Additionally, 1 {ironIcon} for every 2 {ironAcon} in your State'),
         ];
     }
 }

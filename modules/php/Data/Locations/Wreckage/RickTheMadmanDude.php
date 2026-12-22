@@ -13,7 +13,7 @@ class RickTheMadmanDude extends Action
     {
         parent::__construct($params);
         $this->type = CARD_RICK_THE_MADMAN_DUDE;
-        $this->name = clienttranslate("Rick the Madman Dude");
+        $this->name = unreleased("Rick the Madman Dude");
         $this->distance = 1;
         $this->spoils = [RESOURCE_GUN, RESOURCE_CARD];
         $this->icons = [ICON_GUN, ICON_ARROW];
@@ -25,7 +25,7 @@ class RickTheMadmanDude extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate("Spend 1 {workerIcon} to Wreck 1 Location in your State and 1 Location in an opponent's State"),
+            TEXT_DESCRIPTION => unreleased("Spend 1 {workerIcon} to Wreck 1 Location in your State and 1 Location in an opponent's State"),
         ];
     }
 }

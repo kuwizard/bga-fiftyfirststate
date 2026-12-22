@@ -13,7 +13,7 @@ class DemolisionHubLocation extends Action
     {
         parent::__construct($params);
         $this->type = CARD_DEMOLISION_HUB;
-        $this->name = clienttranslate("Demolision Hub Location");
+        $this->name = unreleased("Demolision Hub Location");
         $this->distance = 1;
         $this->spoils = [RESOURCE_BRICK, RESOURCE_WORKER];
         $this->icons = [ICON_VOID];
@@ -25,7 +25,7 @@ class DemolisionHubLocation extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate("Spend 1 {workerIcon} and 1 {gunIcon} to Wreck 1 Location in an opponent's State and gain 1 {scoreIcon}"),
+            TEXT_DESCRIPTION => unreleased("Spend 1 {workerIcon} and 1 {gunIcon} to Wreck 1 Location in an opponent's State and gain 1 {scoreIcon}"),
         ];
     }
 }

@@ -12,7 +12,7 @@ class RuinRaider extends Action
     {
         parent::__construct($params);
         $this->type = CARD_RUIN_RAIDER;
-        $this->name = clienttranslate("Ruin Raider");
+        $this->name = unreleased("Ruin Raider");
         $this->distance = 2;
         $this->spoils = [RESOURCE_CARD, RESOURCE_CARD, RESOURCE_VP];
         $this->icons = [ICON_CARD];
@@ -24,7 +24,7 @@ class RuinRaider extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 1 {workerIcon} to gain 1 {cardIcon}'),
+            TEXT_DESCRIPTION => unreleased('Spend 1 {workerIcon} to gain 1 {cardIcon}'),
         ];
     }
 }

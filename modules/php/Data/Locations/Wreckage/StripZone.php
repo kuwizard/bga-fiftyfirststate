@@ -16,7 +16,7 @@ class StripZone extends Feature implements ChoosesType
     {
         parent::__construct($params);
         $this->type = CARD_STRIP_ZONE;
-        $this->name = clienttranslate("Strip Zone");
+        $this->name = unreleased("Strip Zone");
         $this->distance = 3;
         $this->spoils = [RESOURCE_VP, RESOURCE_WORKER, RESOURCE_WORKER, RESOURCE_CARD];
         $this->icons = [ICON_VP];
@@ -24,7 +24,7 @@ class StripZone extends Feature implements ChoosesType
         $this->text = [
             ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
-            TEXT_BONUS_DESCRIPTION => clienttranslate('Choose 1 Type and gain 1 {scoreIcon} for each of that Type you have more than 2 of in your State'),
+            TEXT_BONUS_DESCRIPTION => unreleased('Choose 1 Type and gain 1 {scoreIcon} for each of that Type you have more than 2 of in your State'),
         ];
     }
 

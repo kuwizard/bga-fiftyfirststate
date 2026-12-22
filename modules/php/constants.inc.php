@@ -418,3 +418,12 @@ const MAIN_RESOURCES_LIST = [
     RESOURCE_BRICK,
     RESOURCE_AMMO,
 ];
+
+/**
+ * In place of `clienttranslate` on the texts of an unreleased expansion: BGA scans the code for its
+ * markers, and translators would see them. On release, put `clienttranslate` back.
+ */
+function unreleased(string $text): string
+{
+    return $text;
+}

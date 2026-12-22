@@ -13,7 +13,7 @@ class Tankbusters extends Action
     {
         parent::__construct($params);
         $this->type = CARD_TANKBUSTERS;
-        $this->name = clienttranslate("Tankbusters");
+        $this->name = unreleased("Tankbusters");
         $this->distance = 2;
         $this->spoils = [RESOURCE_IRON, RESOURCE_IRON, RESOURCE_VP];
         $this->icons = [ICON_IRON, ICON_VP];
@@ -26,7 +26,7 @@ class Tankbusters extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate("Spend 1 {ironIcon} to Wreck 1 Location in an opponent's State and gain 1 {scoreIcon}"),
+            TEXT_DESCRIPTION => unreleased("Spend 1 {ironIcon} to Wreck 1 Location in an opponent's State and gain 1 {scoreIcon}"),
         ];
     }
 }

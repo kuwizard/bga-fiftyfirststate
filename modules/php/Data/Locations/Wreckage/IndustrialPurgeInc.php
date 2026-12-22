@@ -13,7 +13,7 @@ class IndustrialPurgeInc extends Action
     {
         parent::__construct($params);
         $this->type = CARD_INDUSTRIAL_PURGE_INC;
-        $this->name = clienttranslate("Industrial Purge Inc.");
+        $this->name = unreleased("Industrial Purge Inc.");
         $this->distance = 2;
         $this->spoils = [RESOURCE_IRON, RESOURCE_IRON, RESOURCE_VP];
         $this->icons = [ICON_VP];
@@ -25,7 +25,7 @@ class IndustrialPurgeInc extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 1 {ironIcon} to Wreck 1 Location in your State and gain 2 {scoreIcon}'),
+            TEXT_DESCRIPTION => unreleased('Spend 1 {ironIcon} to Wreck 1 Location in your State and gain 2 {scoreIcon}'),
         ];
     }
 }

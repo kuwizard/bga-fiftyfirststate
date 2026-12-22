@@ -11,7 +11,7 @@ class MilitaryDistrict extends FeaturePassiveAbility
     {
         parent::__construct($params);
         $this->type = CARD_MILITARY_DISTRICT;
-        $this->name = clienttranslate("Military District");
+        $this->name = unreleased("Military District");
         $this->distance = 3;
         $this->spoils = [RESOURCE_CARD, RESOURCE_GUN, RESOURCE_GUN, RESOURCE_VP];
         $this->icons = [ICON_VP];
@@ -19,7 +19,7 @@ class MilitaryDistrict extends FeaturePassiveAbility
         $this->passiveAbilities = [LOCATION_ACTION_WRECK => RESOURCE_VP];
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} each time you Wreck a Location'),
+            TEXT_DESCRIPTION => unreleased('Gain 1 {scoreIcon} each time you Wreck a Location'),
         ];
     }
 }

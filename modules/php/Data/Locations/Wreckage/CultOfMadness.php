@@ -12,7 +12,7 @@ class CultOfMadness extends Feature
     {
         parent::__construct($params);
         $this->type = CARD_CULT_OF_MADNESS;
-        $this->name = clienttranslate("Cult of Madness");
+        $this->name = unreleased("Cult of Madness");
         $this->distance = 2;
         $this->spoils = [RESOURCE_BRICK, RESOURCE_BRICK];
         $this->icons = [ICON_CHURCH];
@@ -22,7 +22,7 @@ class CultOfMadness extends Feature
         $this->text = [
             ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
-            TEXT_BONUS_DESCRIPTION => clienttranslate("Wreck 2 Locations in any opponent's State and 1 Location in your State. Gain 1 {cardIcon}"),
+            TEXT_BONUS_DESCRIPTION => unreleased("Wreck 2 Locations in any opponent's State and 1 Location in your State. Gain 1 {cardIcon}"),
         ];
     }
 }

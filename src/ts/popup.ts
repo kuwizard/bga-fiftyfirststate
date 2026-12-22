@@ -1,3 +1,4 @@
+import { unreleased } from './unreleased.js';
 /** Plays what CSS animates on the element, and inside it with `subtree`; done at once when nothing does */
 export async function animated(element: HTMLElement, className: string, subtree: boolean = false): Promise<void> {
     element.classList.add(className);
@@ -37,7 +38,7 @@ export class Popup {
         this.remove();
         document.body.insertAdjacentHTML(
             'beforeend',
-            `<div id="${this.id}" class="fsPopup"><span class="fsPopupClose" title="${_('Hide')}">×</span>${content}</div>`,
+            `<div id="${this.id}" class="fsPopup"><span class="fsPopupClose" title="${unreleased('Hide')}">×</span>${content}</div>`,
         );
         const panel = this.element()!;
         panel.querySelector('.fsPopupClose')!.addEventListener('click', () => this.minimize());

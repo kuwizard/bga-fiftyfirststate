@@ -12,14 +12,14 @@ class RuinBrokers extends Production
     {
         parent::__construct($params);
         $this->type = CARD_RUIN_BROKERS;
-        $this->name = clienttranslate("Ruin Brokers");
+        $this->name = unreleased("Ruin Brokers");
         $this->distance = 1;
         $this->spoils = [RESOURCE_BRICK, RESOURCE_BRICK];
         $this->icons = [ICON_VP];
         $this->deals = [RESOURCE_BRICK];
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} for each Location in your State with no Type'),
+            TEXT_DESCRIPTION => unreleased('Gain 1 {scoreIcon} for each Location in your State with no Type'),
         ];
     }
 

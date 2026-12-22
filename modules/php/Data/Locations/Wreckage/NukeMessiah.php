@@ -13,7 +13,7 @@ class NukeMessiah extends Action
     {
         parent::__construct($params);
         $this->type = CARD_NUKE_MESSIAH;
-        $this->name = clienttranslate("Nuke Messiah");
+        $this->name = unreleased("Nuke Messiah");
         $this->distance = 2;
         $this->spoils = [RESOURCE_BRICK, RESOURCE_BRICK, RESOURCE_VP];
         $this->icons = [ICON_BRICK, ICON_VP];
@@ -26,7 +26,7 @@ class NukeMessiah extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate("Spend 1 {brickIcon} to Wreck 1 Location in an opponent's State and gain 1 {scoreIcon}"),
+            TEXT_DESCRIPTION => unreleased("Spend 1 {brickIcon} to Wreck 1 Location in an opponent's State and gain 1 {scoreIcon}"),
         ];
     }
 }

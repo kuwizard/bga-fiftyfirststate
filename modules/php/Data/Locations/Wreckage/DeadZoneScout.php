@@ -14,7 +14,7 @@ class DeadZoneScout extends Action
     {
         parent::__construct($params);
         $this->type = CARD_DEAD_ZONE_SCOUT;
-        $this->name = clienttranslate("Dead Zone Scout");
+        $this->name = unreleased("Dead Zone Scout");
         $this->distance = 2;
         $this->spoils = [RESOURCE_CARD, RESOURCE_CARD, RESOURCE_VP];
         $this->icons = [ICON_CARD];
@@ -22,7 +22,7 @@ class DeadZoneScout extends Action
         $this->action = new Act([RESOURCE_WORKER, RESOURCE_WORKER], []);
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 2 {workerIcon} to draw 3 {cardIcon}. Keep 1, discard the rest'),
+            TEXT_DESCRIPTION => unreleased('Spend 2 {workerIcon} to draw 3 {cardIcon}. Keep 1, discard the rest'),
         ];
     }
 

@@ -12,7 +12,7 @@ class GatheringHub extends Feature
     {
         parent::__construct($params);
         $this->type = CARD_GATHERING_HUB;
-        $this->name = clienttranslate("Gathering Hub");
+        $this->name = unreleased("Gathering Hub");
         $this->distance = 3;
         $this->spoils = [RESOURCE_WORKER, RESOURCE_WORKER, RESOURCE_VP, RESOURCE_VP];
         $this->icons = [ICON_VP];
@@ -20,7 +20,7 @@ class GatheringHub extends Feature
         $this->text = [
             ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
-            TEXT_BONUS_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} for each different Type you have in your State (max. 6)'),
+            TEXT_BONUS_DESCRIPTION => unreleased('Gain 1 {scoreIcon} for each different Type you have in your State (max. 6)'),
         ];
     }
 

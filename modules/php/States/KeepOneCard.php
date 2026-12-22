@@ -26,8 +26,8 @@ class KeepOneCard extends GameState
             id: ST_KEEP_ONE_CARD,
             type: StateType::ACTIVE_PLAYER,
             name: 'keepOneCard',
-            description: clienttranslate('${actplayer} must choose a card to keep'),
-            descriptionMyTurn: clienttranslate('${you} must choose a card to keep'),
+            description: unreleased('${actplayer} must choose a card to keep'),
+            descriptionMyTurn: unreleased('${you} must choose a card to keep'),
         );
     }
 

@@ -11,7 +11,7 @@ class TheCrater extends Feature
     {
         parent::__construct($params);
         $this->type = CARD_THE_CRATER;
-        $this->name = clienttranslate("The Crater");
+        $this->name = unreleased("The Crater");
         $this->distance = 0;
         $this->spoils = [RESOURCE_WORKER];
         $this->icons = [ICON_VOID];
@@ -20,7 +20,7 @@ class TheCrater extends Feature
         $this->text = [
             ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
-            TEXT_BONUS_DESCRIPTION => clienttranslate('1 {workerIcon}'),
+            TEXT_BONUS_DESCRIPTION => unreleased('1 {workerIcon}'),
         ];
     }
 }

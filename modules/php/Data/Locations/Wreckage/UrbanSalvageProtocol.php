@@ -13,7 +13,7 @@ class UrbanSalvageProtocol extends Action
     {
         parent::__construct($params);
         $this->type = CARD_URBAN_SALVAGE_PROTOCOL;
-        $this->name = clienttranslate("Urban Salvage Protocol");
+        $this->name = unreleased("Urban Salvage Protocol");
         $this->distance = 1;
         $this->spoils = [RESOURCE_BRICK, RESOURCE_WORKER];
         $this->icons = [ICON_BRICK, ICON_WORKER];
@@ -26,7 +26,7 @@ class UrbanSalvageProtocol extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 1 {workerIcon} to Wreck 1 Location in your State and gain 2 {workerIcon}'),
+            TEXT_DESCRIPTION => unreleased('Spend 1 {workerIcon} to Wreck 1 Location in your State and gain 2 {workerIcon}'),
         ];
     }
 }

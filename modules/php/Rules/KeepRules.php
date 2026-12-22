@@ -18,7 +18,7 @@ class KeepRules
         $drawn = Locations::pickForLocation($amount, LOCATION_DECK, [LOCATION_KEEP, $player->getId()]);
         Notifications::deckChanged();
         if ($drawn->empty()) {
-            Notifications::message(clienttranslate('There are no Locations left to draw'));
+            Notifications::message(unreleased('There are no Locations left to draw'));
 
             return;
         }

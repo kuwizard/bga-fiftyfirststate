@@ -1,3 +1,4 @@
+import { unreleased } from '../unreleased.js';
 export class ChooseWreckTarget {
     constructor(game) {
         this.game = game;
@@ -17,34 +18,34 @@ export class ChooseWreckTarget {
             return;
         const titles = {
             own: [
-                _('${you} must choose a Location Type to Wreck in your State'),
-                _('${actplayer} must choose a Location Type to Wreck in their State'),
+                unreleased('${you} must choose a Location Type to Wreck in your State'),
+                unreleased('${actplayer} must choose a Location Type to Wreck in their State'),
             ],
             opponent: [
-                _("${you} must choose a Location Type to Wreck in an opponent's State"),
-                _("${actplayer} must choose a Location Type to Wreck in an opponent's State"),
+                unreleased("${you} must choose a Location Type to Wreck in an opponent's State"),
+                unreleased("${actplayer} must choose a Location Type to Wreck in an opponent's State"),
             ],
             any: [
-                _('${you} must choose a Location Type to Wreck in any State'),
-                _('${actplayer} must choose a Location Type to Wreck in any State'),
+                unreleased('${you} must choose a Location Type to Wreck in any State'),
+                unreleased('${actplayer} must choose a Location Type to Wreck in any State'),
             ],
             remove: [
-                _('${you} must choose a Wreckage token to remove'),
-                _('${actplayer} must choose a Wreckage token to remove'),
+                unreleased('${you} must choose a Wreckage token to remove'),
+                unreleased('${actplayer} must choose a Wreckage token to remove'),
             ],
         };
         const titlesOfSeveral = {
             own: [
-                _('${you} must choose a Location Type to Wreck in your State (${remaining})'),
-                _('${actplayer} must choose a Location Type to Wreck in their State (${remaining})'),
+                unreleased('${you} must choose a Location Type to Wreck in your State (${remaining})'),
+                unreleased('${actplayer} must choose a Location Type to Wreck in their State (${remaining})'),
             ],
             opponent: [
-                _("${you} must choose a Location Type to Wreck in an opponent's State (${remaining})"),
-                _("${actplayer} must choose a Location Type to Wreck in an opponent's State (${remaining})"),
+                unreleased("${you} must choose a Location Type to Wreck in an opponent's State (${remaining})"),
+                unreleased("${actplayer} must choose a Location Type to Wreck in an opponent's State (${remaining})"),
             ],
             any: [
-                _('${you} must choose a Location Type to Wreck in any State (${remaining})'),
-                _('${actplayer} must choose a Location Type to Wreck in any State (${remaining})'),
+                unreleased('${you} must choose a Location Type to Wreck in any State (${remaining})'),
+                unreleased('${actplayer} must choose a Location Type to Wreck in any State (${remaining})'),
             ],
             remove: titles.remove,
         };

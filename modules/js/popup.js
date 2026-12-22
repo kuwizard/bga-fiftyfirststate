@@ -1,3 +1,4 @@
+import { unreleased } from './unreleased.js';
 export async function animated(element, className, subtree = false) {
     element.classList.add(className);
     await Promise.allSettled(element.getAnimations({ subtree }).map((animation) => animation.finished));
@@ -22,7 +23,7 @@ export class Popup {
     }
     show(content) {
         this.remove();
-        document.body.insertAdjacentHTML('beforeend', `<div id="${this.id}" class="fsPopup"><span class="fsPopupClose" title="${_('Hide')}">×</span>${content}</div>`);
+        document.body.insertAdjacentHTML('beforeend', `<div id="${this.id}" class="fsPopup"><span class="fsPopupClose" title="${unreleased('Hide')}">×</span>${content}</div>`);
         const panel = this.element();
         panel.querySelector('.fsPopupClose').addEventListener('click', () => this.minimize());
         return panel;

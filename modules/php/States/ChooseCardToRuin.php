@@ -25,8 +25,8 @@ class ChooseCardToRuin extends GameState
             id: ST_CHOOSE_CARD_TO_RUIN,
             type: StateType::ACTIVE_PLAYER,
             name: 'chooseCardToRuin',
-            description: clienttranslate('${actplayer} must choose a card from hand to add to their State as Ruins'),
-            descriptionMyTurn: clienttranslate('${you} must choose a card from hand to add to your State as Ruins'),
+            description: unreleased('${actplayer} must choose a card from hand to add to their State as Ruins'),
+            descriptionMyTurn: unreleased('${you} must choose a card from hand to add to your State as Ruins'),
         );
     }
 

@@ -11,7 +11,7 @@ class JimmysWells extends TypeThresholdProduction
     {
         parent::__construct($params);
         $this->type = CARD_JIMMYS_WELLS;
-        $this->name = clienttranslate("Jimmy's Wells");
+        $this->name = unreleased("Jimmy's Wells");
         $this->distance = 2;
         $this->spoils = [RESOURCE_FUEL, RESOURCE_FUEL, RESOURCE_WORKER];
         $this->icons = [ICON_FUEL, ICON_VP];
@@ -20,7 +20,7 @@ class JimmysWells extends TypeThresholdProduction
         $this->thresholdType = ICON_FUEL;
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('1 {fuelIcon} for each {fuelAcon} you have more than 2 of in your State. 1 {scoreIcon} for each {fuelAcon} you have more than 2 of in your State'),
+            TEXT_DESCRIPTION => unreleased('1 {fuelIcon} for each {fuelAcon} you have more than 2 of in your State. 1 {scoreIcon} for each {fuelAcon} you have more than 2 of in your State'),
         ];
     }
 }

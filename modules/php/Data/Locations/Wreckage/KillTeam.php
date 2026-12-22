@@ -13,7 +13,7 @@ class KillTeam extends Action
     {
         parent::__construct($params);
         $this->type = CARD_KILL_TEAM;
-        $this->name = clienttranslate("Kill Team");
+        $this->name = unreleased("Kill Team");
         $this->distance = 2;
         $this->spoils = [RESOURCE_GUN, RESOURCE_GUN, RESOURCE_VP];
         $this->icons = [ICON_GUN, ICON_VP];
@@ -26,7 +26,7 @@ class KillTeam extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate("Spend 1 {gunIcon} to Wreck 1 Location in an opponent's State and gain 1 {scoreIcon}"),
+            TEXT_DESCRIPTION => unreleased("Spend 1 {gunIcon} to Wreck 1 Location in an opponent's State and gain 1 {scoreIcon}"),
         ];
     }
 }

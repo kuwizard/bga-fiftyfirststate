@@ -12,7 +12,7 @@ class MapTrader extends Action
     {
         parent::__construct($params);
         $this->type = CARD_MAP_TRADER;
-        $this->name = clienttranslate("Map Trader");
+        $this->name = unreleased("Map Trader");
         $this->distance = 2;
         $this->spoils = [RESOURCE_CARD, RESOURCE_CARD, RESOURCE_VP];
         $this->icons = [ICON_CARD];
@@ -23,7 +23,7 @@ class MapTrader extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 2 {gunIcon}/{ironIcon}/{brickIcon}/{fuelIcon} to gain 1 {cardIcon}'),
+            TEXT_DESCRIPTION => unreleased('Spend 2 {gunIcon}/{ironIcon}/{brickIcon}/{fuelIcon} to gain 1 {cardIcon}'),
         ];
     }
 }

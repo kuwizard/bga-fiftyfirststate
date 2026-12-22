@@ -13,7 +13,7 @@ class ScorchedEarthSolutions extends Action
     {
         parent::__construct($params);
         $this->type = CARD_SCORCHED_EARTH_SOLUTIONS;
-        $this->name = clienttranslate("Scorched Earth Solutions");
+        $this->name = unreleased("Scorched Earth Solutions");
         $this->distance = 2;
         $this->spoils = [RESOURCE_BRICK, RESOURCE_BRICK, RESOURCE_VP];
         $this->icons = [ICON_VP];
@@ -25,7 +25,7 @@ class ScorchedEarthSolutions extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 1 {brickIcon} to Wreck 1 Location in your State and gain 2 {scoreIcon}'),
+            TEXT_DESCRIPTION => unreleased('Spend 1 {brickIcon} to Wreck 1 Location in your State and gain 2 {scoreIcon}'),
         ];
     }
 }

@@ -11,7 +11,7 @@ class RustedRigs extends TypeScalingProduction
     {
         parent::__construct($params);
         $this->type = CARD_RUSTED_RIGS;
-        $this->name = clienttranslate("Rusted Rigs");
+        $this->name = unreleased("Rusted Rigs");
         $this->distance = 1;
         $this->spoils = [RESOURCE_GUN, RESOURCE_VP];
         $this->icons = [ICON_GUN, ICON_AMMO];
@@ -20,7 +20,7 @@ class RustedRigs extends TypeScalingProduction
         $this->scaledType = ICON_GUN;
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('1 {gunIcon}. Additionally, 1 {gunIcon} for every 2 {gunAcon} in your State'),
+            TEXT_DESCRIPTION => unreleased('1 {gunIcon}. Additionally, 1 {gunIcon} for every 2 {gunAcon} in your State'),
         ];
     }
 }

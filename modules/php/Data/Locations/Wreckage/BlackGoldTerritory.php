@@ -11,7 +11,7 @@ class BlackGoldTerritory extends RowVarietyProduction
     {
         parent::__construct($params);
         $this->type = CARD_BLACK_GOLD_TERRITORY;
-        $this->name = clienttranslate("Black Gold Territory");
+        $this->name = unreleased("Black Gold Territory");
         $this->distance = 3;
         $this->spoils = [RESOURCE_CARD, RESOURCE_FUEL, RESOURCE_FUEL, RESOURCE_VP];
         $this->icons = [ICON_VP];
@@ -19,7 +19,7 @@ class BlackGoldTerritory extends RowVarietyProduction
         $this->countedRow = FACTION_ROW_FEATURE;
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Gain 1 {scoreIcon} for each different Type in your Feature row'),
+            TEXT_DESCRIPTION => unreleased('Gain 1 {scoreIcon} for each different Type in your Feature row'),
         ];
     }
 }

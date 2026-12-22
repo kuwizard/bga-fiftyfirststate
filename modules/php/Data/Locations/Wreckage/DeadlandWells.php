@@ -11,7 +11,7 @@ class DeadlandWells extends TypeScalingProduction
     {
         parent::__construct($params);
         $this->type = CARD_DEADLAND_WELLS;
-        $this->name = clienttranslate("Deadland Wells");
+        $this->name = unreleased("Deadland Wells");
         $this->distance = 1;
         $this->spoils = [RESOURCE_FUEL, RESOURCE_VP];
         $this->icons = [ICON_FUEL, ICON_AMMO];
@@ -20,7 +20,7 @@ class DeadlandWells extends TypeScalingProduction
         $this->scaledType = ICON_FUEL;
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('1 {fuelIcon}. Additionally, 1 {fuelIcon} for every 2 {fuelAcon} in your State'),
+            TEXT_DESCRIPTION => unreleased('1 {fuelIcon}. Additionally, 1 {fuelIcon} for every 2 {fuelAcon} in your State'),
         ];
     }
 }

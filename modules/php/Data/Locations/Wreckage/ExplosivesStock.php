@@ -12,7 +12,7 @@ class ExplosivesStock extends Feature
     {
         parent::__construct($params);
         $this->type = CARD_EXPLOSIVES_STOCK;
-        $this->name = clienttranslate("Explosives Stock");
+        $this->name = unreleased("Explosives Stock");
         $this->distance = 1;
         $this->spoils = [RESOURCE_WORKER, RESOURCE_WORKER];
         $this->icons = [ICON_CHURCH];
@@ -21,7 +21,7 @@ class ExplosivesStock extends Feature
         $this->text = [
             ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
-            TEXT_BONUS_DESCRIPTION => clienttranslate("Wreck 3 Locations in your and/or opponents' States"),
+            TEXT_BONUS_DESCRIPTION => unreleased("Wreck 3 Locations in your and/or opponents' States"),
         ];
     }
 }

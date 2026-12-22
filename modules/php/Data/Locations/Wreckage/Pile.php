@@ -11,7 +11,7 @@ class Pile extends Feature
     {
         parent::__construct($params);
         $this->type = CARD_PILE;
-        $this->name = clienttranslate("Pile");
+        $this->name = unreleased("Pile");
         $this->distance = 0;
         $this->spoils = [RESOURCE_BRICK];
         $this->icons = [ICON_VOID];
@@ -20,7 +20,7 @@ class Pile extends Feature
         $this->text = [
             ...$this->getTextWithBuildingBonus(),
             TEXT_DESCRIPTION => '-',
-            TEXT_BONUS_DESCRIPTION => clienttranslate('2 {brickIcon}'),
+            TEXT_BONUS_DESCRIPTION => unreleased('2 {brickIcon}'),
         ];
     }
 }

@@ -12,7 +12,7 @@ class ConcreteRats extends Action
     {
         parent::__construct($params);
         $this->type = CARD_CONCRETE_RATS;
-        $this->name = clienttranslate("Concrete Rats");
+        $this->name = unreleased("Concrete Rats");
         $this->distance = 1;
         $this->spoils = [RESOURCE_CARD, RESOURCE_WORKER];
         $this->icons = [ICON_WORKER, ICON_BRICK];
@@ -24,7 +24,7 @@ class ConcreteRats extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 1 {workerIcon} to remove 1 Wreckage token'),
+            TEXT_DESCRIPTION => unreleased('Spend 1 {workerIcon} to remove 1 Wreckage token'),
         ];
     }
 }

@@ -13,7 +13,7 @@ class UndergroundExplorers extends Action
     {
         parent::__construct($params);
         $this->type = CARD_UNDERGROUND_EXPLORERS;
-        $this->name = clienttranslate("Underground Explorers");
+        $this->name = unreleased("Underground Explorers");
         $this->distance = 1;
         $this->spoils = [RESOURCE_CARD, RESOURCE_VP];
         $this->icons = [ICON_CARD];
@@ -25,7 +25,7 @@ class UndergroundExplorers extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 1 {gunIcon}/{ironIcon}/{brickIcon}/{fuelIcon} to Wreck 1 Location in your State and gain 1 {cardIcon}'),
+            TEXT_DESCRIPTION => unreleased('Spend 1 {gunIcon}/{ironIcon}/{brickIcon}/{fuelIcon} to Wreck 1 Location in your State and gain 1 {cardIcon}'),
         ];
     }
 }

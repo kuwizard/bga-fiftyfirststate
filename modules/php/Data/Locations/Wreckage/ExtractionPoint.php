@@ -11,7 +11,7 @@ class ExtractionPoint extends TypeThresholdProduction
     {
         parent::__construct($params);
         $this->type = CARD_EXTRACTION_POINT;
-        $this->name = clienttranslate("Extraction Point");
+        $this->name = unreleased("Extraction Point");
         $this->distance = 2;
         $this->spoils = [RESOURCE_IRON, RESOURCE_IRON, RESOURCE_WORKER];
         $this->icons = [ICON_IRON, ICON_VP];
@@ -20,7 +20,7 @@ class ExtractionPoint extends TypeThresholdProduction
         $this->thresholdType = ICON_IRON;
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('1 {ironIcon} for each {ironAcon} you have more than 2 of in your State. 1 {scoreIcon} for each {ironAcon} you have more than 2 of in your State'),
+            TEXT_DESCRIPTION => unreleased('1 {ironIcon} for each {ironAcon} you have more than 2 of in your State. 1 {scoreIcon} for each {ironAcon} you have more than 2 of in your State'),
         ];
     }
 }

@@ -12,7 +12,7 @@ class NorthTrain extends Action
     {
         parent::__construct($params);
         $this->type = CARD_NORTH_TRAIN;
-        $this->name = clienttranslate("North Train");
+        $this->name = unreleased("North Train");
         $this->distance = 1;
         $this->spoils = [RESOURCE_IRON, RESOURCE_CARD];
         $this->icons = [ICON_ARROW];
@@ -23,7 +23,7 @@ class NorthTrain extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 2 {ironIcon} to gain 2 {arrowGreyIcon}'),
+            TEXT_DESCRIPTION => unreleased('Spend 2 {ironIcon} to gain 2 {arrowGreyIcon}'),
         ];
     }
 }

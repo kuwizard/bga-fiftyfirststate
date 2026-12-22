@@ -67,7 +67,7 @@ class Notifications
     /** Which card is kept goes to its owner only */
     public static function cardKept(Player $player, Location $kept, Location $source, int $drawn): void
     {
-        self::message(clienttranslate('${player_name} keeps 1 of the ${amount} cards drawn with ${from}'), [
+        self::message(unreleased('${player_name} keeps 1 of the ${amount} cards drawn with ${from}'), [
             'player' => $player,
             'amount' => $drawn,
             ...self::fromCard($source),
@@ -88,8 +88,8 @@ class Notifications
             'ruins' => $ruins->getFullData(),
         ]);
         $msg = $points > 0
-            ? clienttranslate('${player_name} adds a card from hand to their State as Ruins with ${from} and gains ${resourcesList}')
-            : clienttranslate('${player_name} adds a card from hand to their State as Ruins with ${from}');
+            ? unreleased('${player_name} adds a card from hand to their State as Ruins with ${from} and gains ${resourcesList}')
+            : unreleased('${player_name} adds a card from hand to their State as Ruins with ${from}');
         self::notifyAll('ruinsAdded', $msg, [
             'player' => $player,
             'ruinsId' => $ruins->getId(),
@@ -387,7 +387,7 @@ class Notifications
         }
         $typeIcon = null;
         if ($location instanceof ChoosesType) {
-            $msg = clienttranslate('${locationName} has a building bonus: ${player_name} chooses the ${typeIcon} Type and gets ${resourcesList}');
+            $msg = unreleased('${locationName} has a building bonus: ${player_name} chooses the ${typeIcon} Type and gets ${resourcesList}');
             $typeIcon = self::TYPE_ACONS[$location->chosenType($player)] ?? '';
         }
         self::message($msg, [
@@ -448,11 +448,11 @@ class Notifications
                 );
             }
         } else if ($location instanceof ChoosesType) {
-            $msg = clienttranslate(
+            $msg = unreleased(
                 '${player_name} uses ${from}, spends ${spendList}, chooses the ${typeIcon} Type and gains ${resourcesList}'
             );
         } else if (empty($bonus)) {
-            $msg = clienttranslate('${player_name} uses ${from}, spends ${spendList}');
+            $msg = unreleased('${player_name} uses ${from}, spends ${spendList}');
         } else {
             $msg = clienttranslate(
                 '${player_name} uses ${from}, spends ${spendList} to gain ${resourcesList}'
@@ -496,12 +496,12 @@ class Notifications
         }
 
         $msg = match (true) {
-            $removes => clienttranslate('${player_name} uses ${from}, spends ${spendList} to remove the Wreckage from the ${typeIcon} Type on ${target}'),
-            count($wrecked) === 2 => clienttranslate(
+            $removes => unreleased('${player_name} uses ${from}, spends ${spendList} to remove the Wreckage from the ${typeIcon} Type on ${target}'),
+            count($wrecked) === 2 => unreleased(
                 '${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${target} and the ${typeIcon2} Type on ${target2}'
             ),
-            $gains => clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${target} and gain ${resourcesList}'),
-            default => clienttranslate('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${target}'),
+            $gains => unreleased('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${target} and gain ${resourcesList}'),
+            default => unreleased('${player_name} uses ${from}, spends ${spendList} to Wreck the ${typeIcon} Type on ${target}'),
         };
 
         return [$msg, $data];
@@ -535,7 +535,7 @@ class Notifications
         }
 
         return [
-            'log' => clienttranslate('${victim_name}\'s ${locationName}'),
+            'log' => unreleased('${victim_name}\'s ${locationName}'),
             'args' => $args + ['victim_id' => $owner->getId(), 'victim_name' => $owner->getName()],
         ];
     }
@@ -610,7 +610,7 @@ class Notifications
 
     public static function locationWrecked(Player $actor, Player $owner, Location $location, int $position, bool $logged = true): void
     {
-        $msg = $logged ? clienttranslate('${player_name} Wrecks the ${typeIcon} Type on ${target}') : '';
+        $msg = $logged ? unreleased('${player_name} Wrecks the ${typeIcon} Type on ${target}') : '';
         self::notifyAll('locationWrecked', $msg, [
             'player' => $actor,
             'ownerId' => $owner->getId(),
@@ -636,7 +636,7 @@ class Notifications
         Location $to,
         int $toPosition): void
     {
-        $msg = clienttranslate(
+        $msg = unreleased(
             '${player_name} uses ${from} to move Wreckage from the ${typeIcon} Type on ${target} to the ${typeIcon2} Type on ${target2}'
         );
         self::notifyAll('wreckageMoved', $msg, [
@@ -659,7 +659,7 @@ class Notifications
 
     public static function wreckageNotMoved(Player $player, Location $source): void
     {
-        self::message(clienttranslate('${player_name} does not move any Wreckage with ${from}'), [
+        self::message(unreleased('${player_name} does not move any Wreckage with ${from}'), [
             'player' => $player,
             ...self::fromCard($source),
         ]);

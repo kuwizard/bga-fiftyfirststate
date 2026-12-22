@@ -13,7 +13,7 @@ class UrbanErasureProgram extends Action
     {
         parent::__construct($params);
         $this->type = CARD_URBAN_ERASURE_PROGRAM;
-        $this->name = clienttranslate("Urban Erasure Program");
+        $this->name = unreleased("Urban Erasure Program");
         $this->distance = 1;
         $this->spoils = [RESOURCE_GUN, RESOURCE_CARD];
         $this->icons = [ICON_GUN, ICON_ARROW];
@@ -25,7 +25,7 @@ class UrbanErasureProgram extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate("Spend 1 {arrowRedIcon} to Wreck 1 Location in an opponent's State"),
+            TEXT_DESCRIPTION => unreleased("Spend 1 {arrowRedIcon} to Wreck 1 Location in an opponent's State"),
         ];
     }
 }

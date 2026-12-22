@@ -13,7 +13,7 @@ class CleanBurnSolutions extends Action
     {
         parent::__construct($params);
         $this->type = CARD_CLEAN_BURN_SOLUTIONS;
-        $this->name = clienttranslate("Clean Burn Solutions");
+        $this->name = unreleased("Clean Burn Solutions");
         $this->distance = 2;
         $this->spoils = [RESOURCE_FUEL, RESOURCE_FUEL, RESOURCE_VP];
         $this->icons = [ICON_FUEL, ICON_VP];
@@ -25,7 +25,7 @@ class CleanBurnSolutions extends Action
         );
         $this->text = [
             ...$this->getText(),
-            TEXT_DESCRIPTION => clienttranslate('Spend 1 {fuelIcon} to Wreck 1 Location in your State and gain 2 {scoreIcon}'),
+            TEXT_DESCRIPTION => unreleased('Spend 1 {fuelIcon} to Wreck 1 Location in your State and gain 2 {scoreIcon}'),
         ];
     }
 }
