@@ -95,6 +95,34 @@
     }
   }
 
+  // anim.ts turns the image, which has the new face, and the old face together
+  &.turningOver {
+    pointer-events: none;
+    perspective: 1000px;
+
+    .locationImage, .oldFace {
+      backface-visibility: hidden;
+    }
+  }
+
+  // Over its neighbours, around the centre of the image: the card is narrower while its row overlaps
+  &.lifted {
+    z-index: 100;
+    transform-origin: math.div($locationWidth, 2) center;
+  }
+
+  .oldFace {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: $locationWidth;
+    height: $locationWidth * $locationRatio;
+    border-radius: 8px;
+    box-shadow: rgba(0, 0, 0, 0.55) 2px 2px 4px;
+    background-image: url(img/back.jpg);
+    background-size: cover;
+  }
+
   &.turnAround {
     transform: rotate(180deg);
   }

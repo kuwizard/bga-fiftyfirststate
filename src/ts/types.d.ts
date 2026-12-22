@@ -734,6 +734,8 @@ interface FsSlideOptions {
     phantomStart?: boolean;
     phantomEnd?: boolean;
     targetPos?: number | 'first' | 'last';
+    /** A Location: turns face up (out of the deck) or face down (into Ruins) on the way */
+    turn?: 'up' | 'down' | null;
 }
 
 /** A Location as drawn; a face-down or empty card has no id of its own */

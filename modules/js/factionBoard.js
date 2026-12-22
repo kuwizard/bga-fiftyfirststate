@@ -1,4 +1,4 @@
-import { addTemporaryClass, slide } from './anim.js';
+import { addTemporaryClass, slide, turnFaceDown } from './anim.js';
 import { all, byId, destroyAll, place, single, waitForDisappearance } from './dom.js';
 import { getFactionActionLexeme, getFeatureAreaLexeme, getWorkersActionLexeme, withResourceIcons, } from './lexemes.js';
 import { getPlayerBoard } from './playerPanels.js';
@@ -137,15 +137,18 @@ export class FactionBoards {
     }
     ruin(locationId) {
         const card = byId(`location_${locationId}`);
-        card.classList.add('back');
         this.board.removeWreckage(card);
         destroyAll(`#location_${locationId} .resourceIcon`);
+        turnFaceDown(this.bga, card);
     }
     addRuins({ player_id, ruinsId }) {
-        const card = document.getElementById(`location_${ruinsId}`) ??
+        const inHand = document.getElementById(`location_${ruinsId}`);
+        const card = inHand ??
             this.board.addLocation({ id: ruinsId, isRuined: true }, getPlayerBoard(this.bga, player_id), true);
-        card.classList.add('back');
-        slide(this.bga, card, single(`#faction_${player_id} .feature`), { phantomEnd: true });
+        slide(this.bga, card, single(`#faction_${player_id} .feature`), {
+            phantomEnd: true,
+            turn: inHand ? 'down' : null,
+        });
     }
     async placeResourcesOnLocation(locationId, resources) {
         await waitForDisappearance('.moving');

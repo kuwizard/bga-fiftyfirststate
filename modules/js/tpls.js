@@ -109,6 +109,7 @@ export const tplLocation = ({ additionalClass, id, expansionClass, sprite }) => 
             <div class="resources"></div>
         </div>
     </div>`;
+export const tplOldFace = () => `<div class="oldFace"></div>`;
 export const tplKeepCard = ({ index }) => `<div class="keepCard" style="--index: ${index}">
         <div class="keepCardInner"><div class="keepCardBack"></div></div>
     </div>`;

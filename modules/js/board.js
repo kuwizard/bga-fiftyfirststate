@@ -1,4 +1,4 @@
-import { addTemporaryClass, changeParent, fadeOutAndDestroyAll, slide, animDur } from './anim.js';
+import { addTemporaryClass, changeParent, dealFrom, fadeOutAndDestroyAll, slide, animDur } from './anim.js';
 import { all, byId, destroyAll, place, single, waitForDisappearance } from './dom.js';
 import { getConnectionsSpendLexeme, getDeckLexeme, getDiscardLexeme, getRoundLexeme, getExpandConnectionsLexeme, getExpandLocationsLexeme, withResourceIcons, } from './lexemes.js';
 import { getPlayerBoard } from './playerPanels.js';
@@ -13,6 +13,7 @@ export class Board {
         this.tooltips = tooltips;
         this.reshuffles = 0;
         this.lookoutShown = Promise.resolve();
+        this.lookoutIds = null;
         this.keepPopup = new Popup(bga, 'keepCards', () => unreleased('Show cards'));
     }
     create() {
@@ -104,6 +105,7 @@ export class Board {
         connections.forEach((connection) => this.addConnection(connection, byId('connectionsCards')));
     }
     newConnections({ connections }) {
+        this.lookoutIds = new Set();
         destroyAll('#connections .connection');
         this.addConnections(connections);
     }
@@ -141,6 +143,10 @@ export class Board {
     removeLastRound() {
         document.getElementById('lastRound')?.remove();
     }
+    deckRect() {
+        const deck = byId('deck').getBoundingClientRect();
+        return deck.width > 0 ? deck : byId('deckHeader').getBoundingClientRect();
+    }
     showCardsToKeep(locations, onCard) {
         const panel = this.keepPopup.show(locations.map((_location, index) => tplKeepCard({ index })).join(''));
         const slots = all('.keepCard', panel);
@@ -149,8 +155,7 @@ export class Board {
         });
         if (!this.bga.gameui.bgaAnimationsActive())
             return;
-        const deck = byId('deck').getBoundingClientRect();
-        const { x, y, width, height } = deck.width > 0 ? deck : byId('deckHeader').getBoundingClientRect();
+        const { x, y, width, height } = this.deckRect();
         const from = new DOMRect(x, Math.min(Math.max(y, -height), window.innerHeight), width, height);
         slots.forEach(async (slot) => {
             slot.style.setProperty('--deck-scale', String(Math.min(1, from.width / slot.offsetWidth)));
@@ -162,8 +167,13 @@ export class Board {
     async keepCard({ location, newPosition }) {
         document.getElementById('keepCards')?.classList.add('leaving');
         waitForDisappearance('#keepCards .location').then(() => this.keepPopup.close());
-        const element = document.getElementById(`location_${location.id}`) ?? this.addLocation(location, byId('deckBlock'), true);
-        await slide(this.bga, element, 'handLocations', { phantom: true, targetPos: newPosition });
+        const shown = document.getElementById(`location_${location.id}`);
+        const element = shown ?? this.addLocation(location, byId('deckBlock'), true);
+        await slide(this.bga, element, 'handLocations', {
+            phantom: true,
+            targetPos: newPosition,
+            turn: shown === null ? 'up' : null,
+        });
         addTemporaryClass(element, 'justPickedSlide', 2000);
         this.updateOverlap();
     }
@@ -171,6 +181,9 @@ export class Board {
         this.lookoutShown = this.placeLookout(args, onCard);
     }
     async placeLookout({ locations, deckCount }, onCard) {
+        const known = this.lookoutIds;
+        this.lookoutIds = new Set(locations.map(({ id }) => id));
+        const dealt = known === null ? [] : locations.filter(({ id }) => !known.has(id));
         byId('lookout').classList.remove('hidden');
         byId('connections').classList.add('hidden');
         await waitForDisappearance('.moving');
@@ -181,6 +194,10 @@ export class Board {
         byId('collapseButton').classList.add('hidden');
         byId('peekConnections').classList.remove('hidden');
         this.updateOverlap();
+        if (!this.bga.gameui.bgaAnimationsActive())
+            return;
+        const deck = this.deckRect();
+        await Promise.all(dealt.map(({ id }, index) => dealFrom(byId(`location_${id}`), deck, index * 200)));
     }
     async hideLookout() {
         byId('collapseButton').classList.remove('hidden');
@@ -209,9 +226,13 @@ export class Board {
         await waitForDisappearance('.moving');
         if (source === 'lookout')
             await this.lookoutShown;
-        const card = document.getElementById(`location_${location.id}`) ?? this.addLocation(location, byId('deckBlock'), true);
+        const shown = document.getElementById(`location_${location.id}`);
+        const card = shown ?? this.addLocation(location, byId('deckBlock'), true);
         this.setDeckCount(deckCount);
-        await slide(this.bga, card, single(`#faction_${player_id} .${factionRow}`), { phantomEnd: true });
+        await slide(this.bga, card, single(`#faction_${player_id} .${factionRow}`), {
+            phantomEnd: true,
+            turn: shown === null ? 'up' : null,
+        });
         this.updateOverlap();
     }
     async revealVirtualPlayerCard({ player_id, location, pile, deckCount }) {
@@ -219,7 +240,7 @@ export class Board {
         this.setDeckCount(deckCount);
         const card = this.addLocation(location, byId('deckBlock'), true);
         const cards = single(`#faction_${player_id} [data-pile="${pile}"] .virtualPlayerPileCards`);
-        await slide(this.bga, card, cards, { phantomEnd: true });
+        await slide(this.bga, card, cards, { phantomEnd: true, turn: 'up' });
         this.updateOverlap();
     }
     async discardVirtualPlayerPile({ player_id, location, newDiscardCount }) {

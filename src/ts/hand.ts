@@ -75,7 +75,11 @@ export class Hand {
                 continue;
             }
             const element = this.board.addLocation(location, byId('deckBlock'), true);
-            slide(this.bga, element, 'handLocations', { phantomEnd: true, targetPos: parseInt(position, 10) });
+            slide(this.bga, element, 'handLocations', {
+                phantomEnd: true,
+                targetPos: parseInt(position, 10),
+                turn: 'up',
+            });
             addTemporaryClass(element, 'justPicked', 3000);
             // One card after another, unless a replay (or a test) is fast-forwarding
             if (this.bga.gameui.bgaAnimationsActive()) await wait(500);
