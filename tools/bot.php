@@ -132,7 +132,6 @@ function report(array $entries): void
 
         return;
     }
-    $variants = BotRuns::variants();
     $byCode = [];
     foreach ($entries as $entry) {
         $byCode[$entry['code']][] = $entry;
@@ -150,7 +149,7 @@ function report(array $entries): void
         printf("  %s\n  Rounds: %s\n  Ends:   %s\n", summary($games), tally($games, 'rounds'), tally($games, 'end'));
         $byVariant = [];
         foreach ($games as $entry) {
-            $byVariant[sprintf('%s, %dp', $variants[$entry['option']] ?? $entry['option'], $entry['players'])][] = $entry;
+            $byVariant[BotRuns::label($entry['option'], $entry['players'], $entry['opponent'] ?? null)][] = $entry;
         }
         ksort($byVariant);
         foreach ($byVariant as $variant => $of) {

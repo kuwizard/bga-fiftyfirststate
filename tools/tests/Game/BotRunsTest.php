@@ -52,6 +52,18 @@ final class BotRunsTest extends TestCase
         $this->assertSame(['Boom', 'fail', $file], [$entry['failure'], $entry['result'], $entry['file']]);
     }
 
+    public function testASoloGameIsReplayedAgainstItsOpponent(): void
+    {
+        BotRuns::record(1012, 1, 5, 40, 3, BotRuns::END_WON, null, opponent: 1022);
+
+        $this->assertSame(1022, iterator_to_array(BotRuns::each(), false)[0]['opponent']);
+        $this->assertSame(
+            "BOT_SEEDS=5 composer bot -- --filter 'New Era, 1p against Mutants,'",
+            BotRuns::replayCommand(BotRuns::label(1012, 1, 1022), 5),
+        );
+        $this->assertSame('New Era, 2p', BotRuns::label(1012, 2, null));
+    }
+
     public function testCardsUnusedInEveryGameAreListed(): void
     {
         BotRuns::record(1011, 2, 1, 40, 3, BotRuns::END_WON, null, ['camp' => 'b', 'pub' => '', 'school' => 'd'], ['pub']);

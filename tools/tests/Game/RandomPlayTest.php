@@ -22,7 +22,7 @@ use Random\Randomizer;
 
 /**
  * Whole games of random client-legal moves ({@see RandomPlayer}), every expansion option at every
- * player count. After every request: no exception, `Validate` and `Payloads` hold, something was
+ * player count, and for one player against every solo opponent. After every request: no exception, `Validate` and `Payloads` hold, something was
  * sent or the state changed, a page load writes nothing, somebody is to move; and the game ends
  * within its move bound. The game progression stays within 0 to 100 and ends at 100. In one game of
  * {@see QUIT_ONE_IN}, a player quits at some move and the state's `zombie()` plays for them from then on.
@@ -59,25 +59,28 @@ final class RandomPlayTest extends TestCase
     /** @var list<string> the card types that can be activated */
     private array $activatable = [];
 
-    /** @return iterable<string, array{int, int, int}> */
+    /** @return iterable<string, array{int, int, int, ?int}> */
     public static function games(): iterable
     {
         $root = dirname(__DIR__, 3);
         // Read without a Harness, which the list of tests is built without
-        $variants = BotRuns::variants();
+        $variants = array_keys(BotRuns::variants());
+        $opponents = array_keys(BotRuns::opponents());
         $gameinfos = Jsonc::gameFile($root, 'gameinfos');
 
         foreach (BotRuns::parseSeeds(getenv('BOT_SEEDS') ?: '1') as $seed) {
-            foreach ($variants as $option => $name) {
+            foreach ($variants as $option) {
                 foreach ($gameinfos['players'] as $count) {
-                    yield "{$name}, {$count}p, seed {$seed}" => [$option, $count, $seed];
+                    foreach ($count === 1 ? $opponents : [null] as $opponent) {
+                        yield BotRuns::label($option, $count, $opponent) . ", seed {$seed}" => [$option, $count, $seed, $opponent];
+                    }
                 }
             }
         }
     }
 
     #[DataProvider('games')]
-    public function testARandomGameEndsClean(int $option, int $count, int $seed): void
+    public function testARandomGameEndsClean(int $option, int $count, int $seed, ?int $opponent): void
     {
         if (BotRuns::stopRequested()) {
             $this->markTestSkipped('the run was stopped');
@@ -90,11 +93,10 @@ final class RandomPlayTest extends TestCase
         Watch::over($this->h, $players);
 
         try {
-            $this->play($option, $players, $seed);
+            $this->play($option, $players, $seed, $opponent);
         } catch (\Throwable $e) {
-            // The data set is named `<variant>, <n>p, seed <s>`
-            $variant = explode(', ', (string) $this->dataName())[0];
-            $what = sprintf('Option %d, %d players, seed %d, move %d: %s', $option, $count, $seed, count($this->moves), match (true) {
+            $label = BotRuns::label($option, $count, $opponent);
+            $what = sprintf('%s, seed %d, move %d: %s', $label, $seed, count($this->moves), match (true) {
                 $e instanceof ExpectationFailedException => $e->getMessage() . "\n" . $e->getComparisonFailure()?->getDiff(),
                 $e instanceof AssertionFailedError => $e->getMessage(),
                 default => (string) $e,
@@ -102,7 +104,7 @@ final class RandomPlayTest extends TestCase
             $report = fn(array $moves) => implode("\n", [
                 $what,
                 '',
-                'Replay: ' . BotRuns::replayCommand($variant, $count, $seed),
+                'Replay: ' . BotRuns::replayCommand($label, $seed),
                 'Code: ' . BotRuns::code() . ', run: ' . (getenv('BOT_RUN') ?: 'none'),
                 '',
                 'Moves (player, state, action, args):',
@@ -110,20 +112,20 @@ final class RandomPlayTest extends TestCase
                 ...$this->h->recentTrace(),
             ]);
             $end = $this->stuck ? BotRuns::END_STUCK : BotRuns::END_FAILED;
-            $file = BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, $end, $report($this->moves), $this->cards, $this->activatable);
+            $file = BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, $end, $report($this->moves), $this->cards, $this->activatable, $opponent);
             $this->fail($report(array_slice($this->moves, -self::MOVES_SHOWN)) . "\n\nEvery move: {$file}");
         }
         // Cut short: not a game to log, though what it ran still counts as covered
         if ($this->h->stateId() !== ST_END_GAME) {
             $this->markTestSkipped('the run was stopped');
         }
-        BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, BotRuns::END_WON, null, $this->cards, $this->activatable);
+        BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, BotRuns::END_WON, null, $this->cards, $this->activatable, $opponent);
     }
 
     /** @param list<int> $players */
-    private function play(int $option, array $players, int $seed): void
+    private function play(int $option, array $players, int $seed, ?int $opponent): void
     {
-        $this->h->createTable($players, [OPT_EXPANSION => $option], $seed);
+        $this->h->createTable($players, [OPT_EXPANSION => $option] + ($opponent === null ? [] : [OPT_SOLO => $opponent]), $seed);
         $this->listCards();
         $bot = new RandomPlayer($seed);
         [$quitter, $quitAt] = self::quit($players, $seed);

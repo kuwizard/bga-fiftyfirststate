@@ -82,6 +82,10 @@ const tplNameAndCards = () => `<div class="nameCardsWrapper">
             </div>
         </div>`;
 export const tplVirtualPlayerBoard = ({ id }) => `<div id="faction_${id}" class="factionBoard">${tplNameAndCards()}</div>`;
+export const tplVirtualPlayerPile = ({ pile, header }) => `<div class="virtualPlayerPile" data-pile="${pile}">
+        <div class="virtualPlayerPileHeader">${header}</div>
+        <div class="virtualPlayerPileCards"></div>
+    </div>`;
 export const tplFactionBoard = ({ id, faction }) => `
     <div id="faction_${id}" class="factionBoard">
         <div class="factionWrapper">

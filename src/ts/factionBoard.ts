@@ -10,7 +10,7 @@ import {
 import { Model } from './model.js';
 import { getPlayerBoard } from './playerPanels.js';
 import { Tooltips } from './tooltips.js';
-import { tplFactionBoard, tplResourceBlock, tplResourceIcon, tplVirtualPlayerBoard } from './tpls.js';
+import { tplFactionBoard, tplResourceBlock, tplResourceIcon, tplVirtualPlayerBoard, tplVirtualPlayerPile } from './tpls.js';
 
 const PREFERENCE_SCROLLABLE = 402;
 const SCROLLABLE_DISABLED = 0;
@@ -46,8 +46,26 @@ export class FactionBoards {
             const { id, faction } = virtualPlayer;
             // Only to show whom it plays as: it has no Deals and uses no faction Action
             const board = faction === null ? tplVirtualPlayerBoard({ id }) : tplFactionBoard({ id, faction });
-            this.addNameAndLocations(place(board, byId('board')), virtualPlayer);
+            const element = place(board, byId('board'));
+            this.addNameAndLocations(element, virtualPlayer);
+            this.addVirtualPlayerPiles(element, virtualPlayer);
         }
+    }
+
+    /** One at a time has cards: it discards a pile before it starts another */
+    private addVirtualPlayerPiles(element: HTMLElement, { piles }: FsVirtualPlayer): void {
+        const headers: Record<FsVirtualPlayerPile, string> = {
+            attack: _('Attack pile'),
+            merchant: _('Merchant Attack pile'),
+            development: _('Development pile'),
+        };
+        (Object.keys(headers) as FsVirtualPlayerPile[]).forEach((pile) => {
+            const cards = single(
+                '.virtualPlayerPileCards',
+                place(tplVirtualPlayerPile({ pile, header: headers[pile] }), element),
+            );
+            piles[pile].forEach((location) => this.board.addLocation(location, cards));
+        });
     }
 
     private addNameAndLocations(element: HTMLElement, { id, locations }: FsPlayer | FsVirtualPlayer): void {

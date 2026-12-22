@@ -182,7 +182,7 @@ export class Game {
         this.factions.removeResourceFromLocation(args);
     }
     notif_virtualPlayerDiscardsPile(args) {
-        return this.board.moveToDiscard(args.location, args.newDiscardCount, args.player_id);
+        return this.board.discardVirtualPlayerPile(args);
     }
     notif_connectionPlayed(args) {
         this.board.removeConnection(args.id);

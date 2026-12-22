@@ -229,7 +229,9 @@ class VirtualPlayer
         $card = Locations::pickOneForLocation(LOCATION_DECK, self::MODE_PILES[Globals::getVpMode()], $attempt);
         if ($card !== null) {
             Globals::setVpAttempts($attempt);
-            Notifications::virtualPlayerRevealsCard($card, Globals::getVpMode(), $attempt, self::getMaxAttempts());
+            $mode = Globals::getVpMode();
+            $pile = array_search(self::MODE_PILES[$mode], self::PILES, true);
+            Notifications::virtualPlayerRevealsCard($card, $mode, $pile, $attempt, self::getMaxAttempts());
         }
 
         return $card;

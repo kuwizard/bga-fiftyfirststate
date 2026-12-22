@@ -17,6 +17,7 @@ const offers = async (tab: PlayerTab) => (await offered(tab)).map((c) => c.label
 for (const { variant, players, seed } of [
     { variant: 'new', players: 2, seed: 1 },
     { variant: 'base', players: 4, seed: 2 },
+    { variant: 'new', players: 1, seed: 1 },
 ] as const) {
     test(`a reload keeps what each state offers: ${variant}, ${players} players, seed ${seed}`, { tag: '@slow' }, async ({ table }, testInfo) => {
         test.setTimeout(900_000);

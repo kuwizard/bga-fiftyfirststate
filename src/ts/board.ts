@@ -277,12 +277,26 @@ export class Board {
         this.updateOverlap();
     }
 
-    /** From the deck to the Virtual Player's panel. The next notification, the result, waits for it */
-    async revealVirtualPlayerCard({ player_id, location, deckCount }: FsVirtualPlayerRevealsCardArgs): Promise<void> {
+    /** From the deck to its pile. The next notification, the result, waits for it */
+    async revealVirtualPlayerCard({ player_id, location, pile, deckCount }: FsVirtualPlayerRevealsCardArgs): Promise<void> {
         await waitForDisappearance('.moving');
         this.setDeckCount(deckCount);
         const card = this.addLocation(location, byId('deckBlock'), true);
-        await slide(this.bga, card, getPlayerBoard(this.bga, player_id), { destroy: true });
+        const cards = single(`#faction_${player_id} [data-pile="${pile}"] .virtualPlayerPileCards`);
+        await slide(this.bga, card, cards, { phantomEnd: true });
+        this.updateOverlap();
+    }
+
+    /** `location`, the last one revealed, ends up on top of the discard pile */
+    async discardVirtualPlayerPile({ player_id, location, newDiscardCount }: FsVirtualPlayerDiscardsPileArgs): Promise<void> {
+        await waitForDisappearance('.moving');
+        const collapsed = document.querySelector('#deckConnectionsBlock.collapsed') !== null;
+        const others = all(`#faction_${player_id} .virtualPlayerPile .location:not(#location_${location.id})`);
+        await Promise.all([
+            ...others.map((card) => slide(this.bga, card, collapsed ? 'discardHeader' : 'discard', { destroy: true })),
+            this.moveToDiscard(location, newDiscardCount, player_id),
+        ]);
+        this.updateOverlap();
     }
 
     reshuffle({ deckCount, discardCount }: FsLocationsReshuffleArgs): void {

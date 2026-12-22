@@ -152,7 +152,8 @@ class Notifications
         ]);
     }
 
-    public static function virtualPlayerRevealsCard(Location $card, string $mode, int $attempt, int $maxAttempts): void
+    /** @param string $pile its key in the client's `virtualPlayer.piles` */
+    public static function virtualPlayerRevealsCard(Location $card, string $mode, string $pile, int $attempt, int $maxAttempts): void
     {
         $msg = match ($mode) {
             VP_MODE_REBUILD => clienttranslate('${player_name} tries to rebuild with ${locationName} (attempt ${attempt} of ${maxAttempts})'),
@@ -164,6 +165,7 @@ class Notifications
             'player_id' => VIRTUAL_PLAYER_ID,
             'player_name' => VirtualPlayer::getName(),
             'location' => $card,
+            'pile' => $pile,
             'attempt' => $attempt,
             'maxAttempts' => $maxAttempts,
             'deckCount' => Locations::countInLocation(LOCATION_DECK),

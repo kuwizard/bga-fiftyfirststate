@@ -31,6 +31,22 @@ final class BotRuns
         return array_map(fn(array $value): string => $value['name'], $values) + self::UNRELEASED;
     }
 
+    /** @return array<int, string> the "Solo opponent" option's values => their names */
+    public static function opponents(): array
+    {
+        $values = Jsonc::gameFile(dirname(__DIR__, 3), 'gameoptions')['102']['values'];
+
+        return array_map(fn(array $value): string => $value['name'], $values);
+    }
+
+    /** `New Era, 3p` or `New Era, 1p against Mutants`: how a game is named in the tests, the log's report and `--filter`. */
+    public static function label(int $option, int $players, ?int $opponent): string
+    {
+        $label = sprintf('%s, %dp', self::variants()[$option] ?? $option, $players);
+
+        return $opponent === null ? $label : $label . ' against ' . (self::opponents()[$opponent] ?? $opponent);
+    }
+
     /** `BOT_RUNS_DIR` moves it, for the tests of this class. */
     public static function dir(): string
     {
@@ -77,7 +93,7 @@ final class BotRuns
      * @param list<string> $activatable
      * @return ?string the failure's file
      */
-    public static function record(int $option, int $players, int $seed, int $moves, int $rounds, string $end, ?string $failure, array $cards = [], array $activatable = []): ?string
+    public static function record(int $option, int $players, int $seed, int $moves, int $rounds, string $end, ?string $failure, array $cards = [], array $activatable = [], ?int $opponent = null): ?string
     {
         self::ensureDir(self::dir());
         $entry = [
@@ -86,13 +102,14 @@ final class BotRuns
             'code'    => self::code(),
             'option'  => $option,
             'players' => $players,
+            'opponent' => $opponent,
             'seed'    => $seed,
             'moves'   => $moves,
             'rounds'  => $rounds,
             'end'     => $end,
             'result'  => $failure === null ? 'pass' : 'fail',
             'failure' => $failure === null ? null : strtok($failure, "\n"),
-            'file'    => $failure === null ? null : self::writeFailure($option, $players, $seed, $failure),
+            'file'    => $failure === null ? null : self::writeFailure($option, $players, $opponent, $seed, $failure),
             'cards'   => $cards,
             'activatable' => $activatable,
         ];
@@ -150,14 +167,14 @@ final class BotRuns
     }
 
     /** The filter has no seed: `tools/replay-failures.sh` merges the seeds of one variant. */
-    public static function replayCommand(string $variant, int $players, int $seed): string
+    public static function replayCommand(string $label, int $seed): string
     {
-        return sprintf("BOT_SEEDS=%d composer bot -- --filter '%s, %dp,'", $seed, $variant, $players);
+        return sprintf("BOT_SEEDS=%d composer bot -- --filter '%s,'", $seed, $label);
     }
 
-    private static function writeFailure(int $option, int $players, int $seed, string $failure): string
+    private static function writeFailure(int $option, int $players, ?int $opponent, int $seed, string $failure): string
     {
-        $path = sprintf('%s/failures/o%d-%dp-seed%d-%s.txt', self::dir(), $option, $players, $seed, self::code());
+        $path = sprintf('%s/failures/o%d-%dp%s-seed%d-%s.txt', self::dir(), $option, $players, $opponent === null ? '' : "-{$opponent}", $seed, self::code());
         self::ensureDir(dirname($path));
         file_put_contents($path, $failure);
 

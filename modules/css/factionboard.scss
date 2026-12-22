@@ -149,6 +149,47 @@ $dealsHeight: 30px;
     }
   }
 
+  // The solo opponent's cards of the round (tplVirtualPlayerPile): a column, overlapped when more than 3
+  .virtualPlayerPile {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: $locationWidth;
+    height: 100%;
+    margin: 0 7px;
+
+    &:not(:has(.location)) {
+      display: none;
+    }
+  }
+
+  .virtualPlayerPileHeader {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    height: $dealsHeight;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .virtualPlayerPileCards {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+    margin-bottom: 4px;
+
+    .locationWrapper {
+      min-height: 0;
+
+      &:last-child {
+        flex-shrink: 0;
+      }
+    }
+  }
+
   .cardsBlock:not(.cardsBlock.notTooManyChildren) .locationWrapper {
     width: 4vw;
 

@@ -116,6 +116,12 @@ test('the Virtual Player attacks: a miss, then a Location Razed, then it passes'
     await playATurn(tab);
     await expect(attacks).toHaveCount(2);
     await expect(card).toHaveClass(/back/);
+    const pile = tab.game.locator('#faction_0 .virtualPlayerPile[data-pile="attack"]');
+    await expect(pile.locator('.location')).toHaveCount(2);
+    const revealed = await pile.locator('.location').evaluateAll((cards) => cards.map((c) => c.id));
+    await tab.reload();
+    await expect(pile).toBeVisible();
+    expect(await pile.locator('.location').evaluateAll((cards) => cards.map((c) => c.id))).toEqual(revealed);
     await expect(tab.game.locator('#player_score_0')).toHaveText('2');
 
     const check = async () => {
@@ -131,6 +137,8 @@ test('the Virtual Player attacks: a miss, then a Location Razed, then it passes'
     await playATurn(tab);
     await expect(attacks).toHaveCount(2);
     await expect(tab.game.locator('.player-board.passed')).toHaveCount(1);
+    await expect(pile.locator('.location')).toHaveCount(0);
+    await expect(pile).toBeHidden();
     // The last card revealed is on top of the discard pile, live and after F5
     const top = tab.game.locator('#discard .location');
     await expect(top).toHaveCount(1);
@@ -143,6 +151,46 @@ test('the Virtual Player attacks: a miss, then a Location Razed, then it passes'
 });
 
 const discardCount = async (table: Table, tab: PlayerTab) => String((await table.page(tab.playerId)).gamedatas.discard);
+
+/** The ids of the cards in one of the Virtual Player's piles, the first revealed first */
+const pileOf = (tab: PlayerTab, pile: 'attack' | 'merchant' | 'development') =>
+    tab.game.locator(`#faction_0 .virtualPlayerPile[data-pile="${pile}"]`);
+const idsIn = (pile: ReturnType<typeof pileOf>) => pile.locator('.location').evaluateAll((cards) => cards.map((card) => card.id));
+
+test("the Mutants' five attacks all show, inside the board", async ({ table }) => {
+    const [a] = await table.create({ players: 1, variant: 'new', seed: 1, opponent: 'mutants' });
+    await table.arrange('answerUntil', 'phaseThreeAction');
+    await table.arrange('virtualPlayerAttacks');
+    // No Location to hit: every attack misses
+    await table.arrange('giveGoods', a, { worker: 12 });
+    const tab = await table.open(a!);
+    const pile = pileOf(tab, 'attack');
+    await expect(pile).toBeHidden();
+
+    for (let attacks = 1; attacks <= 5; attacks++) {
+        await playATurn(tab);
+        await expect(pile.locator('.location')).toHaveCount(attacks);
+    }
+    const check = async () => {
+        const board = (await tab.game.locator('#faction_0').boundingBox())!;
+        const boxes = await Promise.all((await pile.locator('.locationImage').all()).map(async (card) => (await card.boundingBox())!));
+        expect(boxes).toHaveLength(5);
+        boxes.forEach((box, i) => {
+            if (i > 0) expect(box.y).toBeGreaterThan(boxes[i - 1]!.y + 20);
+            expect(box.y + box.height).toBeLessThanOrEqual(board.y + board.height);
+            expect(box.x + box.width).toBeLessThanOrEqual(board.x + board.width);
+        });
+    };
+    await check();
+    const ids = await idsIn(pile);
+    await tab.reload();
+    expect(await idsIn(pile)).toEqual(ids);
+    await check();
+
+    await playATurn(tab);
+    await expect(pile).toBeHidden();
+    await expect(tab.game.locator('#discardHeader .headerValue')).toHaveText(await discardCount(table, tab));
+});
 
 test('a Shield is discarded instead of the Location', async ({ table }) => {
     const tab = await attacked(table, ['scrap_metal']);
@@ -201,8 +249,8 @@ test("the player uses the Virtual Player's Open Production, then Razes it", asyn
 });
 
 /** The Virtual Player on its first turn in `mode`, enough workers for the turns to play */
-async function against(table: Table, opponent: 'merchants' | 'appalachians', mode: string, cards: string[]): Promise<number> {
-    const [a] = await table.create({ players: 1, variant: 'new', seed: 1, opponent });
+async function against(table: Table, opponent: 'merchants' | 'appalachians', mode: string, cards: string[], seed: number = 1): Promise<number> {
+    const [a] = await table.create({ players: 1, variant: 'new', seed, opponent });
     await table.arrange('answerUntil', 'phaseThreeAction');
     await table.arrange('virtualPlayerAttacks', mode);
     await table.arrange('deckTop', cards);
@@ -227,6 +275,9 @@ test('the Merchants take a Deal, then pass', async ({ table }) => {
 
     await playATurn(tab);
     await expect(deal).toHaveCount(0);
+    const pile = pileOf(tab, 'merchant');
+    await expect(pile.locator('.location')).toHaveCount(2);
+    const revealed = await idsIn(pile);
     const top = tab.game.locator('#discard .location');
     await expect(top).toHaveCount(1);
     const check = async () => {
@@ -240,17 +291,19 @@ test('the Merchants take a Deal, then pass', async ({ table }) => {
     await tab.reload();
     await expect(top).toHaveAttribute('id', id!);
     await expect(deal).toHaveCount(0);
+    expect(await idsIn(pile)).toEqual(revealed);
     await check();
 
     await playATurn(tab);
     await expect(tab.game.locator('.player-board.passed')).toHaveCount(1);
+    await expect(pile).toBeHidden();
     await expect(tab.game.locator('#discard .location')).toHaveCount(1);
     await check();
 });
 
 test('the Appalachians rebuild for a point, then attack', async ({ table }) => {
-    const a = await against(table, 'appalachians', 'rebuild', ['church', 'scrap_metal', 'museum']);
-    // None of the cards the Lookout gave it matches either: only the Shelter does
+    const a = await against(table, 'appalachians', 'rebuild', ['church', 'scrap_metal', 'museum'], 3);
+    // Seed 3: no card the Lookout gave it matches either (one without a Type would), only the Shelter does
     await table.arrange('build', 0, 'shelter');
     const tab = await table.open(a);
     const score = tab.game.locator('#player_score_0');
@@ -267,12 +320,17 @@ test('the Appalachians rebuild for a point, then attack', async ({ table }) => {
         await expect(log('The rebuild is unsuccessful')).toHaveCount(1);
     };
     await check();
+    await expect(pileOf(tab, 'development').locator('.location')).toHaveCount(2);
+    const revealed = await idsIn(pileOf(tab, 'development'));
     await tab.reload();
     await expect(score).toHaveText('1');
+    expect(await idsIn(pileOf(tab, 'development'))).toEqual(revealed);
     await check();
 
     await playATurn(tab);
     await expect(log('attacks with').locator('.locationName b')).toHaveText('Museum');
+    await expect(pileOf(tab, 'development')).toBeHidden();
+    await expect(pileOf(tab, 'attack').locator('.location')).toHaveCount(1);
     await expect(tab.game.locator('#discard .location')).toHaveCount(1);
 });
 
@@ -295,6 +353,7 @@ for (const { score, line, title } of [
         await playATurn(tab);
         await expect(tab.game.locator('#player_score_0')).toHaveText('25');
         await expect(banner).toHaveCount(1);
+        await expect(log('End of game is triggered').locator('.scoreIcon')).toHaveCount(1);
         await tab.click('Pass');
         await tab.click(tab.game.locator('.standard_popin .bgabutton').filter({ hasText: 'I confirm' }));
 
@@ -317,5 +376,6 @@ for (const { score, line, title } of [
         await check();
         await tab.reload();
         await check();
+        await expect(log('End of game is triggered').locator('.scoreIcon')).toHaveCount(1);
     });
 }

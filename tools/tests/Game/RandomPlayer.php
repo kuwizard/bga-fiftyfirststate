@@ -380,6 +380,11 @@ final class RandomPlayer
                 $moves[] = $this->offer('actUseOtherPlayerLocation', ['id' => $id]);
             }
         }
+        if ($gamedatas['virtualPlayer'] !== null) {
+            foreach (array_intersect($this->boardIds($gamedatas['virtualPlayer']), array_keys($args['otherPlayersLocations'])) as $id) {
+                $moves[] = $this->offer('actUseOtherPlayerLocation', ['id' => $id]);
+            }
+        }
         foreach ($args['otherPlayersResources'] as $victimId => $resources) {
             foreach ($resources as $resource) {
                 $moves[] = $this->offer('actUseOpenProduction', ['resourceName' => $resource, 'pId' => $victimId]);
@@ -397,7 +402,7 @@ final class RandomPlayer
         return $moves;
     }
 
-    /** @return list<int> the Locations on a player's faction board */
+    /** @return list<int> the Locations on a player's faction board, or the Virtual Player's */
     private function boardIds(array $player): array
     {
         return array_column(array_merge(...array_values($player['locations'])), 'id');

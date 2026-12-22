@@ -214,11 +214,23 @@ export class Board {
         await slide(this.bga, card, single(`#faction_${player_id} .${factionRow}`), { phantomEnd: true });
         this.updateOverlap();
     }
-    async revealVirtualPlayerCard({ player_id, location, deckCount }) {
+    async revealVirtualPlayerCard({ player_id, location, pile, deckCount }) {
         await waitForDisappearance('.moving');
         this.setDeckCount(deckCount);
         const card = this.addLocation(location, byId('deckBlock'), true);
-        await slide(this.bga, card, getPlayerBoard(this.bga, player_id), { destroy: true });
+        const cards = single(`#faction_${player_id} [data-pile="${pile}"] .virtualPlayerPileCards`);
+        await slide(this.bga, card, cards, { phantomEnd: true });
+        this.updateOverlap();
+    }
+    async discardVirtualPlayerPile({ player_id, location, newDiscardCount }) {
+        await waitForDisappearance('.moving');
+        const collapsed = document.querySelector('#deckConnectionsBlock.collapsed') !== null;
+        const others = all(`#faction_${player_id} .virtualPlayerPile .location:not(#location_${location.id})`);
+        await Promise.all([
+            ...others.map((card) => slide(this.bga, card, collapsed ? 'discardHeader' : 'discard', { destroy: true })),
+            this.moveToDiscard(location, newDiscardCount, player_id),
+        ]);
+        this.updateOverlap();
     }
     reshuffle({ deckCount, discardCount }) {
         this.setDeckCount(deckCount);

@@ -89,6 +89,12 @@ const tplNameAndCards = (): string => `<div class="nameCardsWrapper">
 /** The State of a Virtual Player that is of no faction */
 export const tplVirtualPlayerBoard = ({ id }: { id: number }): string => `<div id="faction_${id}" class="factionBoard">${tplNameAndCards()}</div>`;
 
+/** Cards the Virtual Player has revealed this round; hidden while there are none */
+export const tplVirtualPlayerPile = ({ pile, header }: { pile: string; header: string }): string => `<div class="virtualPlayerPile" data-pile="${pile}">
+        <div class="virtualPlayerPileHeader">${header}</div>
+        <div class="virtualPlayerPileCards"></div>
+    </div>`;
+
 export const tplFactionBoard = ({ id, faction }: { id: string | number; faction: string | number }): string => `
     <div id="faction_${id}" class="factionBoard">
         <div class="factionWrapper">

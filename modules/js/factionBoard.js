@@ -2,7 +2,7 @@ import { addTemporaryClass, slide } from './anim.js';
 import { all, byId, destroyAll, place, single, waitForDisappearance } from './dom.js';
 import { getFactionActionLexeme, getFeatureAreaLexeme, getWorkersActionLexeme, withResourceIcons, } from './lexemes.js';
 import { getPlayerBoard } from './playerPanels.js';
-import { tplFactionBoard, tplResourceBlock, tplResourceIcon, tplVirtualPlayerBoard } from './tpls.js';
+import { tplFactionBoard, tplResourceBlock, tplResourceIcon, tplVirtualPlayerBoard, tplVirtualPlayerPile } from './tpls.js';
 const PREFERENCE_SCROLLABLE = 402;
 const SCROLLABLE_DISABLED = 0;
 const ROWS = ['production', 'feature', 'actions'];
@@ -30,8 +30,21 @@ export class FactionBoards {
         if (virtualPlayer) {
             const { id, faction } = virtualPlayer;
             const board = faction === null ? tplVirtualPlayerBoard({ id }) : tplFactionBoard({ id, faction });
-            this.addNameAndLocations(place(board, byId('board')), virtualPlayer);
+            const element = place(board, byId('board'));
+            this.addNameAndLocations(element, virtualPlayer);
+            this.addVirtualPlayerPiles(element, virtualPlayer);
         }
+    }
+    addVirtualPlayerPiles(element, { piles }) {
+        const headers = {
+            attack: _('Attack pile'),
+            merchant: _('Merchant Attack pile'),
+            development: _('Development pile'),
+        };
+        Object.keys(headers).forEach((pile) => {
+            const cards = single('.virtualPlayerPileCards', place(tplVirtualPlayerPile({ pile, header: headers[pile] }), element));
+            piles[pile].forEach((location) => this.board.addLocation(location, cards));
+        });
     }
     addNameAndLocations(element, { id, locations }) {
         single('.name', element).insertAdjacentHTML('beforeend', this.model.coloredPlayerName(id));

@@ -26,6 +26,9 @@ export function formatLog(model: Model, tooltips: Tooltips, log: string, args: a
             if (args.dealResource && log.includes('${dealResource}')) {
                 args.dealResource = tplResourceIconLog({ type: args.dealResource });
             }
+            if (log.includes('${scoreIcon}')) {
+                args.scoreIcon = tplResourceIconLog({ type: 'score' });
+            }
             ['typeIcon', 'typeIcon2'].forEach((key) => {
                 if (args[key] && log.includes('${' + key + '}')) {
                     args[key] = tplResourceAconLog({ type: args[key] });

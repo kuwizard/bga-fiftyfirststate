@@ -9,7 +9,7 @@ import { expect, test, type NewTable, type Table } from './fixtures';
 const MAX_CLICKS = 4000;
 
 /** Plays a new table to its end and returns its clicks, in order. */
-async function play(table: Table, options: Required<Pick<NewTable, 'variant' | 'players' | 'seed'>>): Promise<string[]> {
+async function play(table: Table, options: Required<Pick<NewTable, 'variant' | 'players' | 'seed'>> & Pick<NewTable, 'opponent'>): Promise<string[]> {
     const players = await table.create(options);
     for (const playerId of players) {
         await table.open(playerId);
@@ -23,7 +23,7 @@ async function play(table: Table, options: Required<Pick<NewTable, 'variant' | '
         expect(
             table.problems,
             `after click ${clicker.clicks.length} (${options.variant}, ${options.players} players, seed ${options.seed}), the last: ${clicker.tail}`
-                + `\nagain: npx playwright test RandomGame -g "${options.variant}, ${options.players} players, seed ${options.seed}"`,
+                + `\nagain: npx playwright test RandomGame -g "${options.variant}, ${options.opponent ? `solo against ${options.opponent}` : `${options.players} players`}, seed ${options.seed}"`,
         ).toEqual([]);
     }
 
@@ -32,6 +32,9 @@ async function play(table: Table, options: Required<Pick<NewTable, 'variant' | '
         await expect.poll(() => tab.frame.evaluate(() => Number((window as any).gameui.gamedatas.gamestate.id))).toBe(END_STATE);
         for (const playerId of players) {
             await expect(tab.game.locator(`#player_score_${playerId}`)).toHaveText(String(gamedatas.players[playerId].score));
+        }
+        if (gamedatas.virtualPlayer) {
+            await expect(tab.game.locator('#player_score_0')).toHaveText(String(gamedatas.virtualPlayer.score));
         }
     }
 
@@ -55,6 +58,14 @@ for (const variant of ['base', 'new'] as const) {
             });
         }
     }
+}
+
+for (const opponent of ['standard', 'mutants', 'newYork', 'merchants', 'appalachians'] as const) {
+    test(`new, solo against ${opponent}, seed 1`, { tag: '@slow' }, async ({ table }, testInfo) => {
+        const clicks = await play(table, { variant: 'new', players: 1, seed: 1, opponent });
+        await testInfo.attach('clicks', { body: clicks.join('\n'), contentType: 'text/plain' });
+        testInfo.annotations.push({ type: 'clicks', description: String(clicks.length) });
+    });
 }
 
 test('the same seed plays the same game twice', { tag: '@slow' }, async ({ table }) => {

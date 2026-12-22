@@ -218,7 +218,7 @@ export class Game {
     }
 
     notif_virtualPlayerDiscardsPile(args: FsNotifications['virtualPlayerDiscardsPile']): Promise<void> {
-        return this.board.moveToDiscard(args.location, args.newDiscardCount, args.player_id);
+        return this.board.discardVirtualPlayerPile(args);
     }
 
     notif_connectionPlayed(args: FsNotifications['connectionPlayed']): void {

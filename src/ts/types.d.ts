@@ -129,6 +129,8 @@ interface FsSoloResult {
     title: string | null;
 }
 
+type FsVirtualPlayerPile = 'attack' | 'merchant' | 'development';
+
 /** The solo opponent, whom PHP does not list in `players`: see Panels.addVirtualPlayer() */
 interface FsVirtualPlayer {
     /** Always 0 */
@@ -143,7 +145,7 @@ interface FsVirtualPlayer {
     passed: boolean;
     locations: Record<FsFactionRow, FsLocation[]>;
     /** Cards revealed this round, the first one first */
-    piles: Record<'attack' | 'merchant' | 'development', FsLocation[]>;
+    piles: Record<FsVirtualPlayerPile, FsLocation[]>;
 }
 
 // ---- State args ----
@@ -502,6 +504,7 @@ interface FsVirtualPlayerRevealsCardArgs extends FsPlayerNotifArgs {
     /** Of an attack, a Merchant Attack or a Rebuild */
     location: FsLocation;
     locationName: string;
+    pile: FsVirtualPlayerPile;
     attempt: number;
     maxAttempts: number;
     deckCount: number;

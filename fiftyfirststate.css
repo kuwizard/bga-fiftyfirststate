@@ -246,6 +246,40 @@
 .factionBoard .nameCardsWrapper .cards .cardsBlock.notTooManyChildren {
   justify-content: flex-start;
 }
+.factionBoard .virtualPlayerPile {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 169px;
+  height: 100%;
+  margin: 0 7px;
+}
+.factionBoard .virtualPlayerPile:not(:has(.location)) {
+  display: none;
+}
+.factionBoard .virtualPlayerPileHeader {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  height: 30px;
+  font-weight: 700;
+  text-align: center;
+}
+.factionBoard .virtualPlayerPileCards {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  margin-bottom: 4px;
+}
+.factionBoard .virtualPlayerPileCards .locationWrapper {
+  min-height: 0;
+}
+.factionBoard .virtualPlayerPileCards .locationWrapper:last-child {
+  flex-shrink: 0;
+}
 .factionBoard .cardsBlock:not(.cardsBlock.notTooManyChildren) .locationWrapper {
   width: 4vw;
 }
