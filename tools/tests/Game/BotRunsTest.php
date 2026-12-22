@@ -82,4 +82,17 @@ final class BotRunsTest extends TestCase
 
         $this->assertSame([2, 4, 5], BotRuns::newSeeds(3));
     }
+
+    public function testTheSoloGamesOfManySeedsCoverEveryVariantAndOpponentButTheRandomOne(): void
+    {
+        $games = array_map(BotRuns::soloGame(...), range(1, 100));
+        $options = array_values(array_unique(array_column($games, 0)));
+        $opponents = array_values(array_unique(array_column($games, 1)));
+        sort($options);
+        sort($opponents);
+
+        $this->assertSame([1011, 1012, 1013], $options);
+        $this->assertSame([1021, 1022, 1023, 1024, 1025], $opponents);
+        $this->assertSame($games, array_map(BotRuns::soloGame(...), range(1, 100)));
+    }
 }

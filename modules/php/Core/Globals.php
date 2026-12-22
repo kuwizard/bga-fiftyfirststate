@@ -32,6 +32,8 @@ class Globals extends DB_Manager
         'savepointSnapshot' => 'int',
 
         // Solo only: the Virtual Player, see Models\VirtualPlayer
+        // SOLO_*: the faction drawn at setup, only with SOLO_RANDOM, see GameOptions::getSoloOpponent()
+        'vpRandomOpponent' => 'int',
         'vpScore' => 'int',
         'vpPassed' => 'bool',
         'vpMode' => 'str',

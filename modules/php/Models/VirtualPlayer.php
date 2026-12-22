@@ -35,6 +35,9 @@ class VirtualPlayer
     /** RB p.15 */
     private const REBUILD_VP = 1;
 
+    /** What SOLO_RANDOM draws from */
+    private const FACTION_OPPONENTS = [SOLO_MUTANTS, SOLO_NEW_YORK, SOLO_MERCHANTS, SOLO_APPALACHIANS];
+
     /** Where the cards it reveals in each mode go */
     private const MODE_PILES = [
         VP_MODE_REBUILD => LOCATION_VP_DEVELOPMENT,
@@ -50,6 +53,9 @@ class VirtualPlayer
 
     public static function setupNewGame(): void
     {
+        if (GameOptions::getSoloOption() === SOLO_RANDOM) {
+            Globals::setVpRandomOpponent(self::FACTION_OPPONENTS[bga_rand(0, count(self::FACTION_OPPONENTS) - 1)]);
+        }
         Globals::setVpScore(0);
         self::resetForNewRound();
     }

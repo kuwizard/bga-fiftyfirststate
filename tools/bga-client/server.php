@@ -58,7 +58,7 @@ const FIRST_PLAYER_ID = 2001;
 const VARIANTS = ['new' => 1012, 'base' => 1011, 'wreckage' => 1013];
 
 /** The "Solo opponent" option of a 1-player table. */
-const OPPONENTS = ['standard' => 1021, 'mutants' => 1022, 'newYork' => 1023, 'merchants' => 1024, 'appalachians' => 1025];
+const OPPONENTS = ['standard' => 1021, 'mutants' => 1022, 'newYork' => 1023, 'merchants' => 1024, 'appalachians' => 1025, 'random' => 1026];
 $path     = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 /** A file from one of the allowed folders, with a type the browser accepts for ES modules. */
@@ -266,7 +266,7 @@ if ($path === '/' || $path === '/index.html') {
     echo '<!doctype html><meta charset="utf-8"><title>BGA client (local)</title><h1>Local BGA client</h1>'
         . '<form action="/new"><label>Players <select name="players"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label> '
         . '<label>Variant <select name="variant"><option value="new">New Era</option><option value="base">Base</option></select></label> '
-        . '<label>Solo opponent <select name="opponent"><option value="standard">No faction</option><option value="mutants">Mutants</option><option value="newYork">New York</option><option value="merchants">Merchants</option><option value="appalachians">Appalachians</option></select></label> <button>New table</button></form>';
+        . '<label>Solo opponent <select name="opponent"><option value="standard">No faction</option><option value="mutants">Mutants</option><option value="newYork">New York</option><option value="merchants">Merchants</option><option value="appalachians">Appalachians</option><option value="random">Random faction</option></select></label> <button>New table</button></form>';
     if (is_file("{$stateDir}/table.json")) {
         foreach (json_decode(file_get_contents("{$stateDir}/table.json"), true)['players'] as $pid) {
             echo "<p><a href=\"/tableview?as={$pid}\">Open as {$pid}</a></p>";

@@ -60,7 +60,8 @@ number goes on). One savepoint; multiactive states are refused.
 
 Whole games of random client-legal moves (`Game/RandomPlayTest.php`, moves in
 `Game/RandomPlayer.php`): Base Set, New Era and Wreckage at 2–4 players, and
-solo against each of the 5 opponents, so one seed is 24 games.
+one solo game, so one seed is 10 games. The seed draws the solo game's variant and its opponent, a
+faction or "No faction" (`BotRuns::soloGame()`); "Random faction" is not played.
 Wreckage is played before `gameoptions.jsonc` offers it (`BotRuns::UNRELEASED`). It is not part of
 `composer test`.
 
@@ -71,7 +72,7 @@ BOT_SEEDS=1-20 composer bot                  # also `7`, `3,9`, `1-3,7`
 BOT_SEEDS=new:20 composer bot                # the 20 lowest seeds not in the log
 composer bot -- --filter 'New Era, 3p,'      # one variant; extra arguments go to ParaTest
 composer bot -- --filter 'Wreckage,'         # Wreckage only
-composer bot -- --filter ', 1p'              # solo only; one opponent: ', 1p against Mutants,'
+composer bot -- --filter ', 1p'              # solo only, one game a seed
 composer bot-report                          # every game in the log, by code
 BOT_SEEDS=1-5 composer bot-coverage          # the same run, with code coverage
 tools/replay-failures.sh <pattern> [code]    # replays the failures whose file matches (--print only lists)

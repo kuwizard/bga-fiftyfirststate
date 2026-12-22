@@ -28,7 +28,7 @@ export interface NewTable {
     variant?: 'new' | 'base' | 'wreckage';
     seed?: number;
     /** Of a 1-player table */
-    opponent?: 'standard' | 'mutants' | 'newYork' | 'merchants' | 'appalachians';
+    opponent?: 'standard' | 'mutants' | 'newYork' | 'merchants' | 'appalachians' | 'random';
     /** Preferences every player has before setup, by id; the end turn timer is off already. */
     prefs?: Record<string, number>;
 }

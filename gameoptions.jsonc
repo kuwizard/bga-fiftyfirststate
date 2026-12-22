@@ -44,6 +44,11 @@
         "name": "Appalachians",
         "tmdisplay": "Solo against Appalachians",
         "description": "Before attacking, the Virtual Player tries to Rebuild for 1 Victory Point"
+      },
+      "1026": {
+        "name": "Random faction",
+        "tmdisplay": "Solo against a random faction",
+        "description": "Mutants, New York, Merchants or Appalachians, chosen at random when the game starts"
       }
     },
     "displaycondition": [

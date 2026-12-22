@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use BgaTools\Harness\Jsonc;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * What the random-play bot keeps between runs, in `tools/bot-runs/` (gitignored): `runs.jsonl`, one
@@ -21,6 +23,9 @@ final class BotRuns
     /** Played though `gameoptions.jsonc` does not offer them yet. Numbers: the game's constants may not be loaded. */
     private const UNRELEASED = [1013 => 'Wreckage'];
 
+    /** "Random faction": not played, as it only draws one of the other opponents */
+    private const RANDOM_OPPONENT = 1026;
+
     private static ?string $code = null;
 
     /** @return array<int, string> the expansion option's values the bot plays => their names */
@@ -37,6 +42,23 @@ final class BotRuns
         $values = Jsonc::gameFile(dirname(__DIR__, 3), 'gameoptions')['102']['values'];
 
         return array_map(fn(array $value): string => $value['name'], $values);
+    }
+
+    /**
+     * The one solo game of a seed, always the same for that seed.
+     *
+     * @return array{int, int} the expansion option's value and the "Solo opponent" one's
+     */
+    public static function soloGame(int $seed): array
+    {
+        // Not `$seed` itself: the game's own draws start from it
+        $random = new Randomizer(new Mt19937(crc32("solo {$seed}")));
+        $draw = fn(array $values): int => $values[$random->getInt(0, count($values) - 1)];
+
+        return [
+            $draw(array_keys(self::variants())),
+            $draw(array_values(array_diff(array_keys(self::opponents()), [self::RANDOM_OPPONENT]))),
+        ];
     }
 
     /** `New Era, 3p` or `New Era, 1p against Mutants`: how a game is named in the tests, the log's report and `--filter`. */

@@ -54,6 +54,31 @@ final class SoloSetupTest extends TestCase
         $this->assertSame('1', Db::value('SELECT COUNT(*) FROM `player`'));
     }
 
+    public function testARandomOpponentIsAnyOfTheFactionsAndNeverNone(): void
+    {
+        $drawn = [];
+        for ($seed = 1; $seed <= 20; $seed++) {
+            $this->startSolo(SOLO_RANDOM, seed: $seed, stopAt: 'chooseFaction');
+            $virtualPlayer = $this->virtualPlayer();
+            $this->assertNotNull($virtualPlayer['faction']);
+            $drawn[$virtualPlayer['opponent']] = true;
+        }
+        ksort($drawn);
+
+        $this->assertSame([SOLO_MUTANTS, SOLO_NEW_YORK, SOLO_MERCHANTS, SOLO_APPALACHIANS], array_keys($drawn));
+    }
+
+    public function testARandomOpponentStaysTheSame(): void
+    {
+        $this->startSolo(SOLO_RANDOM, stopAt: 'chooseFaction');
+        $opponent = $this->virtualPlayer()['opponent'];
+        $this->answerUntil('phaseThreeAction');
+        $this->answerUntil('phaseOneLookoutChoose');
+
+        $this->assertSame(2, $this->h->read(fn() => Globals::getRoundNumber()));
+        $this->assertSame($opponent, $this->virtualPlayer()['opponent']);
+    }
+
     /** "Set up the game normally": 6 cards dealt and 4 kept, score 0, one Faction board. */
     public function testThePlayerIsSetUpAsUsual(): void
     {
@@ -110,7 +135,7 @@ final class SoloSetupTest extends TestCase
         $options = Jsonc::gameFile(dirname(__DIR__, 3), 'gameoptions');
 
         $this->assertSame(
-            [SOLO_STANDARD, SOLO_MUTANTS, SOLO_NEW_YORK, SOLO_MERCHANTS, SOLO_APPALACHIANS],
+            [SOLO_STANDARD, SOLO_MUTANTS, SOLO_NEW_YORK, SOLO_MERCHANTS, SOLO_APPALACHIANS, SOLO_RANDOM],
             array_keys($options[OPT_SOLO]['values']),
         );
         $this->assertTrue(Harness::optionShown($options[OPT_SOLO], 1));

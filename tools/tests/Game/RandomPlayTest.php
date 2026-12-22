@@ -22,7 +22,7 @@ use Random\Randomizer;
 
 /**
  * Whole games of random client-legal moves ({@see RandomPlayer}), every expansion option at every
- * player count, and for one player against every solo opponent. After every request: no exception, `Validate` and `Payloads` hold, something was
+ * player count from 2, and one solo game a seed ({@see BotRuns::soloGame()}). After every request: no exception, `Validate` and `Payloads` hold, something was
  * sent or the state changed, a page load writes nothing, somebody is to move; and the game ends
  * within its move bound. The game progression stays within 0 to 100 and ends at 100. In one game of
  * {@see QUIT_ONE_IN}, a player quits at some move and the state's `zombie()` plays for them from then on.
@@ -65,17 +65,16 @@ final class RandomPlayTest extends TestCase
         $root = dirname(__DIR__, 3);
         // Read without a Harness, which the list of tests is built without
         $variants = array_keys(BotRuns::variants());
-        $opponents = array_keys(BotRuns::opponents());
         $gameinfos = Jsonc::gameFile($root, 'gameinfos');
 
         foreach (BotRuns::parseSeeds(getenv('BOT_SEEDS') ?: '1') as $seed) {
             foreach ($variants as $option) {
-                foreach ($gameinfos['players'] as $count) {
-                    foreach ($count === 1 ? $opponents : [null] as $opponent) {
-                        yield BotRuns::label($option, $count, $opponent) . ", seed {$seed}" => [$option, $count, $seed, $opponent];
-                    }
+                foreach (array_diff($gameinfos['players'], [1]) as $count) {
+                    yield BotRuns::label($option, $count, null) . ", seed {$seed}" => [$option, $count, $seed, null];
                 }
             }
+            [$option, $opponent] = BotRuns::soloGame($seed);
+            yield BotRuns::label($option, 1, $opponent) . ", seed {$seed}" => [$option, 1, $seed, $opponent];
         }
     }
 

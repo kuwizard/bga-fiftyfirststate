@@ -137,7 +137,7 @@ interface FsVirtualPlayer {
     id: number;
     name: string;
     color: string;
-    /** The value of the "Solo opponent" table option */
+    /** The value of the "Solo opponent" table option; for a random faction, that of the one drawn */
     opponent: number;
     /** As a player's, for its board; null: of no faction */
     faction: number | null;

@@ -359,6 +359,7 @@ define('SOLO_MUTANTS', 1022);
 define('SOLO_NEW_YORK', 1023);
 define('SOLO_MERCHANTS', 1024);
 define('SOLO_APPALACHIANS', 1025);
+define('SOLO_RANDOM', 1026);
 
 /*
  * Game statistics
