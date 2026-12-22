@@ -28,6 +28,9 @@ class VirtualPlayer
     /** RB p.13 */
     private const RAZE_VP = 2;
 
+    /** RB p.13 */
+    private const OPEN_PRODUCTION_VP = 1;
+
     private const PILES = [
         'attack' => LOCATION_VP_ATTACK,
         'merchant' => LOCATION_VP_MERCHANT,
@@ -46,6 +49,7 @@ class VirtualPlayer
         Globals::setVpMode(VP_MODE_CONNECTIONS);
         Globals::setVpAttempts(0);
         Globals::setVpSuccess(false);
+        Locations::resetActivatedTimes(self::getBoard()->getIds());
     }
 
     public static function getName(): string
@@ -66,6 +70,31 @@ class VirtualPlayer
     public static function getBoard(): Collection
     {
         return Locations::getBoard(VIRTUAL_PLAYER_ID);
+    }
+
+    public static function owns(int $locationId): bool
+    {
+        return in_array($locationId, self::getBoard()->getIds(), true);
+    }
+
+    /** What the player may Raze or use as Open Production: nothing once it has passed (RB p.13, p.14) */
+    public static function getReachableBoard(): Collection
+    {
+        return self::isPassed() ? new Collection() : self::getBoard();
+    }
+
+    /** RB p.13: "the Virtual Player gains 1 [VP] instead of a [worker]" */
+    public static function gainFromOpenProduction(): void
+    {
+        Globals::incVpScore(self::OPEN_PRODUCTION_VP);
+        Notifications::virtualPlayerScoreChanged();
+    }
+
+    /** RB p.13: "it is discarded. They don't keep the card as a Ruins nor gain Goods depicted in the Deal field." */
+    public static function loseLocation(Location $location): void
+    {
+        Locations::discard([$location->getId()]);
+        Locations::resetActivatedTimes([$location->getId()]);
     }
 
     /** RB p.13, step 7, and p.15 for New York: how many cards it draws at the end of the Lookout */

@@ -48,11 +48,15 @@ class PhaseThreeAction extends GameState
         foreach (Players::getAllNonPassed($player->getId()) as $otherPlayer) {
             $allOtherLocations = $allOtherLocations->merge($otherPlayer->getBoard());
         }
+        if (Players::isSolo()) {
+            $allOtherLocations = $allOtherLocations->merge(VirtualPlayer::getReachableBoard());
+        }
         $otherPlayersLocations = $allOtherLocations->filter(function ($location) use ($player) {
             $razeReachable = $location->getDefenceValue() <= $player->getResource(RESOURCE_ARROW_RED, false, true);
             return !$location->isRuined() && (LocationRules::isCouldBeUsedAsOpenProd($location, $player) || $razeReachable);
         });
 
+        // By the Goods in a player's panel. The Virtual Player's shows none: its Open Production is used on the card
         $otherPlayersResources = [];
         /** @var Player $otherPlayer */
         foreach (Players::getAllNonPassed($player->getId()) as $otherPlayer) {

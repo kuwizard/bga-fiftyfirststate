@@ -156,3 +156,45 @@ test('a Shield is discarded instead of the Location', async ({ table }) => {
     await expect(tab.game.locator('#player_score_0')).toHaveText('0');
     await expect(tab.game.locator('#logs .log').filter({ hasText: 'instead of losing it' }).locator('.locationName b')).toHaveText('Shelter');
 });
+
+test("the player uses the Virtual Player's Open Production, then Razes it", async ({ table }) => {
+    const [a] = await table.create({ players: 1, variant: 'new', seed: 1 });
+    await table.arrange('answerUntil', 'phaseThreeAction');
+    const tank = await table.arrange<number>('build', 0, 'fuel_tank');
+    await table.arrange('giveGoods', a, { worker: 1, arrowRed: 3 });
+    const tab = await table.open(a);
+    const card = tab.game.locator(`#faction_0 .production #location_${tank}`);
+    const score = tab.game.locator('#player_score_0');
+    const log = (text: string) => tab.game.locator('#logs .log').filter({ hasText: text });
+
+    await tab.click(card);
+    await tab.click('Use it as open production');
+    await expect(score).toHaveText('1');
+    await expect(card.locator('.workerIcon')).toHaveCount(1);
+    // It then claims a Connection, for 2 more
+    await tab.click(END_TURN);
+    await expect(score).toHaveText('3');
+
+    await tab.click(card);
+    await expect(tab.game.locator(`#faction_0 #location_${tank}`)).toHaveCount(0);
+    const top = tab.game.locator(`#discard #location_${tank}`);
+    await expect(top).toHaveCount(1);
+    await expect(top).not.toHaveClass(/back/);
+    await expect(top.locator('.resourceIcon')).toHaveCount(0);
+    await expect(tab.game.locator('#discardHeader .headerValue')).toHaveText(await discardCount(table, tab));
+
+    const check = async () => {
+        for (const line of [log('as an Open Production'), log('The card is discarded')]) {
+            await expect(line).toHaveCount(1);
+            await expect(line.locator('.locationName b')).toHaveText('Fuel Tank');
+            await expect(line.locator('.playername[style*="color"]')).toHaveCount(2);
+        }
+        await expect(log('as an Open Production').locator('.scoreIcon')).toHaveCount(1);
+        await expect(log('The card is discarded').locator('.arrowRedIcon')).toHaveCount(3);
+    };
+    await check();
+    await tab.reload();
+    await expect(top).toHaveCount(1);
+    await expect(score).toHaveText('3');
+    await check();
+});

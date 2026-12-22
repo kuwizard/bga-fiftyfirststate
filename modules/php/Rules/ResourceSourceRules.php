@@ -17,6 +17,7 @@ use Bga\Games\Fiftyfirststate\Models\FeatureStorageSingle;
 use Bga\Games\Fiftyfirststate\Models\Location;
 use Bga\Games\Fiftyfirststate\Models\Player;
 use Bga\Games\Fiftyfirststate\Models\Production;
+use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
 
 class ResourceSourceRules
 {
@@ -187,11 +188,16 @@ class ResourceSourceRules
                     Stats::incPlayer($player, STAT_LOCATIONS_DEAL);
                     break;
                 case LOCATION_ACTION_RAZE_OTHER:
+                    $gotNewLocations = in_array(RESOURCE_CARD, $location->getSpoils());
+                    Stats::incPlayer($player, STAT_LOCATIONS_RAZED_OPPONENTS);
+                    if (VirtualPlayer::owns($location->getId())) {
+                        VirtualPlayer::loseLocation($location);
+                        Notifications::virtualPlayerLosesLocation($player, $location, $processed);
+                        break;
+                    }
                     $owner = Players::getOwner($location->getId());
                     LocationRules::giveDealAndRuin($location, $owner);
-                    $gotNewLocations = in_array(RESOURCE_CARD, $location->getSpoils());
                     Notifications::locationRuined($owner, $location, $player, $location->getDefenceValue());
-                    Stats::incPlayer($player, STAT_LOCATIONS_RAZED_OPPONENTS);
                     Stats::incPlayer($owner, STAT_PLAYER_VICTIM_OF_RAZE);
                     break;
                 default:

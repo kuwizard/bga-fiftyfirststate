@@ -220,6 +220,33 @@ class Notifications
         ]);
     }
 
+    /** The client's `resourcesChanged`, as for a player */
+    public static function virtualPlayerScoreChanged(): void
+    {
+        self::notifyAll('resourcesChanged', '', [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'resources' => [ResourcesHelper::getResourceName(RESOURCE_VP) => VirtualPlayer::getScore()],
+        ]);
+    }
+
+    /** The client's `locationDiscarded`: the card leaves no Ruins */
+    public static function virtualPlayerLosesLocation(Player $attacker, Location $location, array $spendList): void
+    {
+        $msg = clienttranslate(
+            '${player_name} razes ${locationName} of ${victim_name}, spending ${spendList}, and gets ${resourcesList}. The card is discarded'
+        );
+        self::notifyAll('locationDiscarded', $msg, [
+            'player' => $attacker,
+            'victim_id' => VIRTUAL_PLAYER_ID,
+            'victim_name' => VirtualPlayer::getName(),
+            'location' => $location,
+            'spendList' => ResourcesHelper::getResourceNames($spendList),
+            'newDiscardCount' => Locations::countInLocation(LOCATION_DISCARD),
+            'resourcesList' => ResourcesHelper::getResourceNames($location->getSpoils()),
+            'i18n' => ['locationName', 'victim_name'],
+        ]);
+    }
+
     /** The client's `playerPassed`, as for a player */
     public static function virtualPlayerPassed(): void
     {
@@ -539,6 +566,7 @@ class Notifications
         $location = $activatorId >= FACTION_NEW_YORK && $activatorId <= FACTION_MERCHANTS + 3
             ? null
             : Locations::get($activatorId);
+        $ofVirtualPlayer = $location !== null && VirtualPlayer::owns($location->getId());
         $spendList = [];
         $deal = null;
         foreach ($spend as $item) {
@@ -551,6 +579,10 @@ class Notifications
         if ($victim) {
             $msg = clienttranslate(
                 '${player_name} uses ${from} as an Open Production, spends ${spendList} to gain ${resourcesList}. ${victim_name} gains ${spendList} as the owner'
+            );
+        } else if ($ofVirtualPlayer) {
+            $msg = clienttranslate(
+                '${player_name} uses ${from} as an Open Production, spends ${spendList} to gain ${resourcesList}. ${victim_name} gains ${resourcesList2} as the owner'
             );
         } else if ($isDeal) {
             if (empty($spendList)) {
@@ -582,6 +614,12 @@ class Notifications
             'dealResource' => $isDeal ? ResourcesHelper::getResourceNames($deal->getDeals()) : null,
             ...self::fromCard($location),
         ];
+        if ($ofVirtualPlayer) {
+            $data['victim_id'] = VIRTUAL_PLAYER_ID;
+            $data['victim_name'] = VirtualPlayer::getName();
+            $data['resourcesList2'] = [ResourcesHelper::getResourceName(RESOURCE_VP)];
+            $data['i18n'][] = 'victim_name';
+        }
         if ($location instanceof ChoosesType) {
             $data['typeIcon'] = self::TYPE_ACONS[$location->chosenType($player)] ?? '';
         }

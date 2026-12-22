@@ -120,8 +120,9 @@ class ProcessSourceMap extends GameState
             $gotNewLocations = ResourceSourceRules::postActions($player, $processed);
             if ($ctx['activatorId']) {
                 if ($ctx['activatorId'] < FACTION_NEW_YORK) {
+                    // None for a Location of the Virtual Player
                     $owner = Players::getOwner($ctx['activatorId']);
-                    if ($owner->getId() !== $player->getId()) {
+                    if ($owner !== null && $owner->getId() !== $player->getId()) {
                         $victim = $owner;
                     }
                 }

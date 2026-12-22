@@ -53,6 +53,10 @@ class Production extends Location
         (new Act($this->getSpendRequirements(), $this->getProduct($player)))->activate($this->id);
         $this->activatedTimes = $this->activatedTimes + 1;
         Locations::increaseActivatedTimes($this->id, $this->activatedTimes);
+        if (VirtualPlayer::owns($this->id)) {
+            VirtualPlayer::gainFromOpenProduction();
+            return;
+        }
         $productionOwner = Players::getOwner($this->id);
         $productionOwner->increaseResource(RESOURCE_WORKER);
         Notifications::resourcesChanged($productionOwner, $productionOwner->getResourcesWithNames([RESOURCE_WORKER]));

@@ -448,6 +448,9 @@ interface FsLocationDiscardedArgs extends FsPlayerNotifArgs {
     spendList?: FsResourceName[];
     /** Raze only */
     resourcesList?: FsResourceName[];
+    /** Raze from the Virtual Player's State only */
+    victim_id?: number;
+    victim_name?: string;
 }
 
 interface FsResourcesPlacedOnLocationArgs extends FsPlayerNotifArgs {
