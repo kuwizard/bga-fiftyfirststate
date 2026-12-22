@@ -21,6 +21,7 @@ test('the Lookout gives the Virtual Player its cards', async ({ table }) => {
     await expect(tab.game.locator('#player_score_0')).toHaveText('0');
     await expect(tab.game.locator('#faction_0 .name')).toHaveText('Virtual Player');
     await expect(tab.game.locator('.factionBoard')).toHaveCount(2);
+    await expect(tab.game.locator('#faction_0 .faction')).toHaveAttribute('data-faction', '0');
     await expect(lookoutOf(tab)).toHaveCount(4);
     await expect(stateOf(tab)).toHaveCount(0);
 
@@ -197,4 +198,80 @@ test("the player uses the Virtual Player's Open Production, then Razes it", asyn
     await expect(top).toHaveCount(1);
     await expect(score).toHaveText('3');
     await check();
+});
+
+/** The Virtual Player on its first turn in `mode`, enough workers for the turns to play */
+async function against(table: Table, opponent: 'merchants' | 'appalachians', mode: string, cards: string[]): Promise<number> {
+    const [a] = await table.create({ players: 1, variant: 'new', seed: 1, opponent });
+    await table.arrange('answerUntil', 'phaseThreeAction');
+    await table.arrange('virtualPlayerAttacks', mode);
+    await table.arrange('deckTop', cards);
+    await table.arrange('giveGoods', a, { worker: 2 * cards.length + 2 });
+
+    return a;
+}
+
+test('the Merchants take a Deal, then pass', async ({ table }) => {
+    const a = await against(table, 'merchants', 'merchant', ['quarry', 'scrap_metal']);
+    await table.arrange('toDeal', a, 'shelter');
+    const tab = await table.open(a);
+    const deal = tab.game.locator(`#faction_${a} .deals .ironIcon`);
+    await expect(tab.game.locator('#faction_0 .faction')).toHaveAttribute('data-faction', '3');
+    await expect(tab.game.locator('#faction_0 .playername')).toHaveCSS('color', 'rgb(0, 0, 255)');
+    const log = (text: string) => tab.game.locator('#logs .log').filter({ hasText: text });
+    await expect(deal).toHaveCount(1);
+
+    await playATurn(tab);
+    await expect(log('no matching Deal')).toHaveCount(1);
+    await expect(deal).toHaveCount(1);
+
+    await playATurn(tab);
+    await expect(deal).toHaveCount(0);
+    const top = tab.game.locator('#discard .location');
+    await expect(top).toHaveCount(1);
+    const check = async () => {
+        await expect(log('attacks Deals with').locator('.locationName b')).toHaveText(['Scrap Metal', 'Quarry']);
+        await expect(log('loses a Deal').locator('.locationName b')).toHaveText('Shelter');
+        await expect(log('loses a Deal').locator('.ironIcon')).toHaveCount(1);
+        await expect(tab.game.locator('#discardHeader .headerValue')).toHaveText(await discardCount(table, tab));
+    };
+    await check();
+    const id = await top.getAttribute('id');
+    await tab.reload();
+    await expect(top).toHaveAttribute('id', id!);
+    await expect(deal).toHaveCount(0);
+    await check();
+
+    await playATurn(tab);
+    await expect(tab.game.locator('.player-board.passed')).toHaveCount(1);
+    await expect(tab.game.locator('#discard .location')).toHaveCount(1);
+    await check();
+});
+
+test('the Appalachians rebuild for a point, then attack', async ({ table }) => {
+    const a = await against(table, 'appalachians', 'rebuild', ['church', 'scrap_metal', 'museum']);
+    // None of the cards the Lookout gave it matches either: only the Shelter does
+    await table.arrange('build', 0, 'shelter');
+    const tab = await table.open(a);
+    const score = tab.game.locator('#player_score_0');
+    const log = (text: string) => tab.game.locator('#logs .log').filter({ hasText: text });
+
+    await playATurn(tab);
+    await playATurn(tab);
+    await expect(score).toHaveText('1');
+    const check = async () => {
+        await expect(log('tries to rebuild with').locator('.locationName b')).toHaveText(['Scrap Metal', 'Church']);
+        await expect(log('has a matching Type').locator('.locationName b')).toHaveText('Shelter');
+        await expect(log('has a matching Type').locator('.playername[style*="color"]')).toHaveText('Virtual Player');
+        await expect(log('has a matching Type').locator('.scoreIcon')).toHaveCount(1);
+        await expect(log('The rebuild is unsuccessful')).toHaveCount(1);
+    };
+    await check();
+    await tab.reload();
+    await expect(score).toHaveText('1');
+    await check();
+
+    await playATurn(tab);
+    await expect(log('attacks with').locator('.locationName b')).toHaveText('Museum');
+    await expect(tab.game.locator('#discard .location')).toHaveCount(1);
 });

@@ -43,7 +43,10 @@ export class FactionBoards {
         this.model.orderedPlayers().forEach((player) => this.addPlayer(player));
         const { virtualPlayer } = this.model.data;
         if (virtualPlayer) {
-            this.addNameAndLocations(place(tplVirtualPlayerBoard(virtualPlayer), byId('board')), virtualPlayer);
+            const { id, faction } = virtualPlayer;
+            // Only to show whom it plays as: it has no Deals and uses no faction Action
+            const board = faction === null ? tplVirtualPlayerBoard({ id }) : tplFactionBoard({ id, faction });
+            this.addNameAndLocations(place(board, byId('board')), virtualPlayer);
         }
     }
 
@@ -123,14 +126,14 @@ export class FactionBoards {
         this.addDeals(player_id, resource, 1);
     }
 
-    discardDeal({ player_id, discarded, newDiscardCount, resourceRemoved }: FsDealDiscardedArgs): void {
+    discardDeal({ player_id, discarded, newDiscardCount, resourceRemoved }: FsDealDiscardedArgs): Promise<void> {
         const icons = `#faction_${player_id} .deals .${resourceRemoved}Icon`;
         document.querySelector(icons)?.remove();
         if (!document.querySelector(icons)) {
             document.querySelector(`#faction_${player_id} .deals .${resourceRemoved}Block`)?.remove();
         }
         this.board.addLocation(discarded, single(`#faction_${player_id} .deals`));
-        this.board.moveToDiscard(discarded, newDiscardCount, player_id);
+        return this.board.moveToDiscard(discarded, newDiscardCount, player_id);
     }
 
     build({ player_id, factionRow, location }: FsLocationBuiltArgs): void {

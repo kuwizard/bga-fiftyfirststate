@@ -214,7 +214,7 @@ export class Board {
         await slide(this.bga, card, single(`#faction_${player_id} .${factionRow}`), { phantomEnd: true });
         this.updateOverlap();
     }
-    async revealAttackCard({ player_id, location, deckCount }) {
+    async revealVirtualPlayerCard({ player_id, location, deckCount }) {
         await waitForDisappearance('.moving');
         this.setDeckCount(deckCount);
         const card = this.addLocation(location, byId('deckBlock'), true);

@@ -168,8 +168,8 @@ export class Game {
         this.board.takeConnection(args);
         this.panels.setScore(args.player_id, args.score);
     }
-    notif_virtualPlayerAttacks(args) {
-        return this.board.revealAttackCard(args);
+    notif_virtualPlayerRevealsCard(args) {
+        return this.board.revealVirtualPlayerCard(args);
     }
     notif_virtualPlayerRazes(args) {
         this.factions.ruin(args.location.id);
@@ -206,7 +206,7 @@ export class Game {
         this.board.removeLastRound();
     }
     notif_dealDiscarded(args) {
-        this.factions.discardDeal(args);
+        return this.factions.discardDeal(args);
     }
     notif_locationsReshuffle(args) {
         this.board.reshuffle(args);

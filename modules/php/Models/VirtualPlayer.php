@@ -2,6 +2,7 @@
 
 namespace Bga\Games\Fiftyfirststate\Models;
 
+use Bga\GameFramework\VisibleSystemException;
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stats;
@@ -19,7 +20,7 @@ use Bga\Games\Fiftyfirststate\Rules\VirtualAttack;
  */
 class VirtualPlayer
 {
-    /** As BGA's player colors, without the `#`. Black: no faction has it */
+    /** As BGA's player colors, without the `#`, when it is of no faction: black, which no faction has */
     private const COLOR = '000000';
 
     /** RB p.13 */
@@ -30,6 +31,16 @@ class VirtualPlayer
 
     /** RB p.13 */
     private const OPEN_PRODUCTION_VP = 1;
+
+    /** RB p.15 */
+    private const REBUILD_VP = 1;
+
+    /** Where the cards it reveals in each mode go */
+    private const MODE_PILES = [
+        VP_MODE_REBUILD => LOCATION_VP_DEVELOPMENT,
+        VP_MODE_RAZE => LOCATION_VP_ATTACK,
+        VP_MODE_MERCHANT => LOCATION_VP_MERCHANT,
+    ];
 
     private const PILES = [
         'attack' => LOCATION_VP_ATTACK,
@@ -140,34 +151,103 @@ class VirtualPlayer
             if (self::claimConnection()) {
                 return;
             }
-            Globals::setVpMode(VP_MODE_RAZE);
+            self::startMode(GameOptions::getSoloOpponent() === SOLO_APPALACHIANS ? VP_MODE_REBUILD : VP_MODE_RAZE);
         }
-        // Either way it passes on the turn after its last attack
+        // A success, or the last attempt, ends a mode: its next turn is the first of the next mode, or a pass
         if (Globals::isVpSuccess() || Globals::getVpAttempts() >= self::getMaxAttempts()) {
+            $next = self::getNextMode();
+            if ($next === null) {
+                self::pass();
+                return;
+            }
+            self::startMode($next);
+        }
+        $card = self::revealCard();
+        // The deck and the discard pile have both run out: it has nothing to act with
+        if ($card === null) {
             self::pass();
             return;
         }
-        self::attack();
+        $mode = Globals::getVpMode();
+        match ($mode) {
+            VP_MODE_REBUILD => self::rebuild($card),
+            VP_MODE_RAZE => self::attack($card),
+            VP_MODE_MERCHANT => self::attackDeals($card),
+            default => throw new VisibleSystemException("No card is revealed in the mode {$mode}"),
+        };
     }
 
-    /** RB p.13, and p.15 for the Mutants */
+    private static function startMode(string $mode): void
+    {
+        self::discardPile();
+        Globals::setVpMode($mode);
+        Globals::setVpAttempts(0);
+        Globals::setVpSuccess(false);
+    }
+
+    /** RB p.15 @return ?string null: it passes */
+    private static function getNextMode(): ?string
+    {
+        return match (true) {
+            Globals::getVpMode() === VP_MODE_REBUILD => VP_MODE_RAZE,
+            // `[H15]`: only when every Raze attempt has failed
+            Globals::getVpMode() === VP_MODE_RAZE
+                && !Globals::isVpSuccess()
+                && GameOptions::getSoloOpponent() === SOLO_MERCHANTS => VP_MODE_MERCHANT,
+            default => null,
+        };
+    }
+
+    /** Of the current mode: RB p.13, and p.15 for the Mutants */
     private static function getMaxAttempts(): int
     {
-        return GameOptions::getSoloOpponent() === SOLO_MUTANTS ? 5 : 3;
+        return Globals::getVpMode() === VP_MODE_RAZE && GameOptions::getSoloOpponent() === SOLO_MUTANTS ? 5 : 3;
     }
 
-    private static function attack(): void
+    /** The next attempt's card, onto the pile of the current mode */
+    private static function revealCard(): ?Location
     {
         $attempt = Globals::getVpAttempts() + 1;
-        $attackCard = Locations::pickOneForLocation(LOCATION_DECK, LOCATION_VP_ATTACK, $attempt);
-        // The deck and the discard pile have both run out: it has nothing to attack with
-        if ($attackCard === null) {
-            self::pass();
+        $card = Locations::pickOneForLocation(LOCATION_DECK, self::MODE_PILES[Globals::getVpMode()], $attempt);
+        if ($card !== null) {
+            Globals::setVpAttempts($attempt);
+            Notifications::virtualPlayerRevealsCard($card, Globals::getVpMode(), $attempt, self::getMaxAttempts());
+        }
+
+        return $card;
+    }
+
+    /** Appalachians, RB p.15 */
+    private static function rebuild(Location $card): void
+    {
+        // `[H16]`: the whole pile counts, the card just revealed first
+        $pile = [$card, ...Locations::getInLocation(LOCATION_VP_DEVELOPMENT)->toArray()];
+        $match = VirtualAttack::findRebuildMatch($pile, self::getBoard()->toArray());
+        if ($match === null) {
+            Notifications::virtualPlayerFailsToRebuild();
             return;
         }
-        Globals::setVpAttempts($attempt);
-        Notifications::virtualPlayerAttacks($attackCard, $attempt, self::getMaxAttempts());
+        Globals::setVpSuccess(true);
+        Globals::incVpScore(self::REBUILD_VP);
+        Notifications::virtualPlayerRebuilds($match, self::REBUILD_VP);
+    }
 
+    /** Merchants, RB p.15 */
+    private static function attackDeals(Location $card): void
+    {
+        $player = Players::getActive();
+        $deal = VirtualAttack::findMatchingDeal($card, $player->getDeals());
+        if ($deal === null) {
+            Notifications::virtualPlayerMissesDeals($player);
+            return;
+        }
+        Globals::setVpSuccess(true);
+        $discarded = Locations::discardByDeal($deal, $player->getId());
+        Notifications::dealLostToVirtualPlayer($player, $discarded, $deal);
+    }
+
+    private static function attack(Location $attackCard): void
+    {
         $player = Players::getActive();
         $targets = VirtualAttack::findTargets($attackCard, $player->getBoard()->toArray());
         if ($targets === []) {
@@ -201,10 +281,15 @@ class VirtualPlayer
         }
     }
 
-    private static function discardAttackPile(): void
+    /** Of the current mode */
+    private static function discardPile(): void
     {
+        $pile = self::MODE_PILES[Globals::getVpMode()] ?? null;
+        if ($pile === null) {
+            return;
+        }
         // In the order they were revealed, so the last one ends up on top
-        $ids = array_values(Locations::getInLocation(LOCATION_VP_ATTACK, null, 'location_state')->getIds());
+        $ids = array_values(Locations::getInLocation($pile, null, 'location_state')->getIds());
         if ($ids === []) {
             return;
         }
@@ -214,7 +299,7 @@ class VirtualPlayer
 
     private static function pass(): void
     {
-        self::discardAttackPile();
+        self::discardPile();
         Globals::setVpMode(VP_MODE_PASS);
         Globals::setVpPassed(true);
         Notifications::virtualPlayerPassed();
@@ -234,13 +319,28 @@ class VirtualPlayer
         return true;
     }
 
+    /** Null: of no faction. By the rules it uses no board (RB p.13): the client shows one, and its color */
+    private static function getFaction(): ?int
+    {
+        return match (GameOptions::getSoloOpponent()) {
+            SOLO_MUTANTS => FACTION_MUTANTS,
+            SOLO_NEW_YORK => FACTION_NEW_YORK,
+            SOLO_MERCHANTS => FACTION_MERCHANTS,
+            SOLO_APPALACHIANS => FACTION_APPALACHIAN,
+            default => null,
+        };
+    }
+
     public static function getUiData(): array
     {
+        $faction = self::getFaction();
+
         return [
             'id' => VIRTUAL_PLAYER_ID,
             'name' => self::getName(),
-            'color' => self::COLOR,
+            'color' => $faction === null ? self::COLOR : Player::getColorForFaction($faction),
             'opponent' => GameOptions::getSoloOpponent(),
+            'faction' => $faction === null ? null : Players::getFactionUI($faction),
             'score' => self::getScore(),
             'passed' => self::isPassed(),
             'locations' => Locations::getBoardUI(VIRTUAL_PLAYER_ID),

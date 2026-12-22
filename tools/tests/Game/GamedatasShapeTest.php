@@ -83,6 +83,9 @@ final class GamedatasShapeTest extends TestCase
         $this->build(VIRTUAL_PLAYER_ID, CARD_QUARRY);
         $this->arranged(fn() => Locations::move($this->findCard(CARD_CHURCH), LOCATION_VP_ATTACK));
         array_push($shapes, ...$this->everyonesPage(1));
+        $this->h->dropTable();
+        $this->startSolo(SOLO_MERCHANTS);
+        array_push($shapes, ...$this->everyonesPage(1));
 
         $this->assertMatchesSnapshot('gamedatas', self::merge($shapes));
     }

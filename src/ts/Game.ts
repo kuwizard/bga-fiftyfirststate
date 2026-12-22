@@ -202,8 +202,8 @@ export class Game {
         this.panels.setScore(args.player_id, args.score);
     }
 
-    notif_virtualPlayerAttacks(args: FsNotifications['virtualPlayerAttacks']): Promise<void> {
-        return this.board.revealAttackCard(args);
+    notif_virtualPlayerRevealsCard(args: FsNotifications['virtualPlayerRevealsCard']): Promise<void> {
+        return this.board.revealVirtualPlayerCard(args);
     }
 
     notif_virtualPlayerRazes(args: FsNotifications['virtualPlayerRazes']): void {
@@ -251,8 +251,8 @@ export class Game {
         this.board.removeLastRound();
     }
 
-    notif_dealDiscarded(args: FsNotifications['dealDiscarded']): void {
-        this.factions.discardDeal(args);
+    notif_dealDiscarded(args: FsNotifications['dealDiscarded']): Promise<void> {
+        return this.factions.discardDeal(args);
     }
 
     notif_locationsReshuffle(args: FsNotifications['locationsReshuffle']): void {

@@ -6,7 +6,10 @@ use Bga\Games\Fiftyfirststate\Models\Action;
 use Bga\Games\Fiftyfirststate\Models\Feature;
 use Bga\Games\Fiftyfirststate\Models\Location;
 
-/** Solo: which Location of the player an attack card of the Virtual Player hits, RB p.13. Reads nothing but the cards given. */
+/**
+ * Solo: what a card revealed by the Virtual Player matches: which Location of the player an attack hits (RB p.13),
+ * which Deal a Merchant Attack does, and whether the Appalachians Rebuild (RB p.15). Reads nothing but the cards given.
+ */
 class VirtualAttack
 {
     /** RB p.13, tie-break 6: the Goods gained by Razing, the most important first */
@@ -31,6 +34,33 @@ class VirtualAttack
         $targets = self::highest($targets, self::categoryRank(...));
 
         return self::highest($targets, self::goodsByPriority(...));
+    }
+
+    /**
+     * @param int[] $deals the Goods of the player's Deals
+     * @return ?int the one the Merchant Attack discards, none: it is unsuccessful
+     */
+    public static function findMatchingDeal(Location $attackCard, array $deals): ?int
+    {
+        return array_values(array_intersect($attackCard->getDeals(), $deals))[0] ?? null;
+    }
+
+    /**
+     * @param Location[] $pile the Development pile
+     * @param Location[] $state the Virtual Player's
+     * @return ?Location one of the State that shares a Type with a card of the pile
+     */
+    public static function findRebuildMatch(array $pile, array $state): ?Location
+    {
+        foreach ($pile as $card) {
+            foreach ($state as $location) {
+                if (self::countMatches($card, $location) > 0) {
+                    return $location;
+                }
+            }
+        }
+
+        return null;
     }
 
     // TODO S1 commit 11: a Location with no Type matches every attack card (WR p.3)

@@ -151,17 +151,67 @@ class Notifications
         ]);
     }
 
-    public static function virtualPlayerAttacks(Location $attackCard, int $attempt, int $maxAttempts): void
+    public static function virtualPlayerRevealsCard(Location $card, string $mode, int $attempt, int $maxAttempts): void
     {
-        $msg = clienttranslate('${player_name} attacks with ${locationName} (attempt ${attempt} of ${maxAttempts})');
-        self::notifyAll('virtualPlayerAttacks', $msg, [
+        $msg = match ($mode) {
+            VP_MODE_REBUILD => clienttranslate('${player_name} tries to rebuild with ${locationName} (attempt ${attempt} of ${maxAttempts})'),
+            VP_MODE_RAZE => clienttranslate('${player_name} attacks with ${locationName} (attempt ${attempt} of ${maxAttempts})'),
+            VP_MODE_MERCHANT => clienttranslate('${player_name} attacks Deals with ${locationName} (attempt ${attempt} of ${maxAttempts})'),
+            default => throw new VisibleSystemException("No card is revealed in the mode {$mode}"),
+        };
+        self::notifyAll('virtualPlayerRevealsCard', $msg, [
             'player_id' => VIRTUAL_PLAYER_ID,
             'player_name' => VirtualPlayer::getName(),
-            'location' => $attackCard,
+            'location' => $card,
             'attempt' => $attempt,
             'maxAttempts' => $maxAttempts,
             'deckCount' => Locations::countInLocation(LOCATION_DECK),
             'i18n' => ['player_name', 'locationName'],
+        ]);
+    }
+
+    /** The client's `resourcesChanged`, as for a player */
+    public static function virtualPlayerRebuilds(Location $match, int $points): void
+    {
+        $msg = clienttranslate('${player_name} rebuilds: ${locationName} has a matching Type. It gets ${resourcesList}');
+        self::notifyAll('resourcesChanged', $msg, [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'player_name' => VirtualPlayer::getName(),
+            'location' => $match,
+            'resourcesList' => ResourcesHelper::getResourceNames(array_fill(0, $points, RESOURCE_VP)),
+            'resources' => [ResourcesHelper::getResourceName(RESOURCE_VP) => VirtualPlayer::getScore()],
+            'i18n' => ['player_name', 'locationName'],
+        ]);
+    }
+
+    public static function virtualPlayerFailsToRebuild(): void
+    {
+        self::message(clienttranslate('The rebuild is unsuccessful: ${player_name} has no Location with a matching Type'), [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'player_name' => VirtualPlayer::getName(),
+            'i18n' => ['player_name'],
+        ]);
+    }
+
+    public static function virtualPlayerMissesDeals(Player $player): void
+    {
+        self::message(clienttranslate('The attack is unsuccessful: ${player_name} has no matching Deal'), [
+            'player' => $player,
+        ]);
+    }
+
+    /** The client's `dealDiscarded`, with a line in the log */
+    public static function dealLostToVirtualPlayer(Player $owner, Location $discarded, int $deal): void
+    {
+        $resource = ResourcesHelper::getResourceName($deal);
+        self::notifyAll('dealDiscarded', clienttranslate('${player_name} loses a Deal for ${resourcesList}: ${locationName} is discarded'), [
+            'player' => $owner,
+            'location' => $discarded,
+            'discarded' => $discarded,
+            'newDiscardCount' => Locations::countInLocation(LOCATION_DISCARD),
+            'resourceRemoved' => $resource,
+            'resourcesList' => [$resource],
+            'i18n' => ['locationName'],
         ]);
     }
 

@@ -140,10 +140,10 @@ trait PlaysTheGame
         });
     }
 
-    /** Solo: as if every Connection of the round were taken, so its next turn is an attack. */
-    private function virtualPlayerAttacks(): void
+    /** Solo: as if every Connection of the round were taken, so its next turn is the first attack, or the first one of another `VP_MODE_*`. */
+    private function virtualPlayerAttacks(string $mode = VP_MODE_RAZE): void
     {
-        $this->arranged(fn() => Globals::setVpMode(VP_MODE_RAZE));
+        $this->arranged(fn() => Globals::setVpMode($mode));
     }
 
     private function putWreckage(int $locationId, int $position): void

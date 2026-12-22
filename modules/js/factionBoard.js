@@ -28,7 +28,9 @@ export class FactionBoards {
         this.model.orderedPlayers().forEach((player) => this.addPlayer(player));
         const { virtualPlayer } = this.model.data;
         if (virtualPlayer) {
-            this.addNameAndLocations(place(tplVirtualPlayerBoard(virtualPlayer), byId('board')), virtualPlayer);
+            const { id, faction } = virtualPlayer;
+            const board = faction === null ? tplVirtualPlayerBoard({ id }) : tplFactionBoard({ id, faction });
+            this.addNameAndLocations(place(board, byId('board')), virtualPlayer);
         }
     }
     addNameAndLocations(element, { id, locations }) {
@@ -107,7 +109,7 @@ export class FactionBoards {
             document.querySelector(`#faction_${player_id} .deals .${resourceRemoved}Block`)?.remove();
         }
         this.board.addLocation(discarded, single(`#faction_${player_id} .deals`));
-        this.board.moveToDiscard(discarded, newDiscardCount, player_id);
+        return this.board.moveToDiscard(discarded, newDiscardCount, player_id);
     }
     build({ player_id, factionRow, location }) {
         const row = single(`#faction_${player_id} .${factionRow}`);

@@ -88,7 +88,7 @@ final class SoloTurnTest extends TestCase
         $sent = $this->takeATurn();
 
         $this->assertSame([], $this->ofType($sent, 'virtualPlayerClaimsConnection'));
-        $this->assertCount(1, $this->ofType($sent, 'virtualPlayerAttacks'));
+        $this->assertCount(1, $this->ofType($sent, 'virtualPlayerRevealsCard'));
         $this->assertSame(VP_MODE_RAZE, $this->mode());
         $this->assertSame(4, $this->virtualPlayer()['score']);
         $this->assertFalse($this->virtualPlayer()['passed']);

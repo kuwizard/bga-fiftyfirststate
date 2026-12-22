@@ -278,7 +278,7 @@ export class Board {
     }
 
     /** From the deck to the Virtual Player's panel. The next notification, the result, waits for it */
-    async revealAttackCard({ player_id, location, deckCount }: FsVirtualPlayerAttacksArgs): Promise<void> {
+    async revealVirtualPlayerCard({ player_id, location, deckCount }: FsVirtualPlayerRevealsCardArgs): Promise<void> {
         await waitForDisappearance('.moving');
         this.setDeckCount(deckCount);
         const card = this.addLocation(location, byId('deckBlock'), true);

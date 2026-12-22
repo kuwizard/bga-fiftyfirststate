@@ -33,7 +33,7 @@ final class SoloAttackTest extends TestCase
         $this->assertSame($deck - 1, $this->deckCount());
         $this->assertSame([CARD_SCRAP_METAL], $this->pile());
 
-        [$attack] = $this->ofType($sent, 'virtualPlayerAttacks');
+        [$attack] = $this->ofType($sent, 'virtualPlayerRevealsCard');
         $this->assertSame([1, 3, $deck - 1], [$attack['args']['attempt'], $attack['args']['maxAttempts'], $attack['args']['deckCount']]);
         [$raze] = $this->ofType($sent, 'virtualPlayerRazes');
         $this->assertSame([0, self::A, 2], [$raze['args']['player_id'], $raze['args']['victim_id'], $raze['args']['score']]);
@@ -57,7 +57,7 @@ final class SoloAttackTest extends TestCase
         $sent = $this->endTurn();
 
         $this->assertTrue($this->virtualPlayer()['passed']);
-        $this->assertSame([], $this->ofType($sent, 'virtualPlayerAttacks'));
+        $this->assertSame([], $this->ofType($sent, 'virtualPlayerRevealsCard'));
         $this->assertSame([], $this->pile());
         $this->assertSame($discarded + 1, $this->discardCount());
         [$pile] = $this->ofType($sent, 'virtualPlayerDiscardsPile');
@@ -66,7 +66,7 @@ final class SoloAttackTest extends TestCase
         $this->assertFalse($this->isRuined($second));
 
         $sent = $this->endTurn();
-        $this->assertSame([], $this->ofType($sent, 'virtualPlayerAttacks'));
+        $this->assertSame([], $this->ofType($sent, 'virtualPlayerRevealsCard'));
         $this->assertSame('phaseThreeAction', $this->state());
     }
 
@@ -80,14 +80,14 @@ final class SoloAttackTest extends TestCase
         $this->deckTop($cards);
         for ($i = 1; $i <= $attempts; $i++) {
             $sent = $this->endTurn();
-            $this->assertCount(1, $this->ofType($sent, 'virtualPlayerAttacks'));
+            $this->assertCount(1, $this->ofType($sent, 'virtualPlayerRevealsCard'));
             $this->assertStringContainsString('unsuccessful', $this->ofType($sent, 'message')[0]['log']);
             $this->assertSame(array_slice($cards, 0, $i), $this->pile());
             $this->assertFalse($this->virtualPlayer()['passed']);
         }
         $sent = $this->endTurn();
 
-        $this->assertSame([], $this->ofType($sent, 'virtualPlayerAttacks'));
+        $this->assertSame([], $this->ofType($sent, 'virtualPlayerRevealsCard'));
         $this->assertTrue($this->virtualPlayer()['passed']);
         $this->assertSame([], $this->pile());
         // The last card revealed is on top, as the client is told
@@ -137,7 +137,7 @@ final class SoloAttackTest extends TestCase
         $this->assertSame([CARD_CHURCH], $this->pile());
         $sent = $this->actAs(self::A, 'actActionPass');
 
-        $this->assertSame([], $this->ofType($sent, 'virtualPlayerAttacks'));
+        $this->assertSame([], $this->ofType($sent, 'virtualPlayerRevealsCard'));
         $this->assertCount(1, $this->ofType($sent, 'virtualPlayerDiscardsPile'));
         $this->assertFalse($this->isRuined($shelter));
         $this->assertSame([], $this->pile());
@@ -238,7 +238,7 @@ final class SoloAttackTest extends TestCase
             Locations::moveAllInLocation(LOCATION_DISCARD, [LOCATION_BOARD, VIRTUAL_PLAYER_ID]);
         });
         $sent = $this->endTurn();
-        $this->assertSame([], $this->ofType($sent, 'virtualPlayerAttacks'));
+        $this->assertSame([], $this->ofType($sent, 'virtualPlayerRevealsCard'));
         $this->assertTrue($this->virtualPlayer()['passed']);
     }
 

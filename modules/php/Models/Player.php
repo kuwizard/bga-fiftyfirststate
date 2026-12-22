@@ -147,7 +147,7 @@ class Player extends DB_Manager implements JsonSerializable
         ][$this->color];
     }
 
-    private function getColorForFaction(int $faction): string
+    public static function getColorForFaction(int $faction): string
     {
         return [
             FACTION_NEW_YORK => "869da8",
@@ -603,7 +603,7 @@ class Player extends DB_Manager implements JsonSerializable
 
     public function setFaction(int $faction, int $side)
     {
-        $this->color = $this->getColorForFaction($faction);
+        $this->color = self::getColorForFaction($faction);
         $this->factionSide = $side;
         self::DB()->update(['player_color' => $this->color, 'player_faction_side' => $side], $this->id);
     }

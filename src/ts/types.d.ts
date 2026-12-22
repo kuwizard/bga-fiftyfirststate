@@ -126,6 +126,8 @@ interface FsVirtualPlayer {
     color: string;
     /** The value of the "Solo opponent" table option */
     opponent: number;
+    /** As a player's, for its board; null: of no faction */
+    faction: number | null;
     score: number;
     passed: boolean;
     locations: Record<FsFactionRow, FsLocation[]>;
@@ -485,8 +487,8 @@ interface FsVirtualPlayerClaimsConnectionArgs extends FsPlayerNotifArgs {
     score: number;
 }
 
-interface FsVirtualPlayerAttacksArgs extends FsPlayerNotifArgs {
-    /** The attack card */
+interface FsVirtualPlayerRevealsCardArgs extends FsPlayerNotifArgs {
+    /** Of an attack, a Merchant Attack or a Rebuild */
     location: FsLocation;
     locationName: string;
     attempt: number;
@@ -548,6 +550,10 @@ interface FsRoundChangedArgs {
 
 interface FsDealDiscardedArgs extends FsPlayerNotifArgs {
     discarded: FsLocation;
+    /** Merchant Attack only, for its log line: the same card and its Deal */
+    location?: FsLocation;
+    locationName?: string;
+    resourcesList?: FsResourceName[];
     newDiscardCount: number;
     resourceRemoved: FsResourceName;
 }
@@ -650,7 +656,7 @@ interface FsNotifications {
     locationRuined: FsLocationRuinedArgs;
     connectionTaken: FsConnectionTakenArgs;
     virtualPlayerClaimsConnection: FsVirtualPlayerClaimsConnectionArgs;
-    virtualPlayerAttacks: FsVirtualPlayerAttacksArgs;
+    virtualPlayerRevealsCard: FsVirtualPlayerRevealsCardArgs;
     virtualPlayerRazes: FsVirtualPlayerRazesArgs;
     shieldDiscarded: FsShieldDiscardedArgs;
     virtualPlayerDiscardsPile: FsVirtualPlayerDiscardsPileArgs;

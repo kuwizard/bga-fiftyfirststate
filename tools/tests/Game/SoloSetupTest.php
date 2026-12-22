@@ -27,21 +27,24 @@ final class SoloSetupTest extends TestCase
     /** Literal values: the constants load with the game, after the providers run. */
     public static function opponents(): iterable
     {
-        foreach (['standard' => 1021, 'mutants' => 1022, 'new york' => 1023, 'merchants' => 1024, 'appalachians' => 1025] as $name => $opponent) {
-            yield $name => [$opponent];
-        }
+        yield 'standard' => [1021, null, '000000'];
+        yield 'mutants' => [1022, 2, 'ff0000'];
+        yield 'new york' => [1023, 0, '869da8'];
+        yield 'merchants' => [1024, 3, '0000ff'];
+        yield 'appalachians' => [1025, 1, 'ffa500'];
     }
 
     #[DataProvider('opponents')]
-    public function testTheVirtualPlayerStartsWithNothing(int $opponent): void
+    public function testTheVirtualPlayerStartsWithNothing(int $opponent, ?int $faction, string $color): void
     {
         $this->startSolo($opponent);
 
         $this->assertSame([
             'id' => VIRTUAL_PLAYER_ID,
             'name' => 'Virtual Player',
-            'color' => '000000',
+            'color' => $color,
             'opponent' => $opponent,
+            'faction' => $faction,
             'score' => 0,
             'passed' => false,
             'locations' => self::EMPTY_BOARD,

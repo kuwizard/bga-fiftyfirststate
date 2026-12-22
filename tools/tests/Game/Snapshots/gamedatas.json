@@ -173,6 +173,7 @@
     "virtualPlayer": {
         "|": "null",
         "color": "string",
+        "faction": "int|null",
         "id": "int",
         "locations": {
             "actions": "[]",
