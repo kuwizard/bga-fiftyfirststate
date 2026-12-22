@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** #9–#12, #14–#16, #39: cards counting different Types, thresholds and rows (WR p.3–4). */
-final class VarietyCountingTest extends TestCase
+class VarietyCountingTest extends TestCase
 {
     use PlaysTheGame;
 

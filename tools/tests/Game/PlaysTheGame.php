@@ -326,6 +326,17 @@ trait PlaysTheGame
         $this->actAs(self::B, 'actActionPass');
     }
 
+    /** Whose State A's cards reach as an opponent's. Overridden for solo, as the next one. */
+    protected function opponent(): int
+    {
+        return self::B;
+    }
+
+    protected function markOpponentAsPassed(): void
+    {
+        $this->arranged(fn() => Players::get(self::B)->markAsPassed());
+    }
+
     /** A's turn is over. */
     protected function assertTurnPassedOn(): void
     {

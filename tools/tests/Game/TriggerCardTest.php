@@ -6,7 +6,7 @@ namespace BgaTools\Tests\Game;
 use PHPUnit\Framework\TestCase;
 
 /** #6, #7, #13, #22–#24, #27, #29, #48, #49: triggers and simple cards. */
-final class TriggerCardTest extends TestCase
+class TriggerCardTest extends TestCase
 {
     use PlaysTheGame;
 
@@ -182,7 +182,8 @@ final class TriggerCardTest extends TestCase
 
         $this->actAs(self::A, 'actChooseGain', ['resourceName' => 'card']);
         $this->assertCount($hand + 1, $this->hand(self::A));
-        $this->assertSame(['phaseThreeAction', self::B], [$this->state(), $this->active()]);
+        $this->assertSame('phaseThreeAction', $this->state());
+        $this->assertTurnPassedOn();
     }
 
     /** `[H13]`: not for itself, and not without a new Type. */

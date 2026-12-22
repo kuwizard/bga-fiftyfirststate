@@ -10,7 +10,7 @@ use BgaTools\Tests\Game\Checks\Watch;
 use PHPUnit\Framework\TestCase;
 
 /** #5 Dead Zone Scout: draw 3, keep 1. #21 Robert, the Fixer: a hand card becomes Ruins (WR p.3). */
-final class KeepAndRuinTest extends TestCase
+class KeepAndRuinTest extends TestCase
 {
     use PlaysTheGame;
 
@@ -72,9 +72,9 @@ final class KeepAndRuinTest extends TestCase
     {
         $this->activate(CARD_DEAD_ZONE_SCOUT, ['worker' => 2], function (): void {
             $this->arranged(function (): void {
-                Locations::moveAllInLocation(LOCATION_DISCARD, [LOCATION_DEALS, self::B]);
+                Locations::moveAllInLocation(LOCATION_DISCARD, [LOCATION_DEALS, self::A]);
                 $ids = array_values(Locations::getInLocation(LOCATION_DECK)->getIds());
-                Locations::move(array_slice($ids, 2), [LOCATION_DEALS, self::B]);
+                Locations::move(array_slice($ids, 2), [LOCATION_DEALS, self::A]);
             });
         });
         $this->assertCount(2, $this->cardsIn([LOCATION_KEEP, self::A]));
@@ -170,7 +170,7 @@ final class KeepAndRuinTest extends TestCase
         });
         $ruins = $this->ruinFromHand($held);
         $this->actAs(self::A, 'actConfirmTurnEnd');
-        $this->actAs(self::B, 'actActionPass');
+        $this->otherPlayerPasses();
         $new = $this->toHand(self::A, CARD_CHURCH);
         $this->giveGoods(self::A, ['devel' => 1]);
 

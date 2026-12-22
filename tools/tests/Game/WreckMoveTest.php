@@ -4,20 +4,19 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use Bga\Games\Fiftyfirststate\Managers\Locations;
-use Bga\Games\Fiftyfirststate\Managers\Players;
 use PHPUnit\Framework\TestCase;
 
 /** #26 Rubble Crew: its Production moves a Wreckage token within its owner's State (RB p.9, `[H8]`). */
-final class WreckMoveTest extends TestCase
+class WreckMoveTest extends TestCase
 {
     use PlaysTheGame;
 
     public function testProductionPausesForTheOwnerOnly(): void
     {
         $this->startGame(2, WRECKAGE);
-        $crew = $this->build(self::B, CARD_RUBBLE_CREW);
-        $from = $this->build(self::B, CARD_GUNSMITH);
-        $to = $this->build(self::B, CARD_ARENA);
+        $crew = $this->build($this->opponent(), CARD_RUBBLE_CREW);
+        $from = $this->build($this->opponent(), CARD_GUNSMITH);
+        $to = $this->build($this->opponent(), CARD_ARENA);
         $this->putWreckage($from, 0);
 
         $this->toActionPhase(self::A);
@@ -45,7 +44,7 @@ final class WreckMoveTest extends TestCase
         $this->startGame(2, WRECKAGE);
         $this->build(self::A, CARD_RUBBLE_CREW);
         $mine = $this->build(self::A, CARD_GUNSMITH);
-        $theirs = $this->build(self::B, CARD_ARENA);
+        $theirs = $this->build($this->opponent(), CARD_ARENA);
         $this->putWreckage($theirs, 0);
         $this->toActionPhase(self::A);
 
@@ -66,8 +65,8 @@ final class WreckMoveTest extends TestCase
     {
         $this->startGame(2, WRECKAGE);
         $this->toActionPhase(self::A);
-        $this->putWreckage($this->build(self::B, CARD_ARENA), 0);
-        $this->arranged(fn() => Players::get(self::B)->markAsPassed());
+        $this->putWreckage($this->build($this->opponent(), CARD_ARENA), 0);
+        $this->markOpponentAsPassed();
         $id = $this->toHand(self::A, CARD_RUBBLE_CREW);
         $this->giveGoods(self::A, ['arrowGrey' => 1]);
 

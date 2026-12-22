@@ -10,7 +10,7 @@ use Bga\Games\Fiftyfirststate\Rules\Wreck;
 use PHPUnit\Framework\TestCase;
 
 /** WR p.1–2, p.4; RB p.11: picking what to Wreck. */
-final class ChooseWreckTargetTest extends TestCase
+class ChooseWreckTargetTest extends TestCase
 {
     use PlaysTheGame;
 
@@ -55,7 +55,7 @@ final class ChooseWreckTargetTest extends TestCase
         $own = $this->build(self::A, CARD_GUNSMITH); // Gun / Contact
         $this->build(self::A, CARD_SHELTER, ruined: true);
         $this->build(self::A, CARD_FOUNDATION); // no Type
-        $theirs = $this->build(self::B, CARD_SCRAP_METAL); // Iron
+        $theirs = $this->build($this->opponent(), CARD_SCRAP_METAL); // Iron
 
         foreach ([
             'own' => [$own => [0, 1]],
@@ -72,7 +72,7 @@ final class ChooseWreckTargetTest extends TestCase
     public function testAPickPlacesTheTokenAndReturnsToTheTurn(): void
     {
         $this->table();
-        $theirs = $this->build(self::B, CARD_GUNSMITH);
+        $theirs = $this->build($this->opponent(), CARD_GUNSMITH);
         $this->debugWreck('opponent');
 
         $notifications = $this->pick($theirs, 1);
@@ -82,7 +82,7 @@ final class ChooseWreckTargetTest extends TestCase
         $this->assertCount(1, $wrecked);
         $this->assertSame('arrow', $wrecked[0]['args']['typeIcon']);
         $this->assertSame(
-            [$theirs, 1, self::A, self::B],
+            [$theirs, 1, self::A, $this->opponent()],
             [...array_map(
                 fn(string $key): int => (int) $wrecked[0]['args'][$key],
                 ['locationId', 'position', 'player_id', 'ownerId'],
@@ -90,8 +90,11 @@ final class ChooseWreckTargetTest extends TestCase
         );
         $this->assertSame('phaseThreeAction', $this->state());
         $this->assertSame(self::A, $this->active());
-        $this->actAs(self::A, 'actActionPass');
-        $this->assertSame(self::B, $this->active());
+        $this->giveGoods(self::A, ['worker' => 2]);
+        $this->actAs(self::A, 'actSpendWorkers');
+        $this->actAs(self::A, 'actGainResourceForWorkers', ['resourceName' => 'gun']);
+        $this->answerUntil('phaseThreeAction');
+        $this->assertTurnPassedOn();
     }
 
     /** WR p.2: one token per Type icon. A page loaded between two Wrecks shows what is left. */
@@ -119,9 +122,9 @@ final class ChooseWreckTargetTest extends TestCase
     public function testAPassedOpponentIsNotATarget(): void
     {
         $this->table(3);
-        $passed = $this->build(self::B, CARD_GUNSMITH);
+        $passed = $this->build($this->opponent(), CARD_GUNSMITH);
         $playing = $this->build(self::C, CARD_SCRAP_METAL);
-        $this->arranged(fn() => Players::get(self::B)->markAsPassed());
+        $this->markOpponentAsPassed();
 
         $this->debugWreck('opponent');
 
@@ -139,7 +142,7 @@ final class ChooseWreckTargetTest extends TestCase
     {
         $this->table();
         $own = $this->build(self::A, CARD_SCRAP_METAL);
-        $theirs = $this->build(self::B, CARD_GUNSMITH);
+        $theirs = $this->build($this->opponent(), CARD_GUNSMITH);
         $this->debugWreck('pair');
 
         $this->assertEquals([$own => [0]], $this->offered());
@@ -163,7 +166,7 @@ final class ChooseWreckTargetTest extends TestCase
         $this->assertTrue($this->canWreck([Wreck::OWN]));
         $this->assertFalse($this->canWreck([Wreck::OWN, Wreck::OWN]));
 
-        $this->build(self::B, CARD_SHELTER);
+        $this->build($this->opponent(), CARD_SHELTER);
         $this->assertTrue($this->canWreck($pair));
         $this->assertFalse($this->canWreck([...$pair, Wreck::ANY]));
     }
@@ -171,7 +174,7 @@ final class ChooseWreckTargetTest extends TestCase
     public function testAWreckWithNothingToTargetIsSkipped(): void
     {
         $this->table();
-        $theirs = $this->build(self::B, CARD_SCRAP_METAL);
+        $theirs = $this->build($this->opponent(), CARD_SCRAP_METAL);
 
         $this->debugWreck('pair');
         $this->assertEquals([$theirs => [0]], $this->offered());

@@ -4,11 +4,10 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use Bga\Games\Fiftyfirststate\Managers\Locations;
-use Bga\Games\Fiftyfirststate\Managers\Players;
 use PHPUnit\Framework\TestCase;
 
 /** WR p.4, `[H6]`, `[H7]`: Building Bonuses that Wreck (#38, #47). */
-final class WreckBuildingBonusTest extends TestCase
+class WreckBuildingBonusTest extends TestCase
 {
     use PlaysTheGame;
 
@@ -18,7 +17,7 @@ final class WreckBuildingBonusTest extends TestCase
         $this->startGame(2, WRECKAGE);
         $this->toActionPhase(self::A);
         $mine = $this->build(self::A, CARD_GUNSMITH);
-        $theirs = $this->build(self::B, CARD_ARENA);
+        $theirs = $this->build($this->opponent(), CARD_ARENA);
         $id = $this->buildIt(CARD_EXPLOSIVES_STOCK);
 
         $this->assertSame(['any', 3, $id], $this->pick());
@@ -31,7 +30,7 @@ final class WreckBuildingBonusTest extends TestCase
         $this->assertSame([[0], [0, 1]], [$this->wrecked($mine), $this->wrecked($theirs)]);
         $this->assertSame('confirmTurnEnd', $this->state());
         $this->actAs(self::A, 'actConfirmTurnEnd');
-        $this->assertSame(self::B, $this->active());
+        $this->assertTurnPassedOn();
     }
 
     /** `[H6]`: mandatory only while targets exist. */
@@ -53,7 +52,7 @@ final class WreckBuildingBonusTest extends TestCase
         $this->startGame(3, WRECKAGE);
         $this->toActionPhase(self::A);
         $mine = $this->build(self::A, CARD_GUNSMITH);
-        $b = $this->build(self::B, CARD_SCRAP_METAL);
+        $b = $this->build($this->opponent(), CARD_SCRAP_METAL);
         $c = $this->build(self::C, CARD_ARENA);
         $id = $this->buildIt(CARD_CULT_OF_MADNESS);
         $hand = count($this->hand(self::A));
@@ -70,7 +69,7 @@ final class WreckBuildingBonusTest extends TestCase
         $this->assertStringContainsString('has a building bonus', implode(' ', array_column($log, 'log')));
         // The draw ends the turn by itself
         $this->assertNotSame('confirmTurnEnd', $this->state());
-        $this->assertSame(self::B, $this->active());
+        $this->assertTurnPassedOn();
     }
 
     /** `[H7]`: a Wreck with no target is skipped, the card still comes. */
@@ -78,7 +77,7 @@ final class WreckBuildingBonusTest extends TestCase
     {
         $this->startGame(2, WRECKAGE);
         $this->toActionPhase(self::A);
-        $this->arranged(fn() => Players::get(self::B)->markAsPassed());
+        $this->markOpponentAsPassed();
         $id = $this->buildIt(CARD_CULT_OF_MADNESS);
         $hand = count($this->hand(self::A));
 
@@ -94,7 +93,7 @@ final class WreckBuildingBonusTest extends TestCase
         $this->startGame(2, WRECKAGE);
         $this->toActionPhase(self::A);
         $old = $this->build(self::A, CARD_CHURCH);
-        $theirs = $this->build(self::B, CARD_ARENA);
+        $theirs = $this->build($this->opponent(), CARD_ARENA);
         $id = $this->toHand(self::A, CARD_EXPLOSIVES_STOCK);
         $this->giveGoods(self::A, ['brick' => 1]);
 

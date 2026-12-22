@@ -15,6 +15,7 @@ use Bga\Games\Fiftyfirststate\Game;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Managers\Snapshots;
+use Bga\Games\Fiftyfirststate\Rules\Wreck;
 use Bga\Games\Fiftyfirststate\Rules\WreckageMove;
 
 /**
@@ -72,11 +73,12 @@ class ProductionMoveWreckage extends GameState
                 "Cannot move Wreckage from icon {$fromPosition} of Location {$fromId} to icon {$toPosition} of Location {$toId}"
             );
         }
+        $token = Wreck::removable($player)[$fromId];
         WreckageMove::move(
             $player,
             Locations::get(Stack::getCtx()['source']),
-            Players::getOwner($fromId),
-            Locations::get($fromId),
+            $token['ownerId'],
+            $token['location'],
             $fromPosition,
             Locations::get($toId),
             $toPosition,

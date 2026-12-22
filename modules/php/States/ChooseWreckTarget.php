@@ -78,10 +78,10 @@ class ChooseWreckTarget extends GameState
         if ($picks[0] === Wreck::REMOVE) {
             Wreck::remove($player, $target['location'], $position);
         } else {
-            Wreck::apply($player, $target['owner'], $target['location'], $position, !$hasCardLine);
+            Wreck::apply($player, $target['ownerId'], $target['location'], $position, !$hasCardLine);
         }
         if ($hasCardLine) {
-            $then = $then->withPick($target['owner']->getId(), $locationId, $position);
+            $then = $then->withPick($target['ownerId'], $locationId, $position);
         }
         $this->game->giveExtraTime($player->getId());
         $this->continueWith(array_slice($picks, 1), $then);
@@ -106,7 +106,7 @@ class ChooseWreckTarget extends GameState
         Stack::finishState();
     }
 
-    /** @return array<int, array{owner: Player, location: Location, positions: int[]}> by Location id */
+    /** @return array<int, array{ownerId: int, location: Location, positions: int[]}> by Location id */
     private static function targets(Player $player, string $pick): array
     {
         return $pick === Wreck::REMOVE ? Wreck::removable($player) : Wreck::targets($player, WreckScope::from($pick));

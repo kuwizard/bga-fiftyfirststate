@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace BgaTools\Tests\Game\Solo;
 
+use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
 use BgaTools\Harness\Harness;
@@ -42,6 +43,16 @@ trait AgainstTheVirtualPlayer
     protected function otherPlayerPasses(): void
     {
         $this->assertSame(self::A, $this->active());
+    }
+
+    protected function opponent(): int
+    {
+        return VIRTUAL_PLAYER_ID;
+    }
+
+    protected function markOpponentAsPassed(): void
+    {
+        $this->arranged(fn() => Globals::setVpPassed(true));
     }
 
     protected function assertTurnPassedOn(): void

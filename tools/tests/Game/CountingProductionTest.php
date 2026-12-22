@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** #1–#4, #17–#20, #37, #45, #46: Productions that count the State (WR p.3–4). */
-final class CountingProductionTest extends TestCase
+class CountingProductionTest extends TestCase
 {
     use PlaysTheGame;
 
@@ -81,7 +81,7 @@ final class CountingProductionTest extends TestCase
         $this->putWreckage($arena, 1);
         $this->build(self::A, CARD_CHEMICAL_WASTE);
         $this->build(self::A, CARD_GUNSMITH, true);
-        $this->build(self::B, CARD_PILE);
+        $this->build($this->opponent(), CARD_PILE);
         $this->assertSame(['score' => 3], $this->product($id));
     }
 

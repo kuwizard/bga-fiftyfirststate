@@ -4,11 +4,10 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use Bga\Games\Fiftyfirststate\Managers\Locations;
-use Bga\Games\Fiftyfirststate\Managers\Players;
 use PHPUnit\Framework\TestCase;
 
 /** #25 Concrete Rats: spend a Worker to remove a Wreckage token (WR p.2, `[H12]`). */
-final class WreckRemovalTest extends TestCase
+class WreckRemovalTest extends TestCase
 {
     use PlaysTheGame;
 
@@ -41,7 +40,7 @@ final class WreckRemovalTest extends TestCase
     public function testRemovesATokenFromAnOpponent(): void
     {
         $id = $this->rats();
-        $theirs = $this->build(self::B, CARD_ARENA);
+        $theirs = $this->build($this->opponent(), CARD_ARENA);
         $this->putWreckage($theirs, 0);
 
         $this->activate($id);
@@ -50,7 +49,7 @@ final class WreckRemovalTest extends TestCase
         $this->assertSame([], $this->wrecked($theirs));
         $this->assertStringContainsString('${target}', $lines[0]['log']);
         $this->assertStringContainsString("\${victim_name}'s", $lines[0]['args']['target']['log']);
-        $this->assertSame(self::B, $lines[0]['args']['target']['args']['victim_id']);
+        $this->assertSame($this->opponent(), $lines[0]['args']['target']['args']['victim_id']);
     }
 
     public function testOnlyATokenMayBePicked(): void
@@ -75,8 +74,8 @@ final class WreckRemovalTest extends TestCase
     public function testAPassedOpponentKeepsTheirToken(): void
     {
         $id = $this->rats();
-        $this->putWreckage($this->build(self::B, CARD_ARENA), 0);
-        $this->arranged(fn() => Players::get(self::B)->markAsPassed());
+        $this->putWreckage($this->build($this->opponent(), CARD_ARENA), 0);
+        $this->markOpponentAsPassed();
 
         $this->assertActionRefused(self::A, 'actActivateLocation', ['id' => $id], 'cannot be activated');
     }

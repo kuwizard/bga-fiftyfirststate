@@ -54,7 +54,7 @@ class WreckageMove
     public static function move(
         Player $actor,
         Location $source,
-        Player $owner,
+        int $ownerId,
         Location $from,
         int $fromPosition,
         Location $to,
@@ -62,6 +62,6 @@ class WreckageMove
     {
         $from->unwreck($fromPosition);
         $to->wreck($toPosition);
-        Notifications::wreckageMoved($actor, $source, $owner, $from, $fromPosition, $to, $toPosition);
+        Notifications::wreckageMoved($actor, $source, $ownerId, $from, $fromPosition, $to, $toPosition);
     }
 }

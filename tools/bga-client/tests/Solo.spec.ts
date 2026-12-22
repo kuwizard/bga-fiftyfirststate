@@ -334,6 +334,33 @@ test('the Appalachians rebuild for a point, then attack', async ({ table }) => {
     await expect(tab.game.locator('#discard .location')).toHaveCount(1);
 });
 
+test("the player Wrecks a Type of the Virtual Player's Location", async ({ table }) => {
+    const [a] = await table.create({ players: 1, variant: 'wreckage', seed: 1 });
+    await table.arrange('answerUntil', 'phaseOneLookoutChoose');
+    await table.arrange('toActionPhase', a);
+    const arena = await table.arrange<number>('build', 0, 'arena');
+    const killTeam = await table.arrange<number>('build', a, 'kill_team');
+    await table.arrange('giveGoods', a, { gun: 1 });
+    const tab = await table.open(a);
+    const card = tab.game.locator(`#faction_0 #location_${arena}`);
+    const line = tab.game.locator('#logs .log').filter({ hasText: 'to Wreck the' });
+
+    await tab.click(tab.game.locator(`#location_${killTeam}`));
+    await expect(card.locator('.wreckTarget')).toHaveCount(2);
+    await tab.click(card.locator('.wreckTarget[data-position="1"]'));
+
+    const check = async () => {
+        await expect(card.locator('.wreckageToken')).toHaveCount(1);
+        await expect(line).toHaveCount(1);
+        await expect(line.locator('.playername[style*="color"]').last()).toHaveText('Virtual Player');
+        await expect(line.locator('.locationName b')).toHaveText(['Kill Team', 'Arena']);
+    };
+    await check();
+    await expect(tab.game.locator('.wreckTarget')).toHaveCount(0);
+    await tab.reload();
+    await check();
+});
+
 for (const { score, line, title } of [
     { score: 45, line: 'wins against', title: 'Human' },
     { score: 24, line: 'loses against', title: null },

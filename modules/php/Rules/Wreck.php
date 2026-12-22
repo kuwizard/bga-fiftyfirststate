@@ -8,6 +8,7 @@ use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Models\Location;
 use Bga\Games\Fiftyfirststate\Models\Player;
+use Bga\Games\Fiftyfirststate\Models\VirtualPlayer;
 
 /** What may be Wrecked or have its token taken off, and doing either. */
 class Wreck
@@ -21,7 +22,7 @@ class Wreck
     /**
      * What `$actor` may put a Wreckage token on.
      *
-     * @return array<int, array{owner: Player, location: Location, positions: int[]}> by Location id
+     * @return array<int, array{ownerId: int, location: Location, positions: int[]}> by Location id
      */
     public static function targets(Player $actor, WreckScope $scope): array
     {
@@ -35,7 +36,7 @@ class Wreck
     /**
      * What `$actor` may take a Wreckage token off, in any State (`[H12]`).
      *
-     * @return array<int, array{owner: Player, location: Location, positions: int[]}> by Location id
+     * @return array<int, array{ownerId: int, location: Location, positions: int[]}> by Location id
      */
     public static function removable(Player $actor): array
     {
@@ -83,10 +84,10 @@ class Wreck
      * Moving a token is not Wrecking (WR p.2): only this fires the triggers.
      * `$logged` is false when a later line reports the Wreck along with the rest of the card's effect.
      */
-    public static function apply(Player $actor, Player $owner, Location $location, int $position, bool $logged = true): void
+    public static function apply(Player $actor, int $ownerId, Location $location, int $position, bool $logged = true): void
     {
         $location->wreck($position);
-        Notifications::locationWrecked($actor, $owner, $location, $position, $logged);
+        Notifications::locationWrecked($actor, $ownerId, $location, $position, $logged);
 
         $gained = [];
         foreach ($actor->getAllPassiveLocations() as $passive) {
@@ -98,25 +99,32 @@ class Wreck
     }
 
     /**
-     * Passed opponents are never targets (RB p.11).
+     * Passed opponents are never targets (RB p.11). Solo, the Virtual Player is an opponent like any other (WR p.2),
+     * its id is VIRTUAL_PLAYER_ID.
      *
      * @param \Closure(Location): int[] $positions the icons that qualify on a card
-     * @return array<int, array{owner: Player, location: Location, positions: int[]}> by Location id
+     * @return array<int, array{ownerId: int, location: Location, positions: int[]}> by Location id
      */
     private static function onBoards(Player $actor, WreckScope $scope, \Closure $positions): array
     {
-        $owners = $scope === WreckScope::OPPONENT ? [] : [$actor];
+        $boards = $scope === WreckScope::OPPONENT ? [] : [$actor->getId() => $actor->getBoard()];
         if ($scope !== WreckScope::OWN) {
-            array_push($owners, ...array_values(Players::getAllNonPassed($actor->getId())->toArray()));
+            /** @var Player $opponent */
+            foreach (Players::getAllNonPassed($actor->getId()) as $opponent) {
+                $boards[$opponent->getId()] = $opponent->getBoard();
+            }
+            if (Players::isSolo()) {
+                $boards[VIRTUAL_PLAYER_ID] = VirtualPlayer::getReachableBoard();
+            }
         }
 
         $targets = [];
-        foreach ($owners as $owner) {
+        foreach ($boards as $ownerId => $board) {
             /** @var Location $location */
-            foreach ($owner->getBoard() as $location) {
+            foreach ($board as $location) {
                 $found = $positions($location);
                 if ($found !== []) {
-                    $targets[$location->getId()] = ['owner' => $owner, 'location' => $location, 'positions' => $found];
+                    $targets[$location->getId()] = ['ownerId' => $ownerId, 'location' => $location, 'positions' => $found];
                 }
             }
         }

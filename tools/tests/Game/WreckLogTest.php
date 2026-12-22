@@ -60,7 +60,7 @@ final class WreckLogTest extends TestCase
         $cards = $this->table();
         $wrecked = fn(string $pick): string => $this->line(function () use ($cards, $pick): void {
             [$ownerId, $id, $position] = $cards[$pick];
-            Notifications::locationWrecked(Players::get(self::A), Players::get($ownerId), Locations::get($id), $position);
+            Notifications::locationWrecked(Players::get(self::A), $ownerId, Locations::get($id), $position);
         });
 
         $this->assertSame('{A} Wrecks the gun Type on Gunsmith', $wrecked('own'));
@@ -75,7 +75,7 @@ final class WreckLogTest extends TestCase
         $moved = fn(string $pick): string => $this->line(function () use ($cards, $crew, $to, $pick): void {
             [$ownerId, $id, $position] = $cards[$pick];
             Notifications::wreckageMoved(
-                Players::get(self::A), Locations::get($crew), Players::get($ownerId), Locations::get($id), $position, Locations::get($to), 1,
+                Players::get(self::A), Locations::get($crew), $ownerId, Locations::get($id), $position, Locations::get($to), 1,
             );
         });
 

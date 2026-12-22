@@ -4,12 +4,11 @@ declare(strict_types=1);
 namespace BgaTools\Tests\Game;
 
 use Bga\Games\Fiftyfirststate\Managers\Locations;
-use Bga\Games\Fiftyfirststate\Managers\Players;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** WR p.3–4: Actions that pay, Wreck and then gain (#8, #28, #30–#36, #40–#44, #50). */
-final class WreckActionTest extends TestCase
+class WreckActionTest extends TestCase
 {
     use PlaysTheGame;
 
@@ -50,7 +49,7 @@ final class WreckActionTest extends TestCase
         $this->toActionPhase(self::A);
         $id = $this->build(self::A, $card);
         // Two icons on each side: enough for two activations
-        $targets = ['own' => $this->build(self::A, CARD_GUNSMITH), 'opponent' => $this->build(self::B, CARD_ARENA)];
+        $targets = ['own' => $this->build(self::A, CARD_GUNSMITH), 'opponent' => $this->build($this->opponent(), CARD_ARENA)];
         $this->giveGoods(self::A, array_map(static fn(int $n): int => $n * $activations, $spend));
         $before = $this->goods(self::A);
         $score = $this->score(self::A);
@@ -94,7 +93,7 @@ final class WreckActionTest extends TestCase
         }
         $this->assertSame('confirmTurnEnd', $this->state());
         $this->actAs(self::A, 'actConfirmTurnEnd');
-        $this->assertSame(self::B, $this->active());
+        $this->assertTurnPassedOn();
     }
 
     /** #8: any of the four Resources pays; the card drawn comes after the Wreck. */
@@ -121,17 +120,15 @@ final class WreckActionTest extends TestCase
 
     /** WR p.3, p.4: without a target for every Wreck the Action can't be used. */
     #[DataProvider('withoutATarget')]
-    public function testIsNotOfferedWithoutATarget(string $card, array $goods, ?int $owner): void
+    public function testIsNotOfferedWithoutATarget(string $card, array $goods): void
     {
         $this->startGame(2, WRECKAGE);
         $this->toActionPhase(self::A);
         $id = $this->build(self::A, $card);
         $this->giveGoods(self::A, $goods);
-        if ($owner !== null) {
-            $this->build($owner, CARD_GUNSMITH);
-        }
         if ($card === CARD_DEMOLISION_HUB) {
-            $this->arranged(fn() => Players::get(self::B)->markAsPassed());
+            $this->build($this->opponent(), CARD_GUNSMITH);
+            $this->markOpponentAsPassed();
         }
 
         $this->assertActionRefused(self::A, 'actActivateLocation', ['id' => $id], 'cannot be activated');
@@ -139,9 +136,9 @@ final class WreckActionTest extends TestCase
 
     public static function withoutATarget(): iterable
     {
-        yield 'no opponent card' => [CARD_BURN_PLATOON, ['fuel' => 1], null];
-        yield 'Rick, own only' => [CARD_RICK_THE_MADMAN_DUDE, ['worker' => 1], null];
-        yield 'the only opponent has passed' => [CARD_DEMOLISION_HUB, ['worker' => 1, 'gun' => 1], self::B];
+        yield 'no opponent card' => [CARD_BURN_PLATOON, ['fuel' => 1]];
+        yield 'Rick, own only' => [CARD_RICK_THE_MADMAN_DUDE, ['worker' => 1]];
+        yield 'the only opponent has passed' => [CARD_DEMOLISION_HUB, ['worker' => 1, 'gun' => 1]];
     }
 
     /** The second activation is not offered once the first has used the last target. */
@@ -150,7 +147,7 @@ final class WreckActionTest extends TestCase
         $this->startGame(2, WRECKAGE);
         $this->toActionPhase(self::A);
         $id = $this->build(self::A, CARD_BURN_PLATOON);
-        $theirs = $this->build(self::B, CARD_SCRAP_METAL);
+        $theirs = $this->build($this->opponent(), CARD_SCRAP_METAL);
         $this->giveGoods(self::A, ['fuel' => 2]);
 
         $this->actAs(self::A, 'actActivateLocation', ['id' => $id]);

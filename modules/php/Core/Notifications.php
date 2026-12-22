@@ -719,7 +719,7 @@ class Notifications
             $suffix = $i === 0 ? '' : $i + 1;
             $data["location{$suffix}"] = $location;
             $data["typeIcon{$suffix}"] = self::typeAcon($location, $position);
-            $data["target{$suffix}"] = self::wreckTarget($player, Players::get($ownerId), $location);
+            $data["target{$suffix}"] = self::wreckTarget($player, $ownerId, $location);
         }
 
         $msg = match (true) {
@@ -754,16 +754,24 @@ class Notifications
      *
      * @return array{log: string, args: array<string, mixed>}
      */
-    private static function wreckTarget(Player $actor, Player $owner, Location $location): array
+    private static function wreckTarget(Player $actor, int $ownerId, Location $location): array
     {
         $args = ['location' => $location, 'locationName' => $location->getName(), 'i18n' => ['locationName']];
-        if ($owner->getId() === $actor->getId()) {
+        if ($ownerId === $actor->getId()) {
             return ['log' => '${locationName}', 'args' => $args];
+        }
+
+        $args['victim_id'] = $ownerId;
+        if ($ownerId === VIRTUAL_PLAYER_ID) {
+            $args['victim_name'] = VirtualPlayer::getName();
+            $args['i18n'][] = 'victim_name';
+        } else {
+            $args['victim_name'] = Players::get($ownerId)->getName();
         }
 
         return [
             'log' => unreleased('${victim_name}\'s ${locationName}'),
-            'args' => $args + ['victim_id' => $owner->getId(), 'victim_name' => $owner->getName()],
+            'args' => $args,
         ];
     }
 
@@ -877,17 +885,17 @@ class Notifications
         ]);
     }
 
-    public static function locationWrecked(Player $actor, Player $owner, Location $location, int $position, bool $logged = true): void
+    public static function locationWrecked(Player $actor, int $ownerId, Location $location, int $position, bool $logged = true): void
     {
         $msg = $logged ? unreleased('${player_name} Wrecks the ${typeIcon} Type on ${target}') : '';
         self::notifyAll('locationWrecked', $msg, [
             'player' => $actor,
-            'ownerId' => $owner->getId(),
+            'ownerId' => $ownerId,
             'locationId' => $location->getId(),
             'position' => $position,
             'location' => $location,
             'typeIcon' => self::typeAcon($location, $position),
-            'target' => self::wreckTarget($actor, $owner, $location),
+            'target' => self::wreckTarget($actor, $ownerId, $location),
         ]);
     }
 
@@ -899,7 +907,7 @@ class Notifications
     public static function wreckageMoved(
         Player $player,
         Location $source,
-        Player $owner,
+        int $ownerId,
         Location $from,
         int $fromPosition,
         Location $to,
@@ -914,9 +922,9 @@ class Notifications
             'location2' => $to,
             'typeIcon' => self::typeAcon($from, $fromPosition),
             'typeIcon2' => self::typeAcon($to, $toPosition),
-            'target' => self::wreckTarget($player, $owner, $from),
+            'target' => self::wreckTarget($player, $ownerId, $from),
             // A token only lands in the player's own State
-            'target2' => self::wreckTarget($player, $player, $to),
+            'target2' => self::wreckTarget($player, $player->getId(), $to),
             ...self::fromCard($source),
         ]);
     }

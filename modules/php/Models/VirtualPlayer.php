@@ -94,7 +94,7 @@ class VirtualPlayer
         return in_array($locationId, self::getBoard()->getIds(), true);
     }
 
-    /** What the player may Raze or use as Open Production: nothing once it has passed (RB p.13, p.14) */
+    /** What the player may Raze, use as Open Production or Wreck: nothing once it has passed (RB p.13, p.14) */
     public static function getReachableBoard(): Collection
     {
         return self::isPassed() ? new Collection() : self::getBoard();
