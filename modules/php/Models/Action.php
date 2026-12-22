@@ -57,6 +57,12 @@ class Action extends Location
         return $this->action !== null && !$this->isRuined() && $this->activatedTimes < $this->activationsMax;
     }
 
+    /** Activated this round */
+    public function isUsed(): bool
+    {
+        return $this->activatedTimes > 0;
+    }
+
     public function getBonus(): array
     {
         return $this->action?->getBonus() ?? [];

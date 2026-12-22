@@ -1,8 +1,9 @@
 /*
  * A solo table: the Virtual Player's panel is BGA's own for an automata, and the Lookout brings
- * its cards into its State, live and after F5. In the Action phase it claims the Connections left.
+ * its cards into its State, live and after F5. In the Action phase it claims the Connections left,
+ * then attacks.
  */
-import { expect, test, type PlayerTab } from './fixtures';
+import { expect, test, type PlayerTab, type Table } from './fixtures';
 
 const stateOf = (tab: PlayerTab) => tab.game.locator('#faction_0 .cardsBlock .location');
 /** Without BGA's own box of spectators */
@@ -75,4 +76,83 @@ test('the Virtual Player claims a Connection after the turn and passes after the
     await expect(tab.game.locator('#logs .log').filter({ hasText: 'Virtual Player passes' })).toHaveCount(1);
     await expect(tab.game.locator('.player-board.passed')).toHaveCount(0);
     await expect(score).toHaveText('2');
+});
+
+/** On the Action turn, no Connection left to claim, enough workers for the turns to play */
+async function attacked(table: Table, cards: string[]): Promise<PlayerTab> {
+    const [a] = await table.create({ players: 1, variant: 'new', seed: 1 });
+    await table.arrange('answerUntil', 'phaseThreeAction');
+    await table.arrange('virtualPlayerAttacks');
+    await table.arrange('deckTop', cards);
+    await table.arrange('giveGoods', a, { worker: 2 * cards.length });
+
+    return table.open(a);
+}
+
+/** Two workers for a fuel, and the end of the turn */
+async function playATurn(tab: PlayerTab): Promise<void> {
+    await tab.click(tab.game.locator(`#spendWorkersArea_${tab.playerId}`));
+    await tab.click(tab.game.locator('#generalactions .bgabutton:has(.fuelIcon)'));
+    // Workers left: it asks whether to spend two more
+    if (await tab.button('No').isVisible()) await tab.click('No');
+    await tab.click(END_TURN);
+}
+
+test('the Virtual Player attacks: a miss, then a Location Razed, then it passes', async ({ table }) => {
+    const tab = await attacked(table, ['church', 'scrap_metal', 'school']);
+    const shelter = await table.arrange<number>('build', tab.playerId, 'shelter');
+    await tab.reload();
+    const card = tab.game.locator(`#location_${shelter}`);
+    const log = (text: string) => tab.game.locator('#logs .log').filter({ hasText: text });
+    const attacks = log('Virtual Player attacks with');
+    const razes = log('Virtual Player razes');
+
+    await playATurn(tab);
+    await expect(attacks).toHaveCount(1);
+    await expect(log('The attack is unsuccessful')).toHaveCount(1);
+    await expect(card).not.toHaveClass(/back/);
+
+    await playATurn(tab);
+    await expect(attacks).toHaveCount(2);
+    await expect(card).toHaveClass(/back/);
+    await expect(tab.game.locator('#player_score_0')).toHaveText('2');
+
+    const check = async () => {
+        await expect(attacks.locator('.playername[style*="color"]')).toHaveText(['Virtual Player', 'Virtual Player']);
+        // The newest line is the first
+        await expect(attacks.locator('.locationName b')).toHaveText(['Scrap Metal', 'Church']);
+        await expect(razes.locator('.locationName b')).toHaveText('Shelter');
+        await expect(razes.locator('.playername[style*="color"]')).toHaveCount(2);
+        await expect(razes.locator('.ironIcon')).toHaveCount(1);
+    };
+    await check();
+
+    await playATurn(tab);
+    await expect(attacks).toHaveCount(2);
+    await expect(tab.game.locator('.player-board.passed')).toHaveCount(1);
+    // The last card revealed is on top of the discard pile, live and after F5
+    const top = tab.game.locator('#discard .location');
+    await expect(top).toHaveCount(1);
+    const id = await top.getAttribute('id');
+    await expect(tab.game.locator('#discardHeader .headerValue')).toHaveText(await discardCount(table, tab));
+    await tab.reload();
+    await expect(top).toHaveAttribute('id', id!);
+    await expect(card).toHaveClass(/back/);
+    await check();
+});
+
+const discardCount = async (table: Table, tab: PlayerTab) => String((await table.page(tab.playerId)).gamedatas.discard);
+
+test('a Shield is discarded instead of the Location', async ({ table }) => {
+    const tab = await attacked(table, ['scrap_metal']);
+    const shelter = await table.arrange<number>('build', tab.playerId, 'shelter', false, true);
+    await tab.reload();
+    const card = tab.game.locator(`#location_${shelter}`);
+    await expect(card.locator('.defenceIcon')).toHaveCount(1);
+
+    await playATurn(tab);
+    await expect(card.locator('.defenceIcon')).toHaveCount(0);
+    await expect(card).not.toHaveClass(/back/);
+    await expect(tab.game.locator('#player_score_0')).toHaveText('0');
+    await expect(tab.game.locator('#logs .log').filter({ hasText: 'instead of losing it' }).locator('.locationName b')).toHaveText('Shelter');
 });

@@ -214,6 +214,12 @@ export class Board {
         await slide(this.bga, card, single(`#faction_${player_id} .${factionRow}`), { phantomEnd: true });
         this.updateOverlap();
     }
+    async revealAttackCard({ player_id, location, deckCount }) {
+        await waitForDisappearance('.moving');
+        this.setDeckCount(deckCount);
+        const card = this.addLocation(location, byId('deckBlock'), true);
+        await slide(this.bga, card, getPlayerBoard(this.bga, player_id), { destroy: true });
+    }
     reshuffle({ deckCount, discardCount }) {
         this.setDeckCount(deckCount);
         this.setDiscardCount(discardCount);

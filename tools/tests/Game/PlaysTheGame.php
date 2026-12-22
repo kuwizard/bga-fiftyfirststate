@@ -140,6 +140,12 @@ trait PlaysTheGame
         });
     }
 
+    /** Solo: as if every Connection of the round were taken, so its next turn is an attack. */
+    private function virtualPlayerAttacks(): void
+    {
+        $this->arranged(fn() => Globals::setVpMode(VP_MODE_RAZE));
+    }
+
     private function putWreckage(int $locationId, int $position): void
     {
         $this->arranged(fn() => Locations::get($locationId)->wreck($position));

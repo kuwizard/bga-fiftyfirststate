@@ -2,8 +2,10 @@
 
 namespace Bga\Games\Fiftyfirststate\Rules;
 
+use Bga\Games\Fiftyfirststate\Core\Notifications;
 use Bga\Games\Fiftyfirststate\Core\Stack;
 use Bga\Games\Fiftyfirststate\Game;
+use Bga\Games\Fiftyfirststate\Helpers\ResourcesHelper;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
 use Bga\Games\Fiftyfirststate\Models\Location;
@@ -64,6 +66,20 @@ class LocationRules
             'bonus' => $location->getSpoils(),
             'postActions' => ['type' => LOCATION_ACTION_RAZE_OTHER, 'id' => $location->getId()],
         ]);
+    }
+
+    /** What Razing a Location in a State does to its owner: the Goods of the Deal field, and Ruins (RB p.10) */
+    public static function giveDealAndRuin(Location $location, Player $owner): void
+    {
+        $resourcesChanged = ResourcesHelper::increaseResourcesAfterAction($owner, $location->getDeals());
+        if (in_array(RESOURCE_CARD, $location->getDeals())) {
+            // Victim got a card: show it to them, otherwise it is invisible until reload
+            Notifications::locationsDrawn($owner);
+            Notifications::deckChanged();
+        }
+        Notifications::resourcesChanged($owner, $owner->getResourcesWithNames($resourcesChanged));
+        $location->ruin();
+        Locations::resetActivatedTimes([$location->getId()]);
     }
 
     public static function razeBuildDealCommon(

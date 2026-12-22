@@ -277,6 +277,14 @@ export class Board {
         this.updateOverlap();
     }
 
+    /** From the deck to the Virtual Player's panel. The next notification, the result, waits for it */
+    async revealAttackCard({ player_id, location, deckCount }: FsVirtualPlayerAttacksArgs): Promise<void> {
+        await waitForDisappearance('.moving');
+        this.setDeckCount(deckCount);
+        const card = this.addLocation(location, byId('deckBlock'), true);
+        await slide(this.bga, card, getPlayerBoard(this.bga, player_id), { destroy: true });
+    }
+
     reshuffle({ deckCount, discardCount }: FsLocationsReshuffleArgs): void {
         this.setDeckCount(deckCount);
         this.setDiscardCount(discardCount);

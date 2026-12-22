@@ -147,6 +147,8 @@ computer are left alone: each has its own clone, log and schema prefix.
 - `Game/SoloSetupTest`: a 1-player table and the Virtual Player's start, and that 2–4 players have none.
 - `Game/SoloLookoutTest`: the solo Lookout step by step, and with too few cards left.
 - `Game/SoloTurnTest`: the solo Action phase: who plays when, the Connections the Virtual Player claims, and passes.
+- `Game/SoloAttackTest`: the Virtual Player's attacks: a Raze, a miss, a Shield, how many, and when they stop.
+- `Game/VirtualAttackTest`: which Location an attack hits, tie-break by tie-break, on made-up cards.
 - `Game/DriverTest`: the driver's own arrangers and shortcuts.
 - `Game/HiddenHandTest`: who is shown whose hand, and that the payload check catches a leak.
 - `Game/OfferedChoiceTest`: an action sent an id the player was not offered is refused.

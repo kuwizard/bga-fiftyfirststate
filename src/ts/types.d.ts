@@ -482,6 +482,38 @@ interface FsVirtualPlayerClaimsConnectionArgs extends FsPlayerNotifArgs {
     score: number;
 }
 
+interface FsVirtualPlayerAttacksArgs extends FsPlayerNotifArgs {
+    /** The attack card */
+    location: FsLocation;
+    locationName: string;
+    attempt: number;
+    maxAttempts: number;
+    deckCount: number;
+}
+
+interface FsVirtualPlayerRazesArgs extends FsPlayerNotifArgs, FsVictimNotifArgs {
+    location: FsLocation;
+    locationName: string;
+    resourcesList: FsResourceName[];
+    /** The owner's bonus */
+    resourcesList2: FsResourceName[];
+    /** The Virtual Player's new total */
+    score: number;
+}
+
+interface FsShieldDiscardedArgs extends FsResourcesLocationChangedArgs {
+    location: FsLocation;
+    locationName: string;
+    spendList: FsResourceName[];
+}
+
+interface FsVirtualPlayerDiscardsPileArgs {
+    player_id: number;
+    /** The card that ends up on top */
+    location: FsLocation;
+    newDiscardCount: number;
+}
+
 interface FsConnectionPlayedArgs extends FsPlayerNotifArgs {
     id: number;
     spendList: FsResourceName[];
@@ -615,6 +647,10 @@ interface FsNotifications {
     locationRuined: FsLocationRuinedArgs;
     connectionTaken: FsConnectionTakenArgs;
     virtualPlayerClaimsConnection: FsVirtualPlayerClaimsConnectionArgs;
+    virtualPlayerAttacks: FsVirtualPlayerAttacksArgs;
+    virtualPlayerRazes: FsVirtualPlayerRazesArgs;
+    shieldDiscarded: FsShieldDiscardedArgs;
+    virtualPlayerDiscardsPile: FsVirtualPlayerDiscardsPileArgs;
     connectionPlayed: FsConnectionPlayedArgs;
     connectionDiscarded: FsConnectionDiscardedArgs;
     newConnections: FsNewConnectionsArgs;

@@ -83,9 +83,12 @@ final class SoloTurnTest extends TestCase
         $this->takeATurn();
         $this->assertCount(0, $this->available());
         $this->assertSame(VP_MODE_CONNECTIONS, $this->mode());
+        // Then it attacks: with a card that matches none of the Quarries
+        $this->deckTop([CARD_CHURCH]);
         $sent = $this->takeATurn();
 
         $this->assertSame([], $this->ofType($sent, 'virtualPlayerClaimsConnection'));
+        $this->assertCount(1, $this->ofType($sent, 'virtualPlayerAttacks'));
         $this->assertSame(VP_MODE_RAZE, $this->mode());
         $this->assertSame(4, $this->virtualPlayer()['score']);
         $this->assertFalse($this->virtualPlayer()['passed']);

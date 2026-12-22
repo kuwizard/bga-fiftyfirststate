@@ -188,15 +188,7 @@ class ResourceSourceRules
                     break;
                 case LOCATION_ACTION_RAZE_OTHER:
                     $owner = Players::getOwner($location->getId());
-                    $ownerResourcesChanged = ResourcesHelper::increaseResourcesAfterAction($owner, $location->getDeals());
-                    if (in_array(RESOURCE_CARD, $location->getDeals())) {
-                        // Victim got a card: show it to them, otherwise it is invisible until reload
-                        Notifications::locationsDrawn($owner);
-                        Notifications::deckChanged();
-                    }
-                    Notifications::resourcesChanged($owner, $owner->getResourcesWithNames($ownerResourcesChanged));
-                    $location->ruin();
-                    Locations::resetActivatedTimes([$location->getId()]);
+                    LocationRules::giveDealAndRuin($location, $owner);
                     $gotNewLocations = in_array(RESOURCE_CARD, $location->getSpoils());
                     Notifications::locationRuined($owner, $location, $player, $location->getDefenceValue());
                     Stats::incPlayer($player, STAT_LOCATIONS_RAZED_OPPONENTS);

@@ -202,6 +202,23 @@ export class Game {
         this.panels.setScore(args.player_id, args.score);
     }
 
+    notif_virtualPlayerAttacks(args: FsNotifications['virtualPlayerAttacks']): Promise<void> {
+        return this.board.revealAttackCard(args);
+    }
+
+    notif_virtualPlayerRazes(args: FsNotifications['virtualPlayerRazes']): void {
+        this.factions.ruin(args.location.id);
+        this.panels.setScore(args.player_id, args.score);
+    }
+
+    notif_shieldDiscarded(args: FsNotifications['shieldDiscarded']): void {
+        this.factions.removeResourceFromLocation(args);
+    }
+
+    notif_virtualPlayerDiscardsPile(args: FsNotifications['virtualPlayerDiscardsPile']): Promise<void> {
+        return this.board.moveToDiscard(args.location, args.newDiscardCount, args.player_id);
+    }
+
     notif_connectionPlayed(args: FsNotifications['connectionPlayed']): void {
         this.board.removeConnection(args.id);
     }

@@ -151,6 +151,75 @@ class Notifications
         ]);
     }
 
+    public static function virtualPlayerAttacks(Location $attackCard, int $attempt, int $maxAttempts): void
+    {
+        $msg = clienttranslate('${player_name} attacks with ${locationName} (attempt ${attempt} of ${maxAttempts})');
+        self::notifyAll('virtualPlayerAttacks', $msg, [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'player_name' => VirtualPlayer::getName(),
+            'location' => $attackCard,
+            'attempt' => $attempt,
+            'maxAttempts' => $maxAttempts,
+            'deckCount' => Locations::countInLocation(LOCATION_DECK),
+            'i18n' => ['player_name', 'locationName'],
+        ]);
+    }
+
+    public static function virtualPlayerMisses(Player $player): void
+    {
+        self::message(clienttranslate('The attack is unsuccessful: ${player_name} has no Location with a matching Type'), [
+            'player' => $player,
+        ]);
+    }
+
+    public static function attackTargetPickedAtRandom(Location $target): void
+    {
+        self::message(clienttranslate('Several Locations are tied as the target: ${locationName} is picked at random'), [
+            'location' => $target,
+            'i18n' => ['locationName'],
+        ]);
+    }
+
+    public static function virtualPlayerRazes(Player $owner, Location $location, int $points): void
+    {
+        $msg = clienttranslate(
+            '${player_name} razes ${locationName} and gets ${resourcesList}. ${victim_name} gets ${resourcesList2} as a bonus'
+        );
+        self::notifyAll('virtualPlayerRazes', $msg, [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'player_name' => VirtualPlayer::getName(),
+            'victim' => $owner,
+            'location' => $location,
+            'resourcesList' => ResourcesHelper::getResourceNames(array_fill(0, $points, RESOURCE_VP)),
+            'resourcesList2' => ResourcesHelper::getResourceNames($location->getDeals()),
+            'score' => VirtualPlayer::getScore(),
+            'i18n' => ['player_name', 'locationName'],
+        ]);
+    }
+
+    public static function shieldStopsVirtualPlayer(Player $owner, Location $location): void
+    {
+        $shield = ResourcesHelper::getResourceName(RESOURCE_DEFENCE);
+        self::notifyAll('shieldDiscarded', clienttranslate('${player_name} discards ${spendList} from ${locationName} instead of losing it'), [
+            'player' => $owner,
+            'location' => $location,
+            'locationId' => $location->getId(),
+            'resourceName' => $shield,
+            'spendList' => [$shield],
+            'i18n' => ['locationName'],
+        ]);
+    }
+
+    /** @param Location $top the last card revealed, now on top of the discard pile */
+    public static function virtualPlayerDiscardsPile(Location $top): void
+    {
+        self::notifyAll('virtualPlayerDiscardsPile', '', [
+            'player_id' => VIRTUAL_PLAYER_ID,
+            'location' => $top,
+            'newDiscardCount' => Locations::countInLocation(LOCATION_DISCARD),
+        ]);
+    }
+
     /** The client's `playerPassed`, as for a player */
     public static function virtualPlayerPassed(): void
     {

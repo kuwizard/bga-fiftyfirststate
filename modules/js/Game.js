@@ -168,6 +168,19 @@ export class Game {
         this.board.takeConnection(args);
         this.panels.setScore(args.player_id, args.score);
     }
+    notif_virtualPlayerAttacks(args) {
+        return this.board.revealAttackCard(args);
+    }
+    notif_virtualPlayerRazes(args) {
+        this.factions.ruin(args.location.id);
+        this.panels.setScore(args.player_id, args.score);
+    }
+    notif_shieldDiscarded(args) {
+        this.factions.removeResourceFromLocation(args);
+    }
+    notif_virtualPlayerDiscardsPile(args) {
+        return this.board.moveToDiscard(args.location, args.newDiscardCount, args.player_id);
+    }
     notif_connectionPlayed(args) {
         this.board.removeConnection(args.id);
     }

@@ -4,11 +4,14 @@ namespace Bga\Games\Fiftyfirststate\Models;
 
 use Bga\Games\Fiftyfirststate\Core\Globals;
 use Bga\Games\Fiftyfirststate\Core\Notifications;
+use Bga\Games\Fiftyfirststate\Core\Stats;
 use Bga\Games\Fiftyfirststate\Helpers\Collection;
 use Bga\Games\Fiftyfirststate\Helpers\GameOptions;
 use Bga\Games\Fiftyfirststate\Managers\Connections;
 use Bga\Games\Fiftyfirststate\Managers\Locations;
 use Bga\Games\Fiftyfirststate\Managers\Players;
+use Bga\Games\Fiftyfirststate\Rules\LocationRules;
+use Bga\Games\Fiftyfirststate\Rules\VirtualAttack;
 
 /**
  * The solo opponent (RB p.13). Not a BGA player: it has no row in `player`, its Locations lie on the
@@ -21,6 +24,9 @@ class VirtualPlayer
 
     /** RB p.13 */
     private const CONNECTION_VP = 2;
+
+    /** RB p.13 */
+    private const RAZE_VP = 2;
 
     private const PILES = [
         'attack' => LOCATION_VP_ATTACK,
@@ -107,11 +113,79 @@ class VirtualPlayer
             }
             Globals::setVpMode(VP_MODE_RAZE);
         }
-        // TODO S1 commit 5: the attack. Until then its turn does nothing
+        // Either way it passes on the turn after its last attack
+        if (Globals::isVpSuccess() || Globals::getVpAttempts() >= self::getMaxAttempts()) {
+            self::pass();
+            return;
+        }
+        self::attack();
+    }
+
+    /** RB p.13, and p.15 for the Mutants */
+    private static function getMaxAttempts(): int
+    {
+        return GameOptions::getSoloOpponent() === SOLO_MUTANTS ? 5 : 3;
+    }
+
+    private static function attack(): void
+    {
+        $attempt = Globals::getVpAttempts() + 1;
+        $attackCard = Locations::pickOneForLocation(LOCATION_DECK, LOCATION_VP_ATTACK, $attempt);
+        // The deck and the discard pile have both run out: it has nothing to attack with
+        if ($attackCard === null) {
+            self::pass();
+            return;
+        }
+        Globals::setVpAttempts($attempt);
+        Notifications::virtualPlayerAttacks($attackCard, $attempt, self::getMaxAttempts());
+
+        $player = Players::getActive();
+        $targets = VirtualAttack::findTargets($attackCard, $player->getBoard()->toArray());
+        if ($targets === []) {
+            Notifications::virtualPlayerMisses($player);
+            return;
+        }
+        Globals::setVpSuccess(true);
+        // Tie-break 7, `[H18]`
+        $target = $targets[bga_rand(0, count($targets) - 1)];
+        if (count($targets) > 1) {
+            Notifications::attackTargetPickedAtRandom($target);
+        }
+        if ($target->isDefended()) {
+            Locations::removeDefence($target->getId());
+            Notifications::shieldStopsVirtualPlayer($player, $target);
+            return;
+        }
+        self::raze($target, $player);
+    }
+
+    private static function raze(Location $location, Player $owner): void
+    {
+        LocationRules::giveDealAndRuin($location, $owner);
+        Globals::incVpScore(self::RAZE_VP);
+        Notifications::virtualPlayerRazes($owner, $location, self::RAZE_VP);
+        Stats::incPlayer($owner, STAT_PLAYER_VICTIM_OF_RAZE);
+        // A Deal of points may have brought the player to the end of the game
+        if (Globals::getLastRoundNotify()) {
+            Globals::setLastRoundNotify(false);
+            Notifications::lastRound($owner);
+        }
+    }
+
+    private static function discardAttackPile(): void
+    {
+        // In the order they were revealed, so the last one ends up on top
+        $ids = array_values(Locations::getInLocation(LOCATION_VP_ATTACK, null, 'location_state')->getIds());
+        if ($ids === []) {
+            return;
+        }
+        Locations::discard($ids);
+        Notifications::virtualPlayerDiscardsPile(Locations::get(end($ids)));
     }
 
     private static function pass(): void
     {
+        self::discardAttackPile();
         Globals::setVpMode(VP_MODE_PASS);
         Globals::setVpPassed(true);
         Notifications::virtualPlayerPassed();
