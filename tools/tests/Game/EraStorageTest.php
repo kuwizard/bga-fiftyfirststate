@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** Card faces; RB p.8–9, p.11, p.19: storage, and Develop in either direction with typeless cards. */
-final class EraStorageTest extends TestCase
+class EraStorageTest extends TestCase
 {
     use PlaysTheGame;
 

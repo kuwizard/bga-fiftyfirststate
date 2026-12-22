@@ -261,6 +261,16 @@ class Notifications
         ]);
     }
 
+    public static function printedShieldStopsVirtualPlayer(Player $owner, Location $location): void
+    {
+        self::message(clienttranslate('${player_name} keeps ${locationName}: its printed ${spendList} stops the attack and is not discarded'), [
+            'player' => $owner,
+            'location' => $location,
+            'spendList' => [ResourcesHelper::getResourceName(RESOURCE_DEFENCE)],
+            'i18n' => ['locationName'],
+        ]);
+    }
+
     /** @param Location $top the last card revealed, now on top of the discard pile */
     public static function virtualPlayerDiscardsPile(Location $top): void
     {

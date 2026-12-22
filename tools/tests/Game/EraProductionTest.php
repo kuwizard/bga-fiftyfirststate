@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** Card faces; RB p.7, p.9–10: Production is immediate on Build, repeats in Phase 2, and may be Open. */
-final class EraProductionTest extends TestCase
+class EraProductionTest extends TestCase
 {
     use PlaysTheGame;
 

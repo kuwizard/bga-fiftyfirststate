@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** RB p.8–10 and p.19; each New Era card's printed passive ability gives exactly one depicted Good. */
-final class EraPassiveTest extends TestCase
+class EraPassiveTest extends TestCase
 {
     use PlaysTheGame;
 
@@ -97,7 +97,7 @@ final class EraPassiveTest extends TestCase
             "{$card}: cards after {$locationAction}",
         );
         $this->assertContains($passiveId, $this->board(self::A));
-        $this->assertSame(self::B, $this->active());
+        $this->assertTurnPassedOn();
 
         match ($locationAction) {
             LOCATION_ACTION_DEAL => $this->assertContains($targetId, $this->deals(self::A)),

@@ -24,6 +24,11 @@ class HiddenForge extends Production
         ];
     }
 
+    public function hasPrintedShield(): bool
+    {
+        return true;
+    }
+
     public function getFullData(): array
     {
         return [...parent::getFullData(), 'isDefended' => false];

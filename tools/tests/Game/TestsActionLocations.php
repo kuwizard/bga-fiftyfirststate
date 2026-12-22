@@ -10,7 +10,7 @@ use BgaTools\Harness\Db;
 /** Shared arrangements and assertions for the Base Action card tests. */
 trait TestsActionLocations
 {
-    private const BASIC_RESOURCE_CHOICES = ['fuel', 'gun', 'iron', 'brick', 'ammo'];
+    protected const BASIC_RESOURCE_CHOICES = ['fuel', 'gun', 'iron', 'brick', 'ammo'];
 
     public static function basicResourceChoices(): iterable
     {
@@ -30,7 +30,7 @@ trait TestsActionLocations
      * @param array<string, int> $spend one activation
      * @param array<string, int> $gain one activation; `card` counts drawn Locations
      */
-    private function assertSimpleAction(
+    protected function assertSimpleAction(
         string $card,
         array $spend,
         array $gain,
@@ -71,7 +71,7 @@ trait TestsActionLocations
     }
 
     /** RB p.6: Ammo may replace any of the four basic Resources when paying for an Action. */
-    private function assertAnyBasicResourceAction(
+    protected function assertAnyBasicResourceAction(
         string $card,
         array $otherSpend,
         array $gain,
@@ -139,7 +139,7 @@ trait TestsActionLocations
      * @param array<string, int> $gained total across all activations; `card` counts drawn Locations
      * @param list<string> $markers Goods shown on the used Action, in printed order
      */
-    private function assertActionOutcome(
+    protected function assertActionOutcome(
         int $id,
         array $beforeGoods,
         int $beforeScore,
@@ -168,7 +168,7 @@ trait TestsActionLocations
     }
 
     /** Confirms if asked, passes the other players, then checks the once/twice-per-round limit. */
-    private function completeActionAndCheckLimit(int $id, int $activations, array $otherPlayers = []): void
+    protected function completeActionAndCheckLimit(int $id, int $activations, array $otherPlayers = []): void
     {
         $this->assertSame($activations, $this->activatedTimes($id));
         if ($this->state() === 'confirmTurnEnd') {
@@ -190,7 +190,7 @@ trait TestsActionLocations
         $this->actAs(self::A, 'actActivateLocation', ['id' => $id]);
     }
 
-    private function activatedTimes(int $id): int
+    protected function activatedTimes(int $id): int
     {
         return (int) $this->h->read(
             fn() => Db::value("SELECT activated_times FROM locations WHERE location_id = {$id}")
@@ -198,7 +198,7 @@ trait TestsActionLocations
     }
 
     /** @param array<string, int> $goods */
-    private function scaleGoods(array $goods, int $times): array
+    protected function scaleGoods(array $goods, int $times): array
     {
         return array_map(static fn(int $amount): int => $amount * $times, $goods);
     }
@@ -207,7 +207,7 @@ trait TestsActionLocations
      * @param array<string, int> $requirements
      * @return list<string>
      */
-    private function activationMarkers(array $requirements, int $times): array
+    protected function activationMarkers(array $requirements, int $times): array
     {
         $markers = [];
         for ($activation = 0; $activation < $times; $activation++) {

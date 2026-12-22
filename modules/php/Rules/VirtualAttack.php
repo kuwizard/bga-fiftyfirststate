@@ -63,10 +63,16 @@ class VirtualAttack
         return null;
     }
 
-    // TODO S1 commit 11: a Location with no Type matches every attack card (WR p.3)
+    /** `[H21]`: a card with no Type matches every Type of the other one (RB p.9, p.19; WR p.3) */
     private static function countMatches(Location $attackCard, Location $location): int
     {
-        return count(array_diff(array_intersect($location->getIcons(), $attackCard->getIcons()), [ICON_VOID]));
+        $attackTypes = array_diff($attackCard->getIcons(), [ICON_VOID]);
+        $types = array_diff($location->getIcons(), [ICON_VOID]);
+        if ($types === [] || $attackTypes === []) {
+            return max(1, count($types), count($attackTypes));
+        }
+
+        return count(array_intersect($types, $attackTypes));
     }
 
     /** Tie-breaks 2 to 5: unused Actions, used Actions, Features, Productions (`[H17]`) */

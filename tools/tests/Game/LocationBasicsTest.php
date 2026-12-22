@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** RB p.7–10: every Location can be Built, made into a Deal, or Razed from hand for its Distance. */
-final class LocationBasicsTest extends TestCase
+class LocationBasicsTest extends TestCase
 {
     use PlaysTheGame;
 
@@ -69,7 +69,7 @@ final class LocationBasicsTest extends TestCase
         $this->assertSame($score + $scoreGain, $this->score(self::A));
         $this->assertNotContains($id, $this->hand(self::A));
         $this->assertSame('phaseThreeAction', $this->state());
-        $this->assertSame(self::B, $this->active());
+        $this->assertTurnPassedOn();
 
         if ($action === 'actLocationBuild') {
             // RB p.8: Production top row, Feature middle row, Action bottom row; p.9: immediate gains

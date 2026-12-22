@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** RB p.8–9: Develop replaces a Location for 1 Brick or Development token and awards 1 VP. */
-final class DevelopTest extends TestCase
+class DevelopTest extends TestCase
 {
     use PlaysTheGame;
 

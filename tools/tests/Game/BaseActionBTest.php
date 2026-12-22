@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** RB p.9–10: the remaining Base Actions, including Deals and stealing. */
-final class BaseActionBTest extends TestCase
+class BaseActionBTest extends TestCase
 {
     use PlaysTheGame;
     use TestsActionLocations;

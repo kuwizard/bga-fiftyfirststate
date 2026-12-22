@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** RB p.7, p.9–10: Production is immediate on Build, repeats in Phase 2, and may be Open. */
-final class BaseProductionTest extends TestCase
+class BaseProductionTest extends TestCase
 {
     use PlaysTheGame;
 

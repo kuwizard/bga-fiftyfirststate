@@ -28,6 +28,21 @@ final class VirtualAttackTest extends TestCase
         }
     }
 
+    /** `[H21]`, the other way round. */
+    public function testAnAttackCardWithNoTypeMatchesEveryLocation(): void
+    {
+        new Harness(dirname(__DIR__, 3), 'Bga\\Games\\Fiftyfirststate');
+        $two = self::card(Feature::class, [ICON_IRON, ICON_GUN]);
+        $state = [
+            self::card(Action::class, [ICON_FUEL], 3),
+            $two,
+            self::card(Action::class, [ICON_VOID], 3),
+            self::card(Action::class, [ICON_IRON, ICON_GUN], 3, params: ['is_ruined' => 1]),
+        ];
+
+        $this->assertSame([$two], VirtualAttack::findTargets(self::card(Feature::class, [ICON_VOID]), $state));
+    }
+
     /** @return iterable<string, array{array<string, Location>, list<string>}> the State, and which of it is hit */
     private static function attacks(): iterable
     {
@@ -35,9 +50,18 @@ final class VirtualAttackTest extends TestCase
 
         yield 'an empty State' => [[], []];
         yield 'no matching Type' => [['iron' => $card(Action::class, [ICON_IRON])], []];
-        yield 'no Type is not a Type' => [['void' => $card(Action::class, [ICON_VOID])], []];
+        // `[H21]`: as many matches as the attack card has Types
+        yield 'no Type matches every Type' => [
+            ['void' => $card(Production::class, [ICON_VOID], 0), 'one' => $card(Action::class, [ICON_FUEL, ICON_IRON], 3)],
+            ['void'],
+        ];
+        yield 'no Type is tied with a full match, so the Distance decides' => [
+            ['void' => $card(Feature::class, [ICON_VOID], 1), 'two' => $card(Feature::class, [ICON_FUEL, ICON_GUN], 2)],
+            ['two'],
+        ];
         yield 'Ruins are not a target' => [['ruins' => $card(Action::class, [ICON_FUEL], params: ['is_ruined' => 1])], []];
-        yield 'a wrecked Type does not match' => [['wrecked' => $card(Action::class, [ICON_FUEL], params: ['wrecked_icons' => 1])], []];
+        yield 'a wrecked Type does not match' => [['wrecked' => $card(Action::class, [ICON_FUEL, ICON_IRON], params: ['wrecked_icons' => 1])], []];
+        yield 'every Type wrecked is no Type' => [['wrecked' => $card(Action::class, [ICON_IRON], params: ['wrecked_icons' => 1])], ['wrecked']];
         yield 'one Type is enough' => [
             ['match' => $card(Production::class, [ICON_IRON, ICON_GUN]), 'other' => $card(Action::class, [ICON_IRON], 3)],
             ['match'],

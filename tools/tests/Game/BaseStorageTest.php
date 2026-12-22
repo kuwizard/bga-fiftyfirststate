@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** RB p.9, p.11: Goods placed or stored on a Storage Location survive Cleanup; other Goods do not. */
-final class BaseStorageTest extends TestCase
+class BaseStorageTest extends TestCase
 {
     use PlaysTheGame;
 

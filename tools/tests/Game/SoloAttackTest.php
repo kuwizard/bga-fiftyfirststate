@@ -127,6 +127,46 @@ final class SoloAttackTest extends TestCase
         $this->assertTrue($this->virtualPlayer()['passed']);
     }
 
+    /** `[H20]`, RB p.19: its [shield] is printed and stays, "but the attack is considered successful". */
+    public function testThePrintedShieldOfHiddenForgeStopsEveryAttack(): void
+    {
+        $this->solo();
+        $forge = $this->build(self::A, CARD_HIDDEN_FORGE);
+        $this->deckTop([CARD_GUNSMITH]);
+        $sent = $this->endTurn();
+
+        $this->assertFalse($this->isRuined($forge));
+        $this->assertSame(0, $this->virtualPlayer()['score']);
+        $this->assertSame([], $this->ofType($sent, 'shieldDiscarded'));
+        $this->assertSame([], $this->ofType($sent, 'virtualPlayerRazes'));
+        $lines = array_values(array_filter($this->ofType($sent, 'message'), static fn(array $n): bool => str_contains($n['log'], 'printed')));
+        $this->assertCount(1, $lines);
+        $this->assertSame(['defence'], $lines[0]['args']['spendList']);
+        $this->assertContains('location', $lines[0]['args']['preserve']);
+
+        $this->endTurn();
+        $this->assertTrue($this->virtualPlayer()['passed']);
+    }
+
+    /** RB p.19: "When resolving the Virtual Player's attack (in Solo games), all cards match these cards' types." */
+    #[DataProvider('typelessCards')]
+    public function testACardWithNoTypeIsHitByAnyAttack(string $typeless): void
+    {
+        $this->solo();
+        $id = $this->build(self::A, $typeless);
+        $this->deckTop([CARD_CHURCH]);
+        $this->endTurn();
+
+        $this->assertTrue($this->isRuined($id));
+        $this->assertSame(2, $this->virtualPlayer()['score']);
+    }
+
+    public static function typelessCards(): iterable
+    {
+        yield 'Radioactive Colony' => [CARD_RADIOACTIVE_COLONY];
+        yield 'Foundation' => [CARD_FOUNDATION];
+    }
+
     /** "once you pass, you cannot be attacked anymore": the pile goes, and the next round starts from no attempts. */
     public function testThePlayersPassEndsTheAttacks(): void
     {

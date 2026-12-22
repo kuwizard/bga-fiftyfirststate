@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** RB p.11 and p.18 FAQ: taking and playing a Connection are Actions on two separate turns. */
-final class ConnectionTest extends TestCase
+class ConnectionTest extends TestCase
 {
     use PlaysTheGame;
 
@@ -89,7 +89,7 @@ final class ConnectionTest extends TestCase
         $this->assertSame($afterTaking, $this->goods(self::A));
 
         $this->actAs(self::A, 'actConfirmTurnEnd');
-        $this->actAs(self::B, 'actActionPass');
+        $this->otherPlayerPasses();
         $this->assertSame(self::A, $this->active());
         $this->assertContains($id, $this->h->loadPage(self::A)['args']['_private']['connectionsToPlay']);
 

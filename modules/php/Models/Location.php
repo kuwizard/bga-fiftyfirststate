@@ -248,6 +248,12 @@ class Location implements \JsonSerializable
         return $this->isDefended;
     }
 
+    /** Not a token: it can't be discarded */
+    public function hasPrintedShield(): bool
+    {
+        return false;
+    }
+
     public function ruin()
     {
         $this->isRuined = true;

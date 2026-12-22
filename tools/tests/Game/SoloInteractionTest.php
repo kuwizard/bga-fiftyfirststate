@@ -132,6 +132,62 @@ final class SoloInteractionTest extends TestCase
         $this->assertTrue($this->h->read(fn(): bool => Locations::get($id)->isActivatable()));
     }
 
+    /**
+     * The cards that pay for a Raze (New Era) pay for this one as well.
+     *
+     * @param array<string, int> $goods the 2 workers of Archive included
+     */
+    #[DataProvider('razeRewards')]
+    public function testRazingItsLocationTriggersThePlayersCards(string $card, array $goods, int $points, int $cards): void
+    {
+        $this->solo();
+        $this->build(self::A, $card);
+        $id = $this->build(VIRTUAL_PLAYER_ID, CARD_ARCHIVE);
+        $this->giveGoods(self::A, ['arrowRed' => 5]);
+        $hand = count($this->hand(self::A));
+        $this->actAs(self::A, 'actUseOtherPlayerLocation', ['id' => $id]);
+
+        $this->assertEquals($goods, array_filter($this->goods(self::A)));
+        $this->assertSame($points, $this->score(self::A));
+        $this->assertCount($hand + $cards, $this->hand(self::A));
+    }
+
+    public static function razeRewards(): iterable
+    {
+        yield 'Hunters' => [CARD_HUNTERS, ['worker' => 3], 0, 0];
+        yield "Mesmerizers' Dwelling" => [CARD_MESMERIZERS_DWELLING, ['worker' => 2], 1, 0];
+        yield 'Rifle' => [CARD_RIFLE, ['worker' => 2], 0, 1];
+        yield 'Truck' => [CARD_TRUCK, ['worker' => 2, 'ammo' => 1], 0, 0];
+        yield 'Bus Station, for Deals only' => [CARD_BUS_STATION, ['worker' => 2], 0, 0];
+    }
+
+    /** RB p.10 adds 1 for a [shield]; Hidden Forge has it printed. */
+    public function testItsHiddenForgeCostsOneMore(): void
+    {
+        $this->solo();
+        $id = $this->build(VIRTUAL_PLAYER_ID, CARD_HIDDEN_FORGE);
+        $this->giveGoods(self::A, ['arrowRed' => 3]);
+        $this->assertNotContains($id, $this->offered());
+        $this->giveGoods(self::A, ['arrowRed' => 1]);
+        $this->actAs(self::A, 'actUseOtherPlayerLocation', ['id' => $id]);
+
+        $this->assertNotContains($id, $this->board(VIRTUAL_PLAYER_ID));
+        $this->assertSame(['worker' => 2], array_filter($this->goods(self::A)));
+    }
+
+    /** RB p.11: "on one of your Locations" */
+    public function testAShieldIsNotPlacedOnItsLocations(): void
+    {
+        $this->solo();
+        $own = $this->build(self::A, CARD_SHELTER);
+        $its = $this->build(VIRTUAL_PLAYER_ID, CARD_CHURCH);
+        $this->giveGoods(self::A, ['defence' => 1]);
+        $this->actAs(self::A, 'actEnablePlaceDefenceState');
+
+        $this->assertSame([$own], array_keys($this->h->loadPage(self::A)['args']['locations']));
+        $this->assertActionRefused(self::A, 'actPlaceDefence', ['id' => $its], 'Cannot place a defence token');
+    }
+
     /** RB p.14: after it passes "she can no longer interact with the Virtual Player". */
     public function testNothingOnceItHasPassed(): void
     {

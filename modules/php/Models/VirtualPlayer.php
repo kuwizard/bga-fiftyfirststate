@@ -279,6 +279,11 @@ class VirtualPlayer
         if (count($targets) > 1) {
             Notifications::attackTargetPickedAtRandom($target);
         }
+        // `[H20]`
+        if ($target->hasPrintedShield()) {
+            Notifications::printedShieldStopsVirtualPlayer($player, $target);
+            return;
+        }
         if ($target->isDefended()) {
             Locations::removeDefence($target->getId());
             Notifications::shieldStopsVirtualPlayer($player, $target);

@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** RB p.9: a Feature's Building Bonus applies once on Build, including the card's own Type icon. */
-final class BaseFeatureTest extends TestCase
+class BaseFeatureTest extends TestCase
 {
     use PlaysTheGame;
 

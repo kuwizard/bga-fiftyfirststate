@@ -151,6 +151,8 @@ computer are left alone: each has its own clone, log and schema prefix.
 - `Game/SoloInteractionTest`: the player Razes the Virtual Player's Locations and uses its Open Production, until it passes.
 - `Game/SoloVariantsTest`: the Merchants' attacks on Deals and the Appalachians' Rebuilds.
 - `Game/SoloEndTest`: what ends a solo game, the final scores, a win, a loss and the achievement titles.
+- `Game/Solo/*`: the card tests of the same names again on a solo table, against the Virtual Player
+  (`Solo/AgainstTheVirtualPlayer`). A test about what the other player owns or does is overridden there.
 - `Game/VirtualAttackTest`: which Location an attack hits, tie-break by tie-break, on made-up cards.
 - `Game/DriverTest`: the driver's own arrangers and shortcuts.
 - `Game/HiddenHandTest`: who is shown whose hand, and that the payload check catches a leak.

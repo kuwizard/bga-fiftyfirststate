@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** RB p.9–10: Base Actions spend their printed Goods, gain their printed benefit, and observe their activation limit. */
-final class BaseActionATest extends TestCase
+class BaseActionATest extends TestCase
 {
     use PlaysTheGame;
     use TestsActionLocations;
@@ -118,7 +118,7 @@ final class BaseActionATest extends TestCase
         $this->assertSame(1, $this->activatedTimes($id));
         $this->assertSame('confirmTurnEnd', $this->state());
         $this->actAs(self::A, 'actConfirmTurnEnd');
-        $this->actAs(self::B, 'actActionPass');
+        $this->otherPlayerPasses();
         $this->assertSame(self::A, $this->active());
 
         $this->actAs(self::A, 'actActivateLocation', ['id' => $id]);
