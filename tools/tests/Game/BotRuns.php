@@ -157,6 +157,33 @@ final class BotRuns
         fclose($handle);
     }
 
+    /**
+     * The games of each(), without their cards: those are most of a line, and only
+     * {@see BotCoverage} reads them, a game at a time. Thousands of games fit in memory without them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function games(?string $run = null): array
+    {
+        $games = [];
+        foreach (self::each($run) as $entry) {
+            $games[] = self::withoutCards($entry);
+        }
+
+        return $games;
+    }
+
+    /**
+     * @param array<string, mixed> $entry
+     * @return array<string, mixed>
+     */
+    public static function withoutCards(array $entry): array
+    {
+        unset($entry['cards'], $entry['activatable']);
+
+        return $entry;
+    }
+
     /** @return list<int> `7`, `3,9`, `1-20`, or a mix (`1-3,7`) */
     public static function parseSeeds(string $spec): array
     {

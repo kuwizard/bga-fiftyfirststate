@@ -29,7 +29,7 @@ require $root . '/vendor/autoload.php';
 
 $args = array_slice($argv, 1);
 if (($args[0] ?? null) === '--report') {
-    report(iterator_to_array(BotRuns::each(), false));
+    report(BotRuns::games());
     exit(0);
 }
 if (($args[0] ?? null) === '--remote' && ($args[1] ?? null) === 'sync') {
@@ -75,7 +75,7 @@ if (BotRemote::enabled()) {
     if ($stopped) {
         // The report there may not have reached this terminal
         echo "\n";
-        report(iterator_to_array(BotRuns::each($run), false));
+        report(BotRuns::games($run));
     }
     exit($status);
 }
@@ -110,7 +110,7 @@ passthru(sprintf(
 ), $status);
 
 echo "\n";
-report(iterator_to_array(BotRuns::each($run), false));
+report(BotRuns::games($run));
 if ($coverage) {
     $never = BotCoverage::writeNeverRun($run);
     echo $never === null

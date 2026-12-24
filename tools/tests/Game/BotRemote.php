@@ -477,23 +477,48 @@ final class BotRemote
      * leaves the lines for the next sync. A failure file still missing here
      * for a line already here (an earlier sync lost it) is fetched again.
      *
+     * The logs grow to tens of MB, so neither is held in memory: they are read a
+     * line at a time, and the lines here are known by their hash.
+     *
      * @param array<string, mixed> $config
-     * @return list<array<string, mixed>> their games
+     * @return list<array<string, mixed>> their games, {@see BotRuns::withoutCards()}
      */
     private static function pull(array $config): array
     {
-        $there = self::capture(self::ssh($config, 'cat ' . escapeshellarg($config['dir'] . '/tools/bot-runs/runs.jsonl') . ' 2>/dev/null || true'))
-            ?? throw new \RuntimeException("Cannot read the log on {$config['target']}");
-        $log   = BotRuns::dir() . '/runs.jsonl';
-        $here  = is_file($log) ? array_flip(file($log, FILE_IGNORE_NEW_LINES)) : [];
-        $lines = $games = $files = [];
-        foreach (explode("\n", $there) as $line) {
+        $copy = tempnam(sys_get_temp_dir(), 'rc-bot-log');
+        try {
+            self::capture(self::ssh($config, 'cat ' . escapeshellarg($config['dir'] . '/tools/bot-runs/runs.jsonl') . ' 2>/dev/null || true') . ' > ' . escapeshellarg($copy))
+                ?? throw new \RuntimeException("Cannot read the log on {$config['target']}");
+
+            return self::merge($config, $copy);
+        } finally {
+            unlink($copy);
+        }
+    }
+
+    /**
+     * pull(), once the log there is in the file `$copy`.
+     *
+     * @param array<string, mixed> $config
+     * @return list<array<string, mixed>>
+     */
+    private static function merge(array $config, string $copy): array
+    {
+        $log  = BotRuns::dir() . '/runs.jsonl';
+        $here = [];
+        foreach (is_file($log) ? self::lines($log) : [] as $line) {
+            $here[md5($line, true)] = true;
+        }
+        $lines = tmpfile();
+        $games = $files = [];
+        foreach (self::lines($copy) as $line) {
             // A line still being written there does not decode yet
             $game = json_decode($line, true);
             if (!is_array($game)) {
                 continue;
             }
-            $new  = !isset($here[$line]);
+            $hash = md5($line, true);
+            $new  = !isset($here[$hash]);
             $file = $game['file'] ?? null;
             if (is_string($file) && !is_file(self::root() . '/' . $file)) {
                 $files[$file] = $new;
@@ -501,9 +526,9 @@ final class BotRemote
             if (!$new) {
                 continue;
             }
-            $here[$line] = true;
-            $lines[]     = $line;
-            $games[]     = $game;
+            $here[$hash] = true;
+            fwrite($lines, $line . "\n");
+            $games[] = BotRuns::withoutCards($game);
         }
 
         $missing = self::pullFiles($config, array_keys($files));
@@ -516,15 +541,26 @@ final class BotRemote
         if ($missing !== []) {
             printf("%d failure files of games synced earlier are not there any more, e.g. %s\n", count($missing), $missing[0]);
         }
-        if ($lines === []) {
+        if ($games === []) {
             return [];
         }
         if (!is_dir(BotRuns::dir())) {
             mkdir(BotRuns::dir(), 0777, true);
         }
-        file_put_contents($log, implode("\n", $lines) . "\n", FILE_APPEND | LOCK_EX);
+        rewind($lines);
+        file_put_contents($log, $lines, FILE_APPEND | LOCK_EX);
 
         return $games;
+    }
+
+    /** @return \Generator<int, string> the file's lines, without their line ends */
+    private static function lines(string $file): \Generator
+    {
+        $handle = fopen($file, 'rb');
+        while (($line = fgets($handle)) !== false) {
+            yield rtrim($line, "\n");
+        }
+        fclose($handle);
     }
 
     /**
