@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d3141cf4a6fd799638434f7011554b05",
+    "content-hash": "04a6b2f009e9788d234d99712661f2eb",
     "packages": [],
     "packages-dev": [
         {
@@ -224,6 +224,35 @@
             },
             "time": "2025-03-19T14:43:43+00:00",
             "published-time": "2025-03-19T14:50:06+00:00"
+        },
+        {
+            "name": "kuwizard/bga-bot-kit",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../bga-botfarm/packages/bot-kit",
+                "reference": "651524f3093f8da4ed13f0d0165d4859b43ff101"
+            },
+            "require": {
+                "php": ">=8.4"
+            },
+            "bin": [
+                "bin/botfarm-kit"
+            ],
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Botfarm\\Kit\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "The small piece of Botfarm that lives inside a game repo: lists a run's games, plays a batch, writes results",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "nikic/php-parser",
@@ -2872,7 +2901,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "kuwizard/bga-bot-kit": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {},

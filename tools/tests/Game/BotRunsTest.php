@@ -58,7 +58,7 @@ final class BotRunsTest extends TestCase
 
         $this->assertSame(1022, iterator_to_array(BotRuns::each(), false)[0]['opponent']);
         $this->assertSame(
-            "BOT_SEEDS=5 composer bot -- --filter 'New Era, 1p against Mutants,'",
+            "BOT_SEEDS=5 composer bot-farm -- --only 'New Era, 1p against Mutants,'",
             BotRuns::replayCommand(BotRuns::label(1012, 1, 1022), 5),
         );
         $this->assertSame('New Era, 2p', BotRuns::label(1012, 2, null));

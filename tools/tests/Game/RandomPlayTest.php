@@ -12,6 +12,10 @@ use BgaTools\Harness\DbState;
 use BgaTools\Harness\Harness;
 use BgaTools\Harness\Jsonc;
 use BgaTools\Tests\Game\Checks\Watch;
+use Botfarm\Kit\FailureReport;
+use Botfarm\Kit\FarmCases;
+use Botfarm\Kit\FarmResults;
+use Botfarm\Kit\MemoryHygiene;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -27,14 +31,17 @@ use Random\Randomizer;
  * within its move bound. The game progression stays within 0 to 100 and ends at 100. In one game of
  * {@see QUIT_ONE_IN}, a player quits at some move and the state's `zombie()` plays for them from then on.
  *
- * Not in the default run: `composer bot` (tools/bot.php). Every game is logged ({@see BotRuns}).
+ * Not in the default run: `composer bot-farm` (tools/bot.php). Every game is logged ({@see BotRuns}).
  * `BOT_SEEDS` picks the seeds (`7`, `1-20`, `3,9`; default `1`). A seed replays the same game on the
  * same code.
  */
 #[Group('bot')]
 final class RandomPlayTest extends TestCase
 {
-    use PlaysTheGame;
+    use FarmCases;
+    use PlaysTheGame {
+        tearDown as private dropTheTable;
+    }
 
     /** What a failure shows: the last ones. */
     private const MOVES_SHOWN = 20;
@@ -50,6 +57,7 @@ final class RandomPlayTest extends TestCase
     private array $moves = [];
     private int $rounds = 0;
     private bool $stuck = false;
+    private int $startedAt = 0;
     /** The player who quit, once they have. */
     private ?int $zombie = null;
     /** @var array{string, list<int>} the state's name and who is active, as the last move left them */
@@ -61,6 +69,13 @@ final class RandomPlayTest extends TestCase
 
     /** @return iterable<string, array{int, int, int, ?int}> */
     public static function games(): iterable
+    {
+        // On the farm, the batch it was handed; otherwise every seed of BOT_SEEDS
+        return self::farmCases(fn() => self::gamesFromSeeds());
+    }
+
+    /** @return iterable<string, array{int, int, int, ?int}> */
+    private static function gamesFromSeeds(): iterable
     {
         $root = dirname(__DIR__, 3);
         // Read without a Harness, which the list of tests is built without
@@ -76,6 +91,23 @@ final class RandomPlayTest extends TestCase
             [$option, $opponent] = BotRuns::soloGame($seed);
             yield BotRuns::label($option, 1, $opponent) . ", seed {$seed}" => [$option, 1, $seed, $opponent];
         }
+    }
+
+    protected function setUp(): void
+    {
+        MemoryHygiene::startGame();
+        $this->startedAt = hrtime(true);
+    }
+
+    /** A finished game is let go of now, not when PHP gets to it: after a long one it holds tens of MB. */
+    protected function tearDown(): void
+    {
+        $this->dropTheTable();
+        if (isset($this->h)) {
+            $this->h->release();
+            unset($this->h);
+        }
+        gc_collect_cycles();
     }
 
     #[DataProvider('games')]
@@ -111,14 +143,65 @@ final class RandomPlayTest extends TestCase
                 ...$this->h->recentTrace(),
             ]);
             $end = $this->stuck ? BotRuns::END_STUCK : BotRuns::END_FAILED;
-            $file = BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, $end, $report($this->moves), $this->cards, $this->activatable, $opponent);
+            $file = $this->record($option, $count, $seed, $end, $opponent, $report($this->moves), $e);
             $this->fail($report(array_slice($this->moves, -self::MOVES_SHOWN)) . "\n\nEvery move: {$file}");
         }
         // Cut short: not a game to log, though what it ran still counts as covered
         if ($this->h->stateId() !== ST_END_GAME) {
             $this->markTestSkipped('the run was stopped');
         }
-        BotRuns::record($option, $count, $seed, count($this->moves), $this->rounds, BotRuns::END_WON, null, $this->cards, $this->activatable, $opponent);
+        $this->record($option, $count, $seed, BotRuns::END_WON, $opponent);
+    }
+
+    /**
+     * The game into the bot's log, or to the farm, whose server writes the line and the failure's file.
+     *
+     * @return ?string the failure's file
+     */
+    private function record(int $option, int $count, int $seed, string $end, ?int $opponent, ?string $failure = null, ?\Throwable $thrown = null): ?string
+    {
+        $game = [$option, $count, $seed, count($this->moves), $this->rounds, $end, $failure, $this->cards, $this->activatable, $opponent];
+        if (!FarmResults::enabled()) {
+            return BotRuns::record(...$game);
+        }
+        $entry = BotRuns::entry(...$game);
+        FarmResults::record(
+            FarmResults::jobFor((string) $this->dataName()) ?? throw new \LogicException("BOTFARM_JOBS has no job named \"{$this->dataName()}\""),
+            $thrown === null ? 'pass' : 'fail',
+            $entry,
+            $thrown === null ? null : $this->structuredFailure($thrown, (string) $failure),
+            MemoryHygiene::peakMb(),
+            (int) round((hrtime(true) - $this->startedAt) / 1e6),
+        );
+
+        return $entry['file'];
+    }
+
+    /**
+     * What the farm groups failures by: mostly the message's first line. What `Validate` or `Payloads`
+     * found is in the diff, which an assertion keeps outside its message: the first find is added to it.
+     *
+     * @return array<string, mixed>
+     */
+    private function structuredFailure(\Throwable $e, string $text): array
+    {
+        $seen = $e;
+        if (preg_match("/^\\+\\s+\\d+ => '(.*)',?$/m", $e instanceof ExpectationFailedException ? (string) $e->getComparisonFailure()?->getDiff() : '', $found) === 1) {
+            $seen = new ExpectationFailedException(strtok($e->getMessage(), "\n") . ": {$found[1]}", null, $e);
+        }
+
+        return FailureReport::fromThrowable($seen, [
+            'kind' => match (true) {
+                $this->stuck => 'stuck',
+                str_starts_with($e->getMessage(), 'Payloads ') => 'payload',
+                str_starts_with($e->getMessage(), 'Validate ') => 'validate',
+                $e instanceof AssertionFailedError => 'assertion',
+                default => 'exception',
+            },
+            'moves' => $this->moves,
+            'trace' => $this->h->recentTrace(),
+            'text' => $text,
+        ]);
     }
 
     /** @param list<int> $players */
@@ -142,6 +225,8 @@ final class RandomPlayTest extends TestCase
             } else {
                 $this->playOneMove($bot, $players);
             }
+            // Cycles are collected every few moves, not left to PHP (why: MemoryHygiene::GC_EVERY, the botfarm kit)
+            MemoryHygiene::afterMove(count($this->moves));
         }
     }
 

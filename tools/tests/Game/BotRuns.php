@@ -92,7 +92,7 @@ final class BotRuns
         return is_file(self::stopFile());
     }
 
-    /** `BOT_CODE` names it where the working tree arrived as a commit of its own (BotRemote). */
+    /** `BOT_CODE` names it on the farm, whose clients have no git repository. */
     public static function code(): string
     {
         if (self::$code === null && getenv('BOT_CODE')) {
@@ -109,7 +109,7 @@ final class BotRuns
     }
 
     /**
-     * `$failure` is the full text for the failure's own file; the log keeps its first line.
+     * One game's line in the log, its failure's text in a file of its own.
      *
      * @param array<string, string> $cards card type => its uses, {@see BotCoverage}
      * @param list<string> $activatable
@@ -117,8 +117,28 @@ final class BotRuns
      */
     public static function record(int $option, int $players, int $seed, int $moves, int $rounds, string $end, ?string $failure, array $cards = [], array $activatable = [], ?int $opponent = null): ?string
     {
+        $entry = self::entry($option, $players, $seed, $moves, $rounds, $end, $failure, $cards, $activatable, $opponent);
+        if ($failure !== null) {
+            self::writeFailure($option, $players, $opponent, $seed, $failure);
+        }
         self::ensureDir(self::dir());
-        $entry = [
+        file_put_contents(self::dir() . '/runs.jsonl', json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n", FILE_APPEND | LOCK_EX);
+
+        return $entry['file'];
+    }
+
+    /**
+     * What {@see record()} logs, written nowhere: on the farm the worker hands it to the kit
+     * (`FarmResults`), and the server writes the line and the failure's file here. `$failure` is the
+     * failure's full text; the log keeps its first line.
+     *
+     * @param array<string, string> $cards card type => its uses, {@see BotCoverage}
+     * @param list<string> $activatable
+     * @return array<string, mixed>
+     */
+    public static function entry(int $option, int $players, int $seed, int $moves, int $rounds, string $end, ?string $failure, array $cards = [], array $activatable = [], ?int $opponent = null): array
+    {
+        return [
             'time'    => date('c'),
             'run'     => getenv('BOT_RUN') ?: null,
             'code'    => self::code(),
@@ -131,13 +151,10 @@ final class BotRuns
             'end'     => $end,
             'result'  => $failure === null ? 'pass' : 'fail',
             'failure' => $failure === null ? null : strtok($failure, "\n"),
-            'file'    => $failure === null ? null : self::writeFailure($option, $players, $opponent, $seed, $failure),
+            'file'    => $failure === null ? null : str_replace(dirname(__DIR__, 3) . '/', '', self::failurePath($option, $players, $opponent, $seed)),
             'cards'   => $cards,
             'activatable' => $activatable,
         ];
-        file_put_contents(self::dir() . '/runs.jsonl', json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n", FILE_APPEND | LOCK_EX);
-
-        return $entry['file'];
     }
 
     /** @return \Generator<int, array<string, mixed>> every game played (of one run, when named), oldest first */
@@ -215,19 +232,22 @@ final class BotRuns
         return $seeds;
     }
 
-    /** The filter has no seed: `tools/replay-failures.sh` merges the seeds of one variant. */
+    /** How to play the game again on the farm, alone. */
     public static function replayCommand(string $label, int $seed): string
     {
-        return sprintf("BOT_SEEDS=%d composer bot -- --filter '%s,'", $seed, $label);
+        return sprintf("BOT_SEEDS=%d composer bot-farm -- --only '%s,'", $seed, $label);
     }
 
-    private static function writeFailure(int $option, int $players, ?int $opponent, int $seed, string $failure): string
+    private static function failurePath(int $option, int $players, ?int $opponent, int $seed): string
     {
-        $path = sprintf('%s/failures/o%d-%dp%s-seed%d-%s.txt', self::dir(), $option, $players, $opponent === null ? '' : "-{$opponent}", $seed, self::code());
+        return sprintf('%s/failures/o%d-%dp%s-seed%d-%s.txt', self::dir(), $option, $players, $opponent === null ? '' : "-{$opponent}", $seed, self::code());
+    }
+
+    private static function writeFailure(int $option, int $players, ?int $opponent, int $seed, string $failure): void
+    {
+        $path = self::failurePath($option, $players, $opponent, $seed);
         self::ensureDir(dirname($path));
         file_put_contents($path, $failure);
-
-        return str_replace(dirname(__DIR__, 3) . '/', '', $path);
     }
 
     /** Parallel workers may race to create it. */

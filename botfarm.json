@@ -1,0 +1,35 @@
+{
+  "name": "fiftyfirststate",
+  "title": "51st State",
+  "requires": { "php": ">=8.4", "extensions": ["mysqli", "mbstring"], "mysql": "8.4" },
+  "bundle": { "exclude": ["img/", "doc/", "tools/bot-runs/", "tools/bga-client/", "node_modules/"] },
+  "bot": {
+    "list": ["php", "vendor/bin/botfarm-kit", "list", "--test", "BgaTools\\Tests\\Game\\RandomPlayTest", "--provider", "games", "--seed-arg", "2"],
+    "worker": ["php", "-d", "pcov.enabled=0", "vendor/bin/phpunit", "-c", "tools/tests/phpunit.xml", "--group", "bot", "--filter", "RandomPlayTest", "--do-not-cache-result", "--no-progress"],
+    "batch_size": 10,
+    "job_timeout_s": 1800,
+    "worker_budget_mb": 300,
+    "schema_prefix": "bga_harness_fs_bot",
+    "env": { "HARNESS_TRACE": "0", "XDEBUG_MODE": "off" },
+    "env_allowed": ["BOT_FULL_DIFF", "HARNESS_SNAPSHOTS", "HARNESS_KEEP_DB"]
+  },
+  "results": {
+    "export_dir": "tools/bot-runs",
+    "tally": ["rounds", "end"],
+    "splits": {
+      "Base Set": "option == 1011 && players != 1",
+      "New Era": "option == 1012 && players != 1",
+      "Wreckage": "option == 1013 && players != 1",
+      "Solo": "players == 1"
+    },
+    "import": {
+      "name": "{option}, {players}p[ against {opponent}], seed {seed}",
+      "data": ["option", "players", "seed", "opponent"],
+      "labels": {
+        "option": { "1011": "Base Set", "1012": "New Era", "1013": "Wreckage" },
+        "opponent": { "1021": "No faction", "1022": "Mutants", "1023": "New York", "1024": "Merchants", "1025": "Appalachians" }
+      }
+    }
+  },
+  "replay": "BOT_SEEDS={seed} {env} composer bot-farm -- --only '{name}'"
+}

@@ -2,63 +2,44 @@
 declare(strict_types=1);
 
 /**
- * Runs the random-play bot (RandomPlayTest) and reads its log.
+ * The random-play bot (RandomPlayTest): plays it on the farm, reads its log.
  *
- *   composer bot                              seed 1
- *   BOT_SEEDS=1-20 composer bot               seeds 1 to 20 (also `7`, `3,9`)
- *   BOT_SEEDS=new:20 composer bot             20 seeds no game in the log has used yet
- *   composer bot -- --filter 'New Era, 3p,'   extra arguments go to ParaTest
- *   composer bot-report                       every game in the log, by code
- *   BOT_SEEDS=1-5 composer bot-coverage       the same run, with code coverage (BotCoverage)
- *   composer bot-remote set user@host         remember another computer to play on
- *   composer bot-remote status / forget       which one / none any more
- *   BOT_FORCE_REMOTE=1 composer bot           play there (also with bot-coverage)
- *   BOT_DETACH=1 BOT_FORCE_REMOTE=1 composer bot   leave it playing there
- *   composer bot-remote sync                  bring back the games played there, and their coverage
- *   composer bot-remote stop                  stop the run playing there, keeping its coverage
+ *   composer bot-farm                            seed 1, on the farm's computers
+ *   BOT_SEEDS=1-20 composer bot-farm             seeds 1 to 20 (also `7`, `3,9`)
+ *   BOT_SEEDS=new:20 composer bot-farm           20 seeds the farm has never played
+ *   composer bot-farm -- --only 'New Era, 3p,'   extra arguments go to `farm run` (`farm --help`)
+ *   composer bot-report                          every game in the log, by code
+ *   BOT_SEEDS=1-5 composer bot-coverage          plays here, with code coverage (BotCoverage)
  *
- * `new:N` is resolved here, once: each ParaTest worker builds the test list again, while the log grows.
+ * The farm is ~/BGA/bga-botfarm. Its server writes each game into tools/bot-runs/ (gitignored) as it
+ * comes in. Only `bot-coverage` plays on this computer: the farm has no coverage yet.
  */
 
 use BgaTools\Tests\Game\BotCoverage;
-use BgaTools\Tests\Game\BotRemote;
 use BgaTools\Tests\Game\BotRuns;
 
 $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 
 $args = array_slice($argv, 1);
-if (($args[0] ?? null) === '--report') {
+$mode = array_shift($args);
+if ($mode === '--report') {
     report(BotRuns::games());
     exit(0);
 }
-if (($args[0] ?? null) === '--remote' && ($args[1] ?? null) === 'sync') {
-    try {
-        $games = BotRemote::sync();
-    } catch (\RuntimeException $e) {
-        fwrite(STDERR, $e->getMessage() . "\n");
-        exit(1);
-    }
-    if ($games !== []) {
-        echo "\n";
-        report($games);
-    }
-    exit(0);
+if ($mode === '--farm') {
+    exit(farm($root, $args));
 }
-if (($args[0] ?? null) === '--remote') {
-    exit(BotRemote::command(array_slice($args, 1)));
+if ($mode !== '--coverage') {
+    fwrite(STDERR, "composer bot-farm, bot-report or bot-coverage: see the top of tools/bot.php\n");
+    exit(2);
 }
 
-$coverage = ($args[0] ?? null) === '--coverage';
-if ($coverage) {
-    $args = array_slice($args, 1);
-    // There, the bot checks its own
-    if (!BotRemote::enabled() && BotCoverage::driver() === null) {
-        fwrite(STDERR, "No coverage driver: load pcov or Xdebug\n");
-        exit(1);
-    }
+if (BotCoverage::driver() === null) {
+    fwrite(STDERR, "No coverage driver: load pcov or Xdebug\n");
+    exit(1);
 }
-
+// `new:N` is resolved here, once: each ParaTest worker builds the test list again, while the log grows
 $seeds = getenv('BOT_SEEDS') ?: '1';
 if (preg_match('/^new:(\d+)$/', $seeds, $m) === 1) {
     $seeds = implode(',', BotRuns::newSeeds((int) $m[1]));
@@ -69,25 +50,14 @@ try {
     fwrite(STDERR, $e->getMessage() . "\n");
     exit(1);
 }
-$run = getenv('BOT_RUN') ?: date('Ymd-His'); // named already when played on another computer (BotRemote)
-if (BotRemote::enabled()) {
-    $status = BotRemote::run($seeds, $run, $args, $coverage, $stopped);
-    if ($stopped) {
-        // The report there may not have reached this terminal
-        echo "\n";
-        report(BotRuns::games($run));
-    }
-    exit($status);
-}
+$run = getenv('BOT_RUN') ?: date('Ymd-His');
 if (is_file(BotRuns::stopFile())) {
     unlink(BotRuns::stopFile()); // left by the stop of an earlier run
 }
 putenv("BOT_SEEDS={$seeds}");
 putenv("BOT_RUN={$run}");
-putenv('XDEBUG_MODE=' . ($coverage && BotCoverage::driver() === 'xdebug' ? 'coverage' : 'off'));
-if ($coverage) {
-    $args = [...BotCoverage::paratestArgs($run), ...$args];
-}
+putenv('XDEBUG_MODE=' . (BotCoverage::driver() === 'xdebug' ? 'coverage' : 'off'));
+$args = [...BotCoverage::paratestArgs($run), ...$args];
 // A schema apart from the tests', so a bot run and `composer test` can share the server
 foreach (['HARNESS_TRACE' => '0', 'HARNESS_DB_SCHEMA' => 'bga_harness_fs_bot'] as $name => $default) {
     if (getenv($name) === false) {
@@ -101,7 +71,7 @@ if (preg_grep('/^(-m|--max-batch-size)(=|$)/', $args) === []) {
     $args = ['--max-batch-size=20', ...$args];
 }
 
-printf("Run %s on code %s, seeds %s%s\n\n", $run, BotRuns::code(), compactSeeds($parsed), $coverage ? ', coverage with ' . BotCoverage::driver() : '');
+printf("Run %s on code %s, seeds %s, coverage with %s\n\n", $run, BotRuns::code(), compactSeeds($parsed), BotCoverage::driver());
 passthru(sprintf(
     'cd %s && %s vendor/bin/paratest -c tools/tests/phpunit.xml --functional --group bot %s',
     escapeshellarg($root),
@@ -111,13 +81,38 @@ passthru(sprintf(
 
 echo "\n";
 report(BotRuns::games($run));
-if ($coverage) {
-    $never = BotCoverage::writeNeverRun($run);
-    echo $never === null
-        ? "\nNo coverage written: the run stopped before the end\n"
-        : sprintf("\nCoverage: %s/html/index.html\n%d methods never ran, %d cards went unused: %s/never-run.txt\n", BotCoverage::dir($run), $never['methods'], $never['cards'], BotCoverage::dir($run));
-}
+$never = BotCoverage::writeNeverRun($run);
+echo $never === null
+    ? "\nNo coverage written: the run stopped before the end\n"
+    : sprintf("\nCoverage: %s/html/index.html\n%d methods never ran, %d cards went unused: %s/never-run.txt\n", BotCoverage::dir($run), $never['methods'], $never['cards'], BotCoverage::dir($run));
 exit($status);
+
+/**
+ * Starts a run on the farm (`farm run`): the working tree as it is now, the
+ * seeds of `BOT_SEEDS`, and those variables botfarm.json's `env_allowed`
+ * names that are set here.
+ *
+ * @param list<string> $args for `farm run`
+ */
+function farm(string $root, array $args): int
+{
+    $farm = dirname($root) . '/bga-botfarm/bin/farm';
+    if (!is_file($farm)) {
+        fwrite(STDERR, "No farm at {$farm}: bga-botfarm must sit next to this repository\n");
+
+        return 1;
+    }
+    $manifest = json_decode((string) file_get_contents($root . '/botfarm.json'), true, flags: JSON_THROW_ON_ERROR);
+    $command  = [PHP_BINARY, $farm, 'run', $manifest['name'], '--seeds', getenv('BOT_SEEDS') ?: '1'];
+    foreach ($manifest['bot']['env_allowed'] as $name) {
+        if ((string) getenv($name) !== '') {
+            array_push($command, '--env', "{$name}=" . getenv($name));
+        }
+    }
+    passthru(implode(' ', array_map('escapeshellarg', [...$command, ...$args])), $status);
+
+    return $status;
+}
 
 /**
  * Per code, newest last: games, seeds and failures, the rounds and end reasons, a line per variant,

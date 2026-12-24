@@ -8,10 +8,14 @@
             "name": "Pavel Kulagin"
         }
     ],
+    "repositories": [
+        {"type": "path", "url": "../bga-botfarm/packages/bot-kit", "options": {"symlink": true}}
+    ],
     "require-dev": {
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^12",
-        "brianium/paratest": "^7.20"
+        "brianium/paratest": "^7.20",
+        "kuwizard/bga-bot-kit": "*@dev"
     },
     "autoload-dev": {
         "psr-4": {
@@ -32,18 +36,14 @@
             "@putenv XDEBUG_MODE=off",
             "paratest -c tools/tests/phpunit.xml --functional --exclude-testsuite slow"
         ],
-        "bot": [
+        "bot-farm": [
             "Composer\\Config::disableProcessTimeout",
-            "@php tools/bot.php"
+            "@php tools/bot.php --farm"
         ],
         "bot-report": "@php tools/bot.php --report",
         "bot-coverage": [
             "Composer\\Config::disableProcessTimeout",
             "@php tools/bot.php --coverage"
-        ],
-        "bot-remote": [
-            "Composer\\Config::disableProcessTimeout",
-            "@php tools/bot.php --remote"
         ]
     }
 }

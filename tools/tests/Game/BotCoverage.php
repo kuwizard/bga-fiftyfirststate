@@ -9,8 +9,7 @@ use SebastianBergmann\CodeCoverage\Node\File;
 /**
  * `composer bot-coverage`: a bot run with code coverage on `modules/php`, written to
  * `tools/bot-runs/coverage/<run>/` (gitignored): `html/`, the full report; `coverage.php`, the raw
- * data; `never-run.txt`, what the bot never reached. Written last, `never-run.txt` also marks the
- * report finished, for {@see BotRemote} to bring back.
+ * data; `never-run.txt`, what the bot never reached.
  *
  * Most card classes are a constructor alone, which runs as soon as the card is in the deck, so code
  * coverage cannot tell which cards were played. `never-run.txt` therefore has two parts: the

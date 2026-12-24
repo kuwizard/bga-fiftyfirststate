@@ -8,8 +8,7 @@ tools/harness/start-db.sh     # once per boot: MySQL 8.4 running natively, port 
 composer test                 # every test under tools/tests/ (ParaTest)
 composer test-fast            # without the `slow` suite
 composer test -- --filter HarnessTest
-composer bot                  # whole random games, see "The bot"
-composer bot-remote           # the computer the bot can play on
+composer bot-farm             # whole random games on the farm's computers, see "The bot"
 composer phpstan
 ```
 
@@ -56,7 +55,7 @@ drops its schema when it ends; `HARNESS_KEEP_DB=1` keeps the last test's table t
 ends, into `zz_savepoint_*` tables of the same schema, and covers every table but `gamelog` (the move
 number goes on). One savepoint; multiactive states are refused.
 
-## The bot (random-play, `composer bot`)
+## The bot (random-play, `composer bot-farm`)
 
 Whole games of random client-legal moves (`Game/RandomPlayTest.php`, moves in
 `Game/RandomPlayer.php`): Base Set, New Era and Wreckage at 2–4 players, and
@@ -66,21 +65,29 @@ Wreckage is played before `gameoptions.jsonc` offers it (`BotRuns::UNRELEASED`).
 `composer test`.
 
 ```bash
-tools/harness/start-db.sh                    # once per boot
-composer bot                                 # seed 1
-BOT_SEEDS=1-20 composer bot                  # also `7`, `3,9`, `1-3,7`
-BOT_SEEDS=new:20 composer bot                # the 20 lowest seeds not in the log
-composer bot -- --filter 'New Era, 3p,'      # one variant; extra arguments go to ParaTest
-composer bot -- --filter 'Wreckage,'         # Wreckage only
-composer bot -- --filter ', 1p'              # solo only, one game a seed
-composer bot-report                          # every game in the log, by code
-BOT_SEEDS=1-5 composer bot-coverage          # the same run, with code coverage
-tools/replay-failures.sh <pattern> [code]    # replays the failures whose file matches (--print only lists)
+composer bot-farm                              # seed 1
+BOT_SEEDS=1-20 composer bot-farm               # also `7`, `3,9`, `1-3,7`
+BOT_SEEDS=new:20 composer bot-farm             # the 20 lowest seeds the farm has never played
+composer bot-farm -- --only 'New Era, 3p,'     # one variant; extra arguments go to `farm run`
+composer bot-farm -- --only 'Wreckage,'        # Wreckage only
+composer bot-farm -- --only ', 1p'             # solo only, one game a seed
+composer bot-report                            # every game in the log, by code
+BOT_SEEDS=1-5 composer bot-coverage            # plays on this computer, with code coverage
 ```
 
-In PhpStorm, the run configuration "Bot (local)" is `tools/bot.php` with `BOT_SEEDS=new:10`;
-"Bot (remote)" (detached, 150 new seeds), "Bot sync (remote)" and "Bot stop (remote)" drive the
-other computer. They live in `.idea/`, so they are not in git.
+It plays on the farm (`~/BGA/bga-botfarm`, next to this repository), not here: the working tree goes
+there as it is now, committed or not, and the run has a page on the dashboard (<http://localhost:8787>).
+`botfarm.json` says how the farm lists and plays this game, and names the games of the log: a new
+expansion or solo opponent needs its label there too.
+
+**Failures** are triaged on the farm, where the same failure of many games is one cluster:
+<http://localhost:8787/failures?project=fiftyfirststate>, or `farm failures fiftyfirststate`. Findings go
+there as notes (`farm cluster note <id> …`). After a fix, `farm cluster replay <id>` plays its games
+again on the working tree. To debug one game here, with output from the code, run the test itself
+(MySQL up): `XDEBUG_MODE=off BOT_SEEDS=7 vendor/bin/phpunit -c tools/tests/phpunit.xml --group bot --filter 'New Era, 3p,'`.
+
+In PhpStorm, the run configuration "Bot (farm)" is `tools/bot.php --farm` with `BOT_SEEDS=new:100`. It
+lives in `.idea/`, so it is not in git.
 
 **Moves** are what the client offers: `RandomPlayer` ports `src/ts/States/*.ts` onto the same
 state args and gamedatas a browser gets. So a move the server refuses is a game finding, and a move
@@ -97,16 +104,17 @@ within its move bound. The game progression stays within 0 to 100 and ends at 10
 **The log** is `tools/bot-runs/` (gitignored): `runs.jsonl`, a line per game, and `failures/`, a
 file per failed game with its `Replay:` command, every move and the last requests' trace. A game
 ends `won`, `stuck` (move bound) or `failed`. A seed replays the same game only on the same code,
-so each game is filed under the commit, plus a hash of the uncommitted changes to tracked files.
+so each game is filed under the commit, plus a hash of the uncommitted changes (the farm's own hash, which counts new
+files too, so it differs from the one of games played before 2026-12-24 and by `bot-coverage`).
 After a fix the bot may take another path, so a passing replay is no proof of the fix: that is the
 regression test's job.
 
-A run uses the schema prefix `bga_harness_fs_bot`, so it can go beside `composer test`.
 `BOT_FULL_DIFF=1` compares rows rather than checksums around page loads, to name what one wrote.
 
 ### Coverage
 
-`composer bot-coverage` plays the run with code coverage on `modules/php` (pcov, else Xdebug) into
+`composer bot-coverage` plays on this computer (the farm has no coverage yet), with code coverage on `modules/php`
+(pcov, else Xdebug), into
 `tools/bot-runs/coverage/<run>/`: `html/index.html`, and `never-run.txt`, which lists
 
 - the cards never built, never dealt and never activated in any game of the run. Most card
@@ -116,28 +124,7 @@ A run uses the schema prefix `bga_harness_fs_bot`, so it can go beside `composer
 
 A report is only about the code named on its first line.
 
-### The bot on another computer
-
-`composer bot-remote set user@host` remembers a computer reachable over SSH (by its host key: when
-its address changes, the local network is scanned for it). Then `BOT_FORCE_REMOTE=1 composer bot`
-(or `bot-coverage`) plays there: the working tree goes there as a commit, into
-`~/bga-fiftyfirststate`, and the games, failure files and coverage reports come back into `tools/bot-runs/` as if played here.
-
-```bash
-composer bot-remote set user@host                                  # once
-BOT_DETACH=1 BOT_FORCE_REMOTE=1 BOT_SEEDS=1-150 composer bot       # leave it playing there
-composer bot-remote sync                                           # bring back what it has played; safe to repeat
-composer bot-remote stop                                           # stop it, keeping its coverage
-```
-
-Without `BOT_DETACH=1` the run is followed here, and Ctrl-C stops it there. Stopping it either way
-leaves a file (`tools/bot-runs/stop`) that ends the games at their next move and skips the rest,
-so the run still writes its coverage report; `stop` then brings everything back. Starting a run
-there kills this project's previous one, whose coverage is lost. The other computer needs git, PHP, Composer and a MySQL 8.4
-server; `tools/harness/start-db.sh` there uses one already up, whoever started it. An Ubuntu
-computer is set up by one script, safe to run again:
-`ssh user@host 'bash -s' < tools/harness/setup-bot-linux.sh`. Bots of other projects on the same
-computer are left alone: each has its own clone, log and schema prefix.
+To stop a run early and still get its report, create `tools/bot-runs/stop`: games end at their next move and the rest are skipped.
 
 ## The tests (`tools/tests/`)
 
