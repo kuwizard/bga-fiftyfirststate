@@ -92,7 +92,7 @@ lives in `.idea/`, so it is not in git.
 **Moves** are what the client offers: `RandomPlayer` ports `src/ts/States/*.ts` onto the same
 state args and gamedatas a browser gets. So a move the server refuses is a game finding, and a move
 the client would never offer is a bot bug. Now and then it takes Undo / Reset turn, or clicks as a
-player who is not to move. In one game of four a player quits, early or in mid-game, and
+player who is not to move. In one game of 20 (5%) with 2 players or more, a player quits, early or in mid-game, and
 the state's `zombie()` plays for them, with no player logged in, as on BGA. A new action needs a move source in `RandomPlayer`, listed in `PLAYED`,
 or a `NOT_PLAYED` entry with its reason (`Game/BotCompletenessTest`, in `composer test`, fails
 otherwise).

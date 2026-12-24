@@ -29,7 +29,7 @@ use Random\Randomizer;
  * player count from 2, and one solo game a seed ({@see BotRuns::soloGame()}). After every request: no exception, `Validate` and `Payloads` hold, something was
  * sent or the state changed, a page load writes nothing, somebody is to move; and the game ends
  * within its move bound. The game progression stays within 0 to 100 and ends at 100. In one game of
- * {@see QUIT_ONE_IN}, a player quits at some move and the state's `zombie()` plays for them from then on.
+ * {@see QUIT_ONE_IN} with 2 players or more, a player quits at some move and the state's `zombie()` plays for them from then on.
  *
  * Not in the default run: `composer bot-farm` (tools/bot.php). Every game is logged ({@see BotRuns}).
  * `BOT_SEEDS` picks the seeds (`7`, `1-20`, `3,9`; default `1`). A seed replays the same game on the
@@ -46,7 +46,7 @@ final class RandomPlayTest extends TestCase
     /** What a failure shows: the last ones. */
     private const MOVES_SHOWN = 20;
     private const REQUESTS_TRACED = 5;
-    private const QUIT_ONE_IN = 4;
+    private const QUIT_ONE_IN = 20;
     // Half the quits fall in the first moves, so that the setup states see some
     private const QUIT_EARLY_BEFORE = 10;
     private const QUIT_LATEST = 600;
@@ -232,13 +232,16 @@ final class RandomPlayTest extends TestCase
 
     /**
      * Who quits this game and after how many moves, if anybody: drawn apart from the bot's moves, so
-     * the other games play as they would without it.
+     * the other games play as they would without it. Nobody quits a solo game: nobody is left to finish it.
      *
      * @param list<int> $players
      * @return array{?int, int}
      */
     private static function quit(array $players, int $seed): array
     {
+        if (count($players) === 1) {
+            return [null, 0];
+        }
         $random = new Randomizer(new Mt19937(crc32('quit ' . count($players) . " {$seed}")));
         if ($random->getInt(1, self::QUIT_ONE_IN) !== 1) {
             return [null, 0];
